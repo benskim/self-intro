@@ -1,40 +1,9 @@
 [
   {
-    "listing": "/ko/projects.html",
+    "listing": "/ko/report.html",
     "items": [
-      "/ko/projects/project-a.html",
-      "/ko/projects/project-b.html",
-      "/ko/projects/project-c.html"
-    ]
-  },
-  {
-    "listing": "/ko/subjects.html",
-    "items": [
-      "/ko/subjects/polypharm.html",
-      "/ko/subjects/drug_store.html"
-    ]
-  },
-  {
-    "listing": "/en/report.html",
-    "items": [
-      "/en/posts/2026-11-benefit-change-lead/index.html",
-      "/en/posts/2026-11-drug-demand-forecast/index.html"
-    ]
-  },
-  {
-    "listing": "/en/index.html",
-    "items": [
-      "/ko/subjects/polypharm.html",
-      "/ko/subjects/drug_store.html",
-      "/en/posts/2026-11-benefit-change-lead/index.html",
-      "/en/posts/2026-11-drug-demand-forecast/index.html"
-    ]
-  },
-  {
-    "listing": "/en/subjects.html",
-    "items": [
-      "/ko/subjects/polypharm.html",
-      "/ko/subjects/drug_store.html"
+      "/ko/posts/2026-11-benefit-change-lead/index.html",
+      "/ko/posts/2026-11-drug-demand-forecast/index.html"
     ]
   },
   {
@@ -46,10 +15,56 @@
     ]
   },
   {
-    "listing": "/ko/report.html",
+    "listing": "/en/subjects.html",
     "items": [
-      "/ko/posts/2026-11-benefit-change-lead/index.html",
-      "/ko/posts/2026-11-drug-demand-forecast/index.html"
+      "/ko/subjects/polypharm.html",
+      "/ko/subjects/dpr-system-review3-2023-sub.html",
+      "/ko/subjects/dpr-system-review2-2023.html",
+      "/ko/subjects/dpr-system-review1-2024.html",
+      "/ko/subjects/therapeutic-stat-EDA.html",
+      "/ko/subjects/forcast-review1.html",
+      "/ko/subjects/drug_store.html"
+    ]
+  },
+  {
+    "listing": "/en/index.html",
+    "items": [
+      "/ko/subjects/polypharm.html",
+      "/ko/subjects/dpr-system-review3-2023-sub.html",
+      "/ko/subjects/dpr-system-review2-2023.html",
+      "/ko/subjects/dpr-system-review1-2024.html",
+      "/ko/subjects/therapeutic-stat-EDA.html",
+      "/ko/subjects/forcast-review1.html",
+      "/ko/subjects/drug_store.html",
+      "/en/posts/2026-11-benefit-change-lead/index.html",
+      "/en/posts/2026-11-drug-demand-forecast/index.html"
+    ]
+  },
+  {
+    "listing": "/en/report.html",
+    "items": [
+      "/en/posts/2026-11-benefit-change-lead/index.html",
+      "/en/posts/2026-11-drug-demand-forecast/index.html"
+    ]
+  },
+  {
+    "listing": "/ko/subjects.html",
+    "items": [
+      "/ko/subjects/polypharm.html",
+      "/ko/subjects/dpr-system-review3-2023-sub.html",
+      "/ko/subjects/dpr-system-review2-2023.html",
+      "/ko/subjects/dpr-system-review1-2024.html",
+      "/ko/subjects/therapeutic-stat-EDA.html",
+      "/ko/subjects/forcast-review1.html",
+      "/ko/subjects/drug_store.html"
+    ]
+  },
+  {
+    "listing": "/ko/projects.html",
+    "items": [
+      "/ko/projects/project-a.html",
+      "/ko/projects/project-b.html",
+      "/ko/projects/project-c.html"
     ]
   }
 ]
