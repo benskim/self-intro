@@ -9,5 +9,5 @@ include-in-header:
     <meta http-equiv="refresh" content="0; url=ko/index.html">
     <link rel="canonical" href="ko/index.html">
 ---
-
+ㄴ
 한국어 홈으로 이동합니다. 바로 이동하지 않으면 [한국어 홈](ko/index.qmd) 또는 [English](en/index.qmd)를 눌러 주세요.
