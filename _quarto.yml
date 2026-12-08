@@ -14,12 +14,12 @@ website:
   repo-url: "https://github.com/benskim/self-intro"
   navbar:
     left:
-      - text: "Series"
-        href: ko/series.qmd
       - text: "Subjects"
         href: ko/subjects.qmd
       - text: "Notes"
         href: ko/notes.qmd
+      - text: "Series"
+        href: ko/series.qmd
       - text: "Projects"
         href: ko/projects.qmd
       - text: "About"

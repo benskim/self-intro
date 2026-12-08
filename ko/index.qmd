@@ -18,9 +18,9 @@ code-tools: false
 :::
 
 ::: {.hero-actions}
-[Series](series.qmd)
 [Subjects](subjects.qmd)
 [Notes](notes.qmd)
+[Series](series.qmd)
 [About](experience.qmd)
 :::
 :::
