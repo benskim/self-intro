@@ -772,3 +772,11 @@ main table { display: block; max-width: 100%; overflow-x: auto; }
 #TOC .nav-link.active, #TOC .nav-link.active:hover { color: var(--pine) !important; }
 #TOC .nav-link.active::before { border-color: var(--pine) !important; }
 #TOC ul > li > a.nav-link.active { border-left-color: var(--pine) !important; }
+
+/* Subjects → Notes → Series 흐름 표시 (세 목록 페이지 맨 위) */
+.flow-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.5rem; font-size: 0.92rem; }
+.flow-nav a, .flow-nav strong { padding: 0.25rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+.flow-nav a { color: var(--ink-sub); }
+.flow-nav a:hover { border-color: var(--pine); color: var(--pine); }
+.flow-nav strong { background: var(--pine); border-color: var(--pine); color: #fff; }
+.flow-nav .arrow { color: var(--ink-faint); }

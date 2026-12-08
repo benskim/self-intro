@@ -8,12 +8,14 @@
 
 | 메뉴 | 파일 | 내용 |
 | --- | --- | --- |
-| Ben's Notes (홈) | `ko/index.qmd`, `en/index.qmd` (루트 `index.qmd`는 `ko/`로 이동) | 별도 Home 메뉴 없이 사이트 제목을 통해 진입하는 첫 화면: 정체성, 연구 분야, 대표 Subjects·Reports, 경력 요약 |
-| Subjects | `ko/subjects.qmd` → `ko/subjects/*.md` | 시장조사·문제 정의 (영어판은 목록만) |
+| Ben's Notes (홈) | `ko/index.qmd`, `en/index.qmd` (루트 `index.qmd`는 `ko/`로 이동) | 별도 Home 메뉴 없이 사이트 제목을 통해 진입하는 첫 화면: 정체성, 연구 분야, 대표 연재, 조사와 노트, 경력 요약 |
+| Series | `ko/series.qmd` → `ko/series/*/part-*.qmd` | 분석 결과 연재 2개 (수급 예측 8부, 급여목록으로 본 약값 3부) |
+| Subjects | `ko/subjects.qmd` → `ko/subjects/*.md` | 현장 문제 조사 (영어판은 목록만) |
+| Notes | `ko/notes.qmd` → `ko/notes/papers/*.md`, `ko/notes/policy/*.md` | 연재를 위해 읽은 논문과 약가제도 자료 |
 | Projects | `ko/projects.qmd` → `ko/projects/*.qmd` | 이전 직무 프로젝트 |
 | About | `ko/experience.qmd` | 경력·학력·기술·연락처 |
 
-언어 전환은 `lang-switch.html`이 맡습니다. 영어 대응 페이지가 없는 경로(예: `subjects/`)는 영어 목록 페이지로 보냅니다. 파일 이름이 `_`로 시작하는 문서(예: `ko/projects/_claims_review.md`)와 `draft: true`인 글은 사이트에 공개되지 않습니다.
+언어 전환은 `lang-switch.html`이 맡습니다. 영어 대응 페이지가 없는 경로(예: `subjects/`)는 영어 목록 페이지로 보냅니다. 파일 이름이 `_`로 시작하는 문서와 `ko/_archive/`와 `draft: true`인 글은 사이트에 공개되지 않습니다.
 
 웹사이트: https://benskim.github.io/self-intro/
 

@@ -1,10 +1,20 @@
 ---
 title: "Notes"
-subtitle: "분석에 들어가기 전에 읽은 논문과, 공개 의약품 데이터를 다루며 정리한 노트"
+subtitle: "현장 조사에서 고른 질문에 맞춰, 분석에 들어가기 전에 읽은 논문과 자료"
 listing:
-  id: listing-notes
+- id: listing-papers
   contents:
     - "notes/papers/*.md"
+  type: grid
+  grid-columns: 2
+  fields: [title, description, categories]
+  categories: true
+  sort: "date asc"
+  sort-ui: false
+  filter-ui: false
+- id: listing-policy
+  contents:
+    - "notes/policy/*.md"
   type: grid
   grid-columns: 2
   fields: [title, description, categories]
@@ -17,9 +27,17 @@ title-block-banner: false
 code-tools: false
 ---
 
-수급 예측 분석을 설계하며 읽은 논문을 정리했다. 예측을 어떻게 평가할지, 여러 계열을 어떻게 예측할지, 합계를 어떻게 맞출지, 공급부족을 어떻게 미리 알지의 순서로 읽었다.
+```{=html}
+<p class="flow-nav"><a href="subjects.html">Subjects · 현장 문제</a><span class="arrow">→</span><strong>Notes · 읽은 것</strong><span class="arrow">→</span><a href="series.html">Series · 분석 결과</a></p>
+```
 
-## 논문 읽기 지도
+[Subjects](subjects.qmd)의 현장 조사에서 고른 질문에 맞춰 읽은 논문과 자료를 정리했다. 연재마다 무엇을 읽었는지 나눠 두었고, 분석 결과는 [Series](series.qmd)에 있다.
+
+## 수급 예측을 위해 읽은 것 {#forecast-notes}
+
+[약국 고충 시장조사](subjects/drug_store.md)의 1위 고충(품절·수급 불안정)을 다룬 [「공개 데이터로 의약품 수급 예측하기」](series/supply-forecast/part-1.qmd)를 설계하며 읽은 논문이다. 예측을 어떻게 평가할지, 여러 계열을 어떻게 예측할지, 합계를 어떻게 맞출지, 공급부족을 어떻게 미리 알지의 순서로 읽었다.
+
+### 논문 읽기 지도
 
 분석을 여섯 과제로 나누고, 논문마다 주로 쓰는 과제를 하나만 정했다. 아래는 본문까지 읽고 정리한 12편이다. "연재에서"는 [「공개 데이터로 의약품 수급 예측하기」](series/supply-forecast/part-1.qmd)의 어느 글에 쓰였는지다.
 
@@ -37,10 +55,20 @@ code-tools: false
 | ⑤ 공급부족 | [Roe 외 2026](notes/papers/2026-11-21-roe-2026.md) | 국내 식약처 보고의 모습과 알려진 위험 변수를 확인한다 | 1부, 7부 | 대체약, 허가권자 규모는 넣지 못했다 |
 | ⑤ 공급부족 | [Liu 외 2021](notes/papers/2026-11-18-liu-2021.md) | 로지스틱 회귀를 비교 기준으로 두고, 업체 수와 투여 경로를 위험 변수로 본다 | 7부 | 업체 수 신호가 약했다. 성분 단위가 투여 경로를 섞은 탓일 수 있다(7부) |
 | ⑤ 공급부족 | [Lee 외 2026](notes/papers/2026-11-22-lee-2026.md) (프리프린트) | 새로 생기는 공급부족만 맞히는 연구와 숫자를 나란히 놓는다 | 7부 | |
-| ⑥ 제도·현장 맥락 | 정리한 논문 없음 | | 1부 | 약국 고충 시장조사와 「급여목록으로 본 약값」으로 대신했다 |
+| ⑥ 제도·현장 맥락 | 정리한 논문 없음 | | 1부 | 약국 고충 시장조사로 대신했다. 약가제도 자료는 [아래](#policy-notes)에 따로 있다 |
 
 이 표에서 볼 것: 수요 예측(②~④)은 정한 대로 썼고, 공급부족(⑤)은 논문에서 중요했던 정보(공급량, 대체약, 허가권자)를 공개 자료로 구하지 못한 것이 가장 큰 차이다.
 
 **아직 읽지 않은 것.** 처음 계획에는 서지만 확인한 논문이 더 있다. 간헐 수요 예측(Croston 1972, Syntetos 2005a, Teunter 2011, Babai 2014), 트리 모델 설계(Januschowski 2022), 의약품 교차 학습(Zhu 2021), 시계열 파운데이션 모델(Chronos, TimesFM)과 딥러닝(DeepAR, TFT), 공급부족 위험 변수(Zhang 2020, Dave 2018, Song 2025), 제도 맥락(Yu 2023, Nikolopoulos 2016, Frank 2021, Lee 2024)이다. 연재의 결론은 위 12편과 자료에만 기대고, 이 목록의 내용은 쓰지 않았다.
 
----
+### 논문 목록
+
+::: {#listing-papers}
+:::
+
+## 약가제도를 위해 읽은 것 {#policy-notes}
+
+[약국 고충 시장조사](subjects/drug_store.md)의 2위 고충(재고 가치 손실 중 약가인하)을 다룬 [「급여목록으로 본 약값」](series/price-list/part-1.qmd)에 앞서 읽은 보고서와 논문이다. 세 편 모두 약가인하를 약 단위나 제도 단위로 봤고, 약국 재고 단위에서 본 연구는 없었다. 연재는 그 자리에서 시작했다.
+
+::: {#listing-policy}
+:::

@@ -34,9 +34,15 @@ title-block-banner: false
 code-tools: false
 ---
 
+```{=html}
+<p class="flow-nav"><a href="subjects.html">Subjects · 현장 문제</a><span class="arrow">→</span><a href="notes.html">Notes · 읽은 것</a><span class="arrow">→</span><strong>Series · 분석 결과</strong></p>
+```
+
 ## 공개 데이터로 의약품 수급 예측하기 (8부)
 
 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 연재다. 처방량 예측부터 공급부족 경보까지 차례로 다루고, 결과를 보기 전에 정한 기준으로 판정한다. 관심별 읽는 순서와 숫자 읽는 법은 [맨 아래](#how-to-read)에 있다.
+
+출발한 문제: [약국 고충 시장조사](subjects/drug_store.md)의 1위 고충(품절·수급 불안정) · 읽은 것: [수급 예측·공급부족 논문 12편](notes.qmd#forecast-notes)
 
 ::: {#listing-series}
 :::
@@ -44,6 +50,8 @@ code-tools: false
 ## 급여목록으로 본 약값 (3부)
 
 심평원 급여목록 한 가지 자료를 세 번 읽는 짧은 연재다. 약이 목록에 오르고 빠진 이력, 상한금액과 비고 칸의 뜻, 약가인하를 약국이 언제 알 수 있는지를 본다. 매달 나오는 공공 스냅숏을 이어 붙여 이력을 만들고, 자유 문구 칸을 규칙으로 나누는 작업의 사례로도 읽을 수 있다.
+
+출발한 문제: [약국 고충 시장조사](subjects/drug_store.md)의 2위 고충(재고 가치 손실 중 약가인하) · 읽은 것: [약가인하제도 현황 분석 ①②③](notes.qmd#policy-notes)
 
 ::: {#listing-price}
 :::

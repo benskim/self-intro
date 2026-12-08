@@ -5,9 +5,18 @@ description: "들여오기·쌓아두기·내주기·벌기 네 단계로 약국
 date: "2026-09-07"
 image: images/drug_store_thumb.png
 categories: [약국, 시장조사 완료, 분석 공개]
-author: "Ben Kim"
 toc: true
 ---
+
+::: {.callout-note}
+## 이 문제에서 나온 것
+
+| 고충 | 읽은 것 (Notes) | 분석 (Series) |
+| --- | --- | --- |
+| A. 품절 및 수급 불안정 (1위) | [수급 예측·공급부족 논문 12편](../notes.qmd#forecast-notes) | [「공개 데이터로 의약품 수급 예측하기」 8부](../series/supply-forecast/part-1.qmd) |
+| B. 재고 가치 손실 중 약가인하 (2위) | [약가인하제도 현황 분석 ①②③](../notes.qmd#policy-notes) | [「급여목록으로 본 약값」 3부](../series/price-list/part-1.qmd) |
+| C. 조제 운영 부담 (3위), D. 시장 구조 변화 (4위) | 아직 없음 | 아직 없음 |
+:::
 
 ## 0. 관점 주체 
 
