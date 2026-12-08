@@ -7,10 +7,9 @@ categories: [급여목록으로 본 약값, "약국: 쌓아두기", 의약품 �
 image: images/lead-by-year.svg
 toc: true
 code-tools: false
-toc-depth: 2
 ---
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## 시리즈 안내
 
 「급여목록으로 본 약값」은 심평원 급여목록 한 가지 자료를 세 번 읽는 짧은 연재다. 1부는 약이 목록에 **있었나 없었나**, 2부는 목록 안에 적힌 **값과 메모**, 3부는 그 값이 내릴 때 약국이 **언제 알 수 있나**를 본다.

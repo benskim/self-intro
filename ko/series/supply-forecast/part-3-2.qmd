@@ -5,11 +5,10 @@ description: "약효군 107개의 월별 사용량을 1~3개월 앞까지 예측
 date: "2026-11-25"
 categories: [공개 데이터로 의약품 수급 예측하기, 수요 예측]
 toc: true
-toc-depth: 2
 code-tools: false
 ---
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## 시리즈 안내
 
 「공개 데이터로 의약품 수급 예측하기」는 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 기록이다. 모두 8부이고, 3부와 6부는 방법편과 결과편 두 편으로 나눴다.
@@ -82,9 +81,9 @@ code-tools: false
 
 같은 정보를 주고 두 모델을 비교했다. ARIMA는 과거 사용량만 쓴 것과 근무일수를 더한 것(ARIMAX), LightGBM도 과거 사용량과 계절성만 쓴 것과 근무일수를 더한 것이다.
 
-![](images/p3_info_vs_model.png){fig-alt="ARIMA와 LightGBM에 근무일수를 넣기 전후의 오차. ARIMA 0.859에서 0.664로 23% 감소, LightGBM 1.030에서 0.877로 15% 감소."}
+![](images/p3_info_vs_model.png){fig-alt="검증 기간과 시험 기간에서 ARIMA와 LightGBM에 근무일수를 넣기 전후의 오차. 검증: ARIMA 0.763에서 0.683으로 10% 감소, LightGBM 0.807에서 0.851로 5% 증가. 시험: ARIMA 0.859에서 0.664로 23% 감소, LightGBM 1.030에서 0.877로 15% 감소."}
 
-*그림 1. 같은 정보를 준 ARIMA와 LightGBM의 시험 기간 오차. 회색은 과거 사용량만, 파랑은 예측할 달의 근무일수를 더한 것이다. LightGBM은 난수 시드 3회 평균이다.*
+*그림 1. 같은 정보를 준 ARIMA와 LightGBM의 오차. 왼쪽은 검증 기간, 오른쪽은 시험 기간이다. 회색은 과거 사용량만, 파랑은 예측할 달의 근무일수를 더한 것이다. 근무일수는 ARIMA를 두 기간 모두 좋게 했지만, LightGBM은 검증에서 나빠지고 시험에서 좋아졌다. LightGBM은 난수 시드 3회 평균이다.*
 
 평균 RMSSE
 

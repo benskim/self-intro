@@ -18,8 +18,9 @@ code-tools: false
 :::
 
 ::: {.hero-actions}
+[Series](series.qmd)
 [Subjects](subjects.qmd)
-[Reports](report.qmd)
+[Notes](notes.qmd)
 [About](experience.qmd)
 :::
 :::
@@ -44,13 +45,13 @@ code-tools: false
 ```{=html}
 <div class="domain-grid">
   <div>
-    <p class="domain-name">Pharmacy &amp; Drug Market</p>
+    <p class="domain-name">약국·의약품 시장</p>
     <h3>약국:유통 및 제도 대응</h3>
     <p>약국의 고충을 의약품 유통·약국 지원 서비스가 덜어 줄 수 있도록, 약가인하의 시점과 폭, 성분별 처방 수요를 공개 데이터로 본다.</p>
     <span class="status status-done">연재 2개 (8부·3부)</span>
   </div>
   <div>
-    <p class="domain-name">Patient &amp; Medication</p>
+    <p class="domain-name">환자·복약</p>
     <h3>환자:약&건강기능식품 상호작용</h3>
     <p>약과 건강기능식품을 함께 먹는 만성질환자가 원료와 약 성분을 대조하고 회수·재평가 소식을 챙기는 어려움을 공개 데이터로 줄일 방법을 찾는다.</p>
     <span class="status status-next">시장조사 · 다음 주력</span>
@@ -63,7 +64,7 @@ code-tools: false
 ## Reports
 
 ::: {.section-lede}
-약국 고충 조사에서 나온 질문을 공개 데이터로 분석한 결과입니다. 숫자와 함께 그 숫자를 얼마나 믿을 수 있는지와 한계를 적습니다. [전체 보기 →](report.qmd)
+약국 고충 조사에서 나온 질문을 공개 데이터로 분석한 결과입니다. 숫자와 함께 그 숫자를 얼마나 믿을 수 있는지와 한계를 적습니다. [연재 목록 →](series.qmd)
 :::
 
 ```{=html}
@@ -78,6 +79,8 @@ code-tools: false
     <span class="when">약국-수급예측</span>
     <div><strong>공개 데이터로 의약품 수급 예측하기 (8부 연재)</strong>
       <p>약국이 약을 제때 구하지 못하는 고충(들여오기)을 공개 자료로 어디까지 다룰 수 있는지 확인했습니다. 약효군·성분의 처방량 예측부터 공급부족 경보까지, 결과를 보기 전에 정한 기준으로 판정했습니다.
+      근무일수를 넣은 단순한 통계 모델이 지난달 값을 그대로 쓰는 예측보다 오차를 약 3분의 1 줄였고, LightGBM은 어느 조건에서도 이를 이기지 못했습니다.
+      공급부족 경보는 무작위의 3.9배였지만, 같은 경보도 분모를 어디까지 잡느냐에 따라 잡는 비율이 20~37%로 달라집니다.
       <a href="series/supply-forecast/part-1.qmd">1부부터 읽기</a> · <a href="series.qmd">연재 목록</a></p></div>
   </li>
 </ol>

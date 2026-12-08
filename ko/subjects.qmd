@@ -18,7 +18,7 @@ title-block-banner: false
 code-tools: false
 ---
 
-Subjects는 분석에 들어가기 전에 **어떤 문제를 왜 풀어야 하는지**, **공개 데이터로 어디까지 확인할 수 있는지**를 정리한 조사 노트입니다. 여기서 나온 질문을 분석한 결과는 [Reports](report.qmd)에 있습니다.
+Subjects는 분석에 들어가기 전에 **어떤 문제를 왜 풀어야 하는지**, **공개 데이터로 어디까지 확인할 수 있는지**를 정리한 조사 노트입니다. 여기서 나온 질문을 분석한 결과는 [Series](series.qmd)에 있습니다.
 
 ```{=html}
 <div class="status-legend" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; margin: 1.5rem auto; padding: 12px 16px; background-color: #f8f9fa; border-radius: 8px; font-size: 0.9rem; color: #555; width: fit-content;">

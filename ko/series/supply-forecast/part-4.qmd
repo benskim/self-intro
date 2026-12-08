@@ -5,11 +5,10 @@ description: "3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 
 date: "2026-11-26"
 categories: [공개 데이터로 의약품 수급 예측하기, 수요 예측]
 toc: true
-toc-depth: 2
 code-tools: false
 ---
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## 시리즈 안내
 
 「공개 데이터로 의약품 수급 예측하기」는 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 기록이다. 모두 8부이고, 3부와 6부는 방법편과 결과편 두 편으로 나눴다.

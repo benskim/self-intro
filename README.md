@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | Ben's Notes (홈) | `ko/index.qmd`, `en/index.qmd` (루트 `index.qmd`는 `ko/`로 이동) | 별도 Home 메뉴 없이 사이트 제목을 통해 진입하는 첫 화면: 정체성, 연구 분야, 대표 Subjects·Reports, 경력 요약 |
 | Subjects | `ko/subjects.qmd` → `ko/subjects/*.md` | 시장조사·문제 정의 (영어판은 목록만) |
-| Reports | `ko/report.qmd` → `ko/posts/*/index.qmd` | 공개 데이터 분석 결과 2건 |
 | Projects | `ko/projects.qmd` → `ko/projects/*.qmd` | 이전 직무 프로젝트 |
 | About | `ko/experience.qmd` | 경력·학력·기술·연락처 |
 

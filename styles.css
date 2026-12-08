@@ -752,3 +752,23 @@ main table { display: block; max-width: 100%; overflow-x: auto; }
     max-width: 100% !important;
   }
 }
+
+/* 안내 상자(callout-note)도 사이트 주색(pine)으로 맞춘다. 그림의 파랑·주황은 데이터 색이라 그대로 둔다. */
+.callout-note.callout { border-left-color: var(--pine) !important; }
+.callout-note.callout-style-default > .callout-header { background-color: var(--mint) !important; }
+.callout-note .callout-icon::before { background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" style="fill: rgb(14, 90, 67)" class="bi bi-info-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>') !important; }
+
+/* 연재 글: 제목 아래 설명은 질문·답 표와 겹치므로 글 페이지에서는 숨긴다(목록 카드·검색에는 남는다). */
+.series-post #title-block-header .description { display: none; }
+
+/* 연재 목록: 한 줄에 '부 · 제목' */
+.series-toc { list-style: none; padding: 0; margin: 0.5rem 0 2rem; border-top: 1px solid var(--line); }
+.series-toc li { border-bottom: 1px solid var(--line); }
+.series-toc a { display: flex; gap: 1rem; padding: 0.6rem 0.25rem; color: var(--ink); text-decoration: none; }
+.series-toc a:hover { background: var(--mint); color: var(--pine-dark); }
+.series-toc .part { flex: 0 0 3.5rem; color: var(--pine); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 목차의 현재 위치 표시도 주색으로 */
+#TOC .nav-link.active, #TOC .nav-link.active:hover { color: var(--pine) !important; }
+#TOC .nav-link.active::before { border-color: var(--pine) !important; }
+#TOC ul > li > a.nav-link.active { border-left-color: var(--pine) !important; }

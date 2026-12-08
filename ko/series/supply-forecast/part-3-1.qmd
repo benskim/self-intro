@@ -5,11 +5,10 @@ description: "약효군 107개의 월별 사용량을 예측하는 데 쓴 모�
 date: "2026-11-25"
 categories: [공개 데이터로 의약품 수급 예측하기, 수요 예측, 평가 지표]
 toc: true
-toc-depth: 2
 code-tools: false
 ---
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## 시리즈 안내
 
 「공개 데이터로 의약품 수급 예측하기」는 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 기록이다. 모두 8부이고, 3부와 6부는 방법편과 결과편 두 편으로 나눴다.
@@ -122,6 +121,11 @@ LightGBM은 1개월 뒤를 예측한 다음, 그 예측값을 "직전 1개월 �
 ### 반씩 섞기
 
 근무일수 보정 ETS와 LightGBM의 예측을 반씩 평균한 것이다. 두 모델이 틀리는 방향이 다르면 섞을 때 오차가 서로 상쇄된다.
+
+::: {.callout-note}
+## 구현
+Python으로 했다. 통계 모델은 statsforecast의 AutoETS·AutoARIMA(계절 주기 12), ARIMAX는 같은 AutoARIMA에 근무일수를 외생 변수로 넣었다. 근무일수는 holidays 패키지의 한국 공휴일로 셌다. LightGBM은 mlforecast로 학습했고(로그 뒤 1차 차분, 재귀 예측), 예측구간은 mlforecast의 컨포멀 방식(최근 12번 예측의 오차)으로 냈다.
+:::
 
 ### 처음 계획에 없던 모델
 

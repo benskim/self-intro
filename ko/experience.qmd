@@ -4,7 +4,7 @@ subtitle: "경력 · 학력 · 기술 · 연락처"
 toc: true
 ---
 
-건강과 의약품 현장의 문제를 조사하고 공개 데이터로 검증하는 분석가 Ben Kim입니다. 데이터 분석, 데이터 큐레이션·MLOps, 통계 기반 예측 모델링을 거쳐 팀을 이끄는 역할까지 일했습니다. 지금 하는 분석은 [Subjects](subjects.qmd)와 [Reports](report.qmd)에, 과거 직무 프로젝트는 [Projects](projects.qmd)에 있습니다.
+건강과 의약품 현장의 문제를 조사하고 공개 데이터로 검증하는 분석가 Ben Kim입니다. 데이터 분석, 데이터 큐레이션·MLOps, 통계 기반 예측 모델링을 거쳐 팀을 이끄는 역할까지 일했습니다. 지금 하는 분석은 [Subjects](subjects.qmd)와 [Series](series.qmd)에, 과거 직무 프로젝트는 [Projects](projects.qmd)에 있습니다.
 
 ## 경력 {#career}
 
