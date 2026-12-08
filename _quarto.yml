@@ -1,6 +1,12 @@
 project:
   type: website
   output-dir: _site
+  # 영문판(en/)은 한국어판이 끝날 때까지 배포하지 않는다. 다시 열려면 아래 "!en/" 줄과 navbar의 EN 주석을 푼다.
+  render:
+    - "*.qmd"
+    - "*.md"
+    - "!en/"
+    - "!README.md"
 
 website:
   title: "Ben's Notes"
@@ -10,18 +16,23 @@ website:
     left:
       - text: "Subjects"
         href: ko/subjects.qmd
+      - text: "Series"
+        href: ko/series.qmd
       - text: "Reports"
         href: ko/report.qmd
+      - text: "Notes"
+        href: ko/notes.qmd
       - text: "Projects"
         href: ko/projects.qmd
       - text: "About"
         href: ko/experience.qmd
 
     right:
-      - text: "KO"
-        href: ko/index.qmd
-      - text: "EN"
-        href: en/index.qmd
+      # 언어 전환은 영문판을 열 때 되살린다.
+      # - text: "KO"
+      #   href: ko/index.qmd
+      # - text: "EN"
+      #   href: en/index.qmd
       - icon: github
         href: https://github.com/benskim
   search: true

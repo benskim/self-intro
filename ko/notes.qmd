@@ -1,0 +1,22 @@
+---
+title: "Notes"
+subtitle: "분석에 들어가기 전에 읽은 논문과, 공개 의약품 데이터를 다루며 정리한 노트"
+listing:
+  id: listing-notes
+  contents:
+    - "notes/papers/*.md"
+  type: grid
+  grid-columns: 2
+  fields: [title, description, categories]
+  categories: true
+  sort: "date asc"
+  sort-ui: false
+  filter-ui: false
+page-layout: full
+title-block-banner: false
+code-tools: false
+---
+
+수급 예측 분석을 설계하며 읽은 논문을 정리했다. 예측을 어떻게 평가할지, 여러 계열을 어떻게 예측할지, 합계를 어떻게 맞출지, 공급부족을 어떻게 미리 알지의 순서로 읽었다.
+
+---

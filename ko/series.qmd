@@ -1,0 +1,51 @@
+---
+title: "Series"
+subtitle: "공개 데이터로 의약품 수급 예측하기 · 급여목록으로 본 약값"
+listing:
+- id: listing-series
+  contents:
+    - series/supply-forecast/part-1.qmd
+    - series/supply-forecast/part-2.qmd
+    - series/supply-forecast/part-3-1.qmd
+    - series/supply-forecast/part-3-2.qmd
+    - series/supply-forecast/part-4.qmd
+    - series/supply-forecast/part-5.qmd
+    - series/supply-forecast/part-6-1.qmd
+    - series/supply-forecast/part-6-2.qmd
+    - series/supply-forecast/part-7.qmd
+    - series/supply-forecast/part-8.qmd
+  type: grid
+  grid-columns: 2
+  fields: [title, subtitle, description]
+  sort: false
+  sort-ui: false
+  filter-ui: false
+- id: listing-price
+  contents:
+    - series/price-list/part-1.qmd
+    - series/price-list/part-2.qmd
+    - series/price-list/part-3.qmd
+  type: grid
+  grid-columns: 2
+  fields: [title, subtitle, description]
+  sort: false
+  sort-ui: false
+  filter-ui: false
+page-layout: full
+title-block-banner: false
+code-tools: false
+---
+
+## 공개 데이터로 의약품 수급 예측하기 (8부)
+
+누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 연재다. 처방량 예측부터 공급부족 경보까지 차례로 다루고, 결과를 보기 전에 정한 기준으로 판정한다.
+
+::: {#listing-series}
+:::
+
+## 급여목록으로 본 약값 (3부)
+
+심평원 급여목록 한 가지 자료를 세 번 읽는 짧은 연재다. 약이 목록에 오르고 빠진 이력, 상한금액과 비고 칸의 뜻, 약가인하를 약국이 언제 알 수 있는지를 본다.
+
+::: {#listing-price}
+:::

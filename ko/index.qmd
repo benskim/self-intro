@@ -47,7 +47,7 @@ code-tools: false
     <p class="domain-name">Pharmacy &amp; Drug Market</p>
     <h3>약국:유통 및 제도 대응</h3>
     <p>약국의 고충을 의약품 유통·약국 지원 서비스가 덜어 줄 수 있도록, 약가인하의 시점과 폭, 성분별 처방 수요를 공개 데이터로 본다.</p>
-    <span class="status status-done">분석 공개 2편</span>
+    <span class="status status-done">연재 2개 (8부·3부)</span>
   </div>
   <div>
     <p class="domain-name">Patient &amp; Medication</p>
@@ -57,8 +57,9 @@ code-tools: false
   </div>
 </div>
 ```
+:::
 
-::: {.home-section }
+::: {.home-section}
 ## Reports
 
 ::: {.section-lede}
@@ -71,17 +72,17 @@ code-tools: false
     <span class="when">약국-약가인하</span>
     <div><strong>한 달 전에 알 수 있었던 약가인하는 2024년뿐이었다</strong>
       <p>“약가인하를 시행 며칠 전에야 알아 대조를 포기하고, 1원 단위 인하는 손해를 안고 간다”는 약국 현장의 말을 심평원 급여목록 2022~2026과 보건복지부 고시로 확인했습니다.
-      <a href="posts/2026-11-benefit-change-lead/index.qmd">자세히 보기</a></p></div>
+      <a href="series/price-list/part-3.qmd">자세히 보기</a> · <a href="series/price-list/part-1.qmd">「급여목록으로 본 약값」 1부부터</a></p></div>
   </li>
   <li>
-    <span class="when">약국-수요예측</span>
-    <div><strong>처방 예측이 크게 빗나간 성분은 겨울 호흡기·항생제였다</strong>
-      <p>약국이 약을 제때 구하지 못하는 고충(들여오기) 가운데 공개 데이터로 다룰 수 있는 수요 쪽을 봤습니다. 건보공단 사용통계 2018~2025로 성분 501개의 처방량을 예측해, 얼마나 맞히는지와 어디서 크게 빗나가는지를 정리했습니다.
-      <a href="posts/2026-11-drug-demand-forecast/index.qmd">자세히 보기</a></p></div>
+    <span class="when">약국-수급예측</span>
+    <div><strong>공개 데이터로 의약품 수급 예측하기 (8부 연재)</strong>
+      <p>약국이 약을 제때 구하지 못하는 고충(들여오기)을 공개 자료로 어디까지 다룰 수 있는지 확인했습니다. 약효군·성분의 처방량 예측부터 공급부족 경보까지, 결과를 보기 전에 정한 기준으로 판정했습니다.
+      <a href="series/supply-forecast/part-1.qmd">1부부터 읽기</a> · <a href="series.qmd">연재 목록</a></p></div>
   </li>
 </ol>
 ```
-
+:::
 
 ::: {.home-section}
 ## 일하는 방식
