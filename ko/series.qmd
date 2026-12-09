@@ -54,9 +54,10 @@ code-tools: false
 | 10분, 결론만 | [1부](series/supply-forecast/part-1.qmd) 한 쪽 요약 → [9부](series/supply-forecast/part-9.qmd) |
 | 수요 예측 | [3-1부](series/supply-forecast/part-3-1.qmd)(방법) → [3-2부](series/supply-forecast/part-3-2.qmd)(결과) → [4부](series/supply-forecast/part-4.qmd)(빗나간 곳) → [5부](series/supply-forecast/part-5.qmd)(합 맞추기) |
 | 드문 사건 분류 | [6-1부](series/supply-forecast/part-6-1.qmd)(방법) → [6-2부](series/supply-forecast/part-6-2.qmd)(결과) → [7부](series/supply-forecast/part-7.qmd)(원인과 다음 설계) → [8부](series/supply-forecast/part-8.qmd)(단위를 좁혀 다시) |
+| 유통·약국 서비스에 쓰려면 | [1부](series/supply-forecast/part-1.qmd) 5절(약 번호와 자료) → [6-2부](series/supply-forecast/part-6-2.qmd) 7절(경보 운영) → [「약가인하, 약국은 언제 알 수 있나」 3부](series/price-list/part-3.qmd) 7절(인하 알림) → [9부](series/supply-forecast/part-9.qmd) 4절(내부 자료가 메울 빈칸) |
 | 공공 데이터 다루기 | [2부](series/supply-forecast/part-2.qmd) → [「약가인하, 약국은 언제 알 수 있나」 1부](series/price-list/part-1.qmd) |
 
-각 글은 맨 위에 "한 쪽 요약"이 있고, 방법편(3-1, 6-1)은 모델이 예측값을 만드는 방식과 평가 방법을, 결과편(3-2, 6-2)은 숫자와 판정을 담는다.
+용어는 [용어집](series/supply-forecast/glossary.qmd)에 모았다. 각 글은 맨 위에 "한 쪽 요약"이 있고, 방법편(3-1, 6-1)은 모델이 예측값을 만드는 방식과 평가 방법을, 결과편(3-2, 6-2)은 숫자와 판정을 담는다.
 
 ::: {#listing-series}
 :::
