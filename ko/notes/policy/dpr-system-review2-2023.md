@@ -4,7 +4,7 @@ subtitle: "실거래가 약가인하 제도는 효과가 있는가?"
 description: "2019년 조사로 3,900개 품목의 약가가 내려갔지만, 그 품목들의 청구액은 오히려 2021년까지 3.77% 늘었다."
 date: "2026-10-21"
 image: images/review2-reduction-dist.png
-categories: [약가제도, 선행연구]
+categories: [약가제도]
 toc: true
 aliases:
   - ../../subjects/dpr-system-review2-2023.html
