@@ -117,7 +117,7 @@ code-tools: false
 </ol>
 ```
 
-연세대학교 응용통계학·경제학 학사 · Python, SQL, 통계·시계열 분석, LightGBM, BigQuery, MLflow · [About에서 전체 보기](experience.qmd) · [Projects](projects.qmd)
+응용통계학·경제학 학사 · Python, SQL, 통계·시계열 분석, LightGBM, BigQuery, MLflow · [About에서 전체 보기](experience.qmd) · [Projects](projects.qmd)
 :::
 
 ::: {.home-section}
