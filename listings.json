@@ -1,62 +1,22 @@
 [
   {
-    "listing": "/ko/report.html",
+    "listing": "/ko/notes.html",
     "items": [
-      "/ko/posts/2026-11-benefit-change-lead/index.html",
-      "/ko/posts/2026-11-drug-demand-forecast/index.html"
-    ]
-  },
-  {
-    "listing": "/en/projects.html",
-    "items": [
-      "/en/projects/project-c.html",
-      "/en/projects/project-b.html",
-      "/en/projects/project-a.html"
-    ]
-  },
-  {
-    "listing": "/en/subjects.html",
-    "items": [
-      "/ko/subjects/polypharm.html",
-      "/ko/subjects/dpr-system-review3-2023-sub.html",
-      "/ko/subjects/dpr-system-review2-2023.html",
-      "/ko/subjects/dpr-system-review1-2024.html",
-      "/ko/subjects/therapeutic-stat-EDA.html",
-      "/ko/subjects/forcast-review1.html",
-      "/ko/subjects/drug_store.html"
-    ]
-  },
-  {
-    "listing": "/en/index.html",
-    "items": [
-      "/ko/subjects/polypharm.html",
-      "/ko/subjects/dpr-system-review3-2023-sub.html",
-      "/ko/subjects/dpr-system-review2-2023.html",
-      "/ko/subjects/dpr-system-review1-2024.html",
-      "/ko/subjects/therapeutic-stat-EDA.html",
-      "/ko/subjects/forcast-review1.html",
-      "/ko/subjects/drug_store.html",
-      "/en/posts/2026-11-benefit-change-lead/index.html",
-      "/en/posts/2026-11-drug-demand-forecast/index.html"
-    ]
-  },
-  {
-    "listing": "/en/report.html",
-    "items": [
-      "/en/posts/2026-11-benefit-change-lead/index.html",
-      "/en/posts/2026-11-drug-demand-forecast/index.html"
-    ]
-  },
-  {
-    "listing": "/ko/subjects.html",
-    "items": [
-      "/ko/subjects/polypharm.html",
-      "/ko/subjects/dpr-system-review3-2023-sub.html",
-      "/ko/subjects/dpr-system-review2-2023.html",
-      "/ko/subjects/dpr-system-review1-2024.html",
-      "/ko/subjects/therapeutic-stat-EDA.html",
-      "/ko/subjects/forcast-review1.html",
-      "/ko/subjects/drug_store.html"
+      "/ko/notes/papers/2026-11-03-hyndman-koehler-2006.html",
+      "/ko/notes/papers/2026-11-05-bergmeir-2018.html",
+      "/ko/notes/papers/2026-11-07-syntetos-2005.html",
+      "/ko/notes/papers/2026-11-09-montero-manso-hyndman-2021.html",
+      "/ko/notes/papers/2026-11-11-m5-accuracy.html",
+      "/ko/notes/papers/2026-11-12-m5-uncertainty.html",
+      "/ko/notes/papers/2026-11-14-forecast-reconciliation-review.html",
+      "/ko/notes/papers/2026-11-16-wickramasuriya-2019-mint.html",
+      "/ko/notes/papers/2026-11-18-liu-2021.html",
+      "/ko/notes/papers/2026-11-19-pall-2023.html",
+      "/ko/notes/papers/2026-11-21-roe-2026.html",
+      "/ko/notes/papers/2026-11-22-lee-2026.html",
+      "/ko/notes/policy/dpr-system-review1-2024.html",
+      "/ko/notes/policy/dpr-system-review2-2023.html",
+      "/ko/notes/policy/dpr-system-review3-2023-sub.html"
     ]
   },
   {
@@ -65,6 +25,32 @@
       "/ko/projects/project-a.html",
       "/ko/projects/project-b.html",
       "/ko/projects/project-c.html"
+    ]
+  },
+  {
+    "listing": "/ko/series.html",
+    "items": [
+      "/ko/series/supply-forecast/part-1.html",
+      "/ko/series/supply-forecast/part-2.html",
+      "/ko/series/supply-forecast/part-3-1.html",
+      "/ko/series/supply-forecast/part-3-2.html",
+      "/ko/series/supply-forecast/part-4.html",
+      "/ko/series/supply-forecast/part-5.html",
+      "/ko/series/supply-forecast/part-6-1.html",
+      "/ko/series/supply-forecast/part-6-2.html",
+      "/ko/series/supply-forecast/part-7.html",
+      "/ko/series/supply-forecast/part-8.html",
+      "/ko/series/supply-forecast/part-9.html",
+      "/ko/series/price-list/part-1.html",
+      "/ko/series/price-list/part-2.html",
+      "/ko/series/price-list/part-3.html"
+    ]
+  },
+  {
+    "listing": "/ko/subjects.html",
+    "items": [
+      "/ko/subjects/polypharm.html",
+      "/ko/subjects/drug_store.html"
     ]
   }
 ]

@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="매달 나오는 급여목록 96개월을 이어 붙여 제품마다 등재·제외·재등재 이력을 만들고, 공급부족·공급중단 보고와 맞대 보고 당시 급여 중이었는지 확인했다.">
+
+<title>급여목록 이력: 약이 목록에 오르고 빠지고 다시 오르는 기록 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed series-post quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#급여목록-한-장-읽기" id="toc-급여목록-한-장-읽기" class="nav-link active" data-scroll-target="#급여목록-한-장-읽기">1. 급여목록 한 장 읽기</a>
+  <ul class="collapse">
+  <li><a href="#무엇이-들어-있나" id="toc-무엇이-들어-있나" class="nav-link" data-scroll-target="#무엇이-들어-있나">무엇이 들어 있나</a></li>
+  <li><a href="#파일-형식이-해마다-다르다" id="toc-파일-형식이-해마다-다르다" class="nav-link" data-scroll-target="#파일-형식이-해마다-다르다">파일 형식이 해마다 다르다</a></li>
+  </ul></li>
+  <li><a href="#급여-이력을-한-줄로-줄이기" id="toc-급여-이력을-한-줄로-줄이기" class="nav-link" data-scroll-target="#급여-이력을-한-줄로-줄이기">2. 급여 이력을 한 줄로 줄이기</a>
+  <ul class="collapse">
+  <li><a href="#방법" id="toc-방법" class="nav-link" data-scroll-target="#방법">방법</a></li>
+  <li><a href="#결과" id="toc-결과" class="nav-link" data-scroll-target="#결과">결과</a></li>
+  </ul></li>
+  <li><a href="#다시-등재된-제품-507개" id="toc-다시-등재된-제품-507개" class="nav-link" data-scroll-target="#다시-등재된-제품-507개">3. 다시 등재된 제품 507개</a></li>
+  <li><a href="#공급-보고와-맞대기" id="toc-공급-보고와-맞대기" class="nav-link" data-scroll-target="#공급-보고와-맞대기">4. 공급 보고와 맞대기</a>
+  <ul class="collapse">
+  <li><a href="#어떻게-맞댔나" id="toc-어떻게-맞댔나" class="nav-link" data-scroll-target="#어떻게-맞댔나">어떻게 맞댔나</a></li>
+  <li><a href="#보고한-달에-급여-중이었나" id="toc-보고한-달에-급여-중이었나" class="nav-link" data-scroll-target="#보고한-달에-급여-중이었나">보고한 달에 급여 중이었나</a></li>
+  <li><a href="#공급중단-보고-뒤-급여목록에서-빠지기까지" id="toc-공급중단-보고-뒤-급여목록에서-빠지기까지" class="nav-link" data-scroll-target="#공급중단-보고-뒤-급여목록에서-빠지기까지">공급중단 보고 뒤 급여목록에서 빠지기까지</a></li>
+  <li><a href="#보고한-달로-후보-좁히기" id="toc-보고한-달로-후보-좁히기" class="nav-link" data-scroll-target="#보고한-달로-후보-좁히기">보고한 달로 후보 좁히기</a></li>
+  </ul></li>
+  <li><a href="#한계" id="toc-한계" class="nav-link" data-scroll-target="#한계">5. 한계</a></li>
+  <li><a href="#다음-글" id="toc-다음-글" class="nav-link" data-scroll-target="#다음-글">다음 글</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">급여목록 이력: 약이 목록에 오르고 빠지고 다시 오르는 기록</h1>
+<p class="subtitle lead">약가인하, 약국은 언제 알 수 있나 1부</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">약가인하, 약국은 언제 알 수 있나</div>
+    <div class="quarto-category">약국: 쌓아두기</div>
+    <div class="quarto-category">의약품 데이터</div>
+    <div class="quarto-category">급여목록</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    매달 나오는 급여목록 96개월을 이어 붙여 제품마다 등재·제외·재등재 이력을 만들고, 공급부족·공급중단 보고와 맞대 보고 당시 급여 중이었는지 확인했다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 15일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>시리즈 안내
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>「약가인하, 약국은 언제 알 수 있나」는 약국이 약가인하를 언제 알 수 있고 인하가 얼마나 작은지를 심평원 급여목록으로 확인한 짧은 연재다. 1부는 약이 목록에 <strong>있었나 없었나</strong>, 2부는 목록 안에 적힌 <strong>값과 메모</strong>, 3부는 그 값이 내릴 때 약국이 <strong>언제 알 수 있나</strong>를 본다.</p>
+<ul>
+<li>1부. <strong>급여목록 이력: 약이 목록에 오르고 빠지고 다시 오르는 기록 (이 글)</strong></li>
+<li>2부. <a href="../../../ko/series/price-list/part-2.html">상한금액과 비고 칸: 목록에 있다고 다 같은 처지가 아니다</a></li>
+<li>3부. <a href="../../../ko/series/price-list/part-3.html">한 달 전에 알 수 있었던 약가인하는 2024년뿐이었다</a></li>
+</ul>
+<p>의약품 코드(성분코드, 제품코드 등)는 <a href="../../../ko/series/supply-forecast/part-1.html">「공개 데이터로 의약품 수급 예측하기」 1부</a>에 표로 정리했다.</p>
+</div>
+</div>
+</div>
+<div class="leaflet report-overview">
+<div class="leaflet-row">
+<p><span class="k">묻는 것</span></p>
+<div class="v">
+<p>공급부족·공급중단 보고가 나온 그달, 그 약은 건강보험 급여목록에 있었나. 언제 들어오고 언제 빠졌나.</p>
+</div>
+</div>
+<div class="leaflet-row">
+<p><span class="k">쓴 자료</span></p>
+<div class="v">
+<p>심평원 약제급여목록 2018년 1월~2025년 12월 96개월, 식약처 공급부족·공급중단 보고. 모두 공개 자료다.</p>
+</div>
+</div>
+<div class="leaflet-row">
+<p><span class="k">답</span></p>
+<div class="v">
+<p>공급부족 보고의 80%, 공급중단 보고의 75%가 보고한 달에 급여목록에 있던 약이었다. 공급중단을 보고해도 목록에서 빠지기까지 중앙값 14.5개월이 걸렸다.</p>
+</div>
+</div>
+<div class="leaflet-row caution">
+<p><span class="k">주의</span></p>
+<div class="v">
+<p>월 단위 자료라 그달 중간의 변화는 모른다. 2018년 1월에 이미 있던 제품은 실제 첫 등재일을 모른다.</p>
+</div>
+</div>
+</div>
+<p>이 글에서 쓰는 약어: 식약처(식품의약품안전처), 심평원(건강보험심사평가원), 복지부(보건복지부).</p>
+<section id="급여목록-한-장-읽기" class="level2">
+<h2 class="anchored" data-anchor-id="급여목록-한-장-읽기">1. 급여목록 한 장 읽기</h2>
+<section id="무엇이-들어-있나" class="level3">
+<h3 class="anchored" data-anchor-id="무엇이-들어-있나">무엇이 들어 있나</h3>
+<p>정식 이름은 “약제급여목록 및 급여상한금액표”이다. 복지부가 고시하고 심평원이 매달 1일 기준 파일을 낸다. 그달 건강보험으로 값을 청구할 수 있는 약과 그 약의 최고 청구 금액(상한금액)이 들어 있다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>칸</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>투여</td>
+<td>내복·주사·외용</td>
+<td>내복</td>
+</tr>
+<tr class="even">
+<td>분류</td>
+<td>약효분류 번호 3자리</td>
+<td>239</td>
+</tr>
+<tr class="odd">
+<td>주성분코드</td>
+<td>성분·함량·제형을 가리키는 9자리</td>
+<td>130830ASY</td>
+</tr>
+<tr class="even">
+<td>제품코드</td>
+<td>제품 하나를 가리키는 9자리 (청구에 쓰는 코드)</td>
+<td>645302132</td>
+</tr>
+<tr class="odd">
+<td>제품명, 업체명, 규격, 단위</td>
+<td>제품 정보</td>
+<td>한림제약(주)</td>
+</tr>
+<tr class="even">
+<td>상한금액</td>
+<td>그 제품 1단위의 최고 청구 금액(원). 비어 있을 수 있다 (2부)</td>
+<td>129</td>
+</tr>
+<tr class="odd">
+<td>비고</td>
+<td>집행정지, 급여정지, 예정 금액 같은 메모 (2부)</td>
+<td>집행정지(18.9.1.)</td>
+</tr>
+<tr class="even">
+<td>위험분담</td>
+<td>위험분담 계약 유형 (2부)</td>
+<td>위험분담(환급형)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>바코드에 찍히는 13자리 표준코드는 없다.</strong> 식약처 공급 보고에는 표준코드가 적힌 경우가 많아서, 보고에서 급여목록 제품으로 바로 갈 수 없다. 다른 공개 자료(약가마스터)를 거치거나, 제품코드 앞 8자리(업체 4자리 + 품목 4자리)로 찾아야 한다. 뒤쪽은 추정이다.</p>
+</section>
+<section id="파일-형식이-해마다-다르다" class="level3">
+<h3 class="anchored" data-anchor-id="파일-형식이-해마다-다르다">파일 형식이 해마다 다르다</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>기간</th>
+<th>파일</th>
+<th>다른 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2018.01~2021.12</td>
+<td>엑셀, 매달 1개</td>
+<td>머리글 줄 위치가 파일마다 다르다. 위험분담 칸 이름이 두 가지이고, 일부 파일에는 이 칸이 없다</td>
+</tr>
+<tr class="even">
+<td>2022.01~2025.12</td>
+<td>이미 한 표로 합쳐진 자료</td>
+<td>기준 월 칸이 있다</td>
+</tr>
+</tbody>
+</table>
+<p>엑셀 파일 이름에는 “7.14.수정”, “정정고시 반영”, “집행정지(8.31.)”처럼 그달 중간에 고친 판이라는 표시가 붙은 것이 많다. 달마다 마지막 판 하나만 남아 있어서, 고치기 전 판과 비교할 수는 없다.</p>
+<p>96개월을 합쳐 <strong>제품 × 월</strong> 한 줄짜리 표를 만들었다. 제품코드, 주성분코드, 업체, 상한금액, 기준 월이 들어 있다.</p>
+</section>
+</section>
+<section id="급여-이력을-한-줄로-줄이기" class="level2">
+<h2 class="anchored" data-anchor-id="급여-이력을-한-줄로-줄이기">2. 급여 이력을 한 줄로 줄이기</h2>
+<section id="방법" class="level3">
+<h3 class="anchored" data-anchor-id="방법">방법</h3>
+<p>제품코드마다 급여목록에 있던 달을 늘어놓고, <strong>연속된 달을 한 구간</strong>으로 묶는다. 구간이 끊긴 곳이 “제외”, 다시 시작한 곳이 “재등재”이다.</p>
+<pre><code>제품 A: 2018.01 ■■■■■■□□□□■■■■■■■■ 2025.12
+          1번째 등재 2018.01 / 1번째 제외 2018.07 / 2번째 등재 2018.11 / (2025.12까지 있음)</code></pre>
+<ul>
+<li><strong>n번째 등재일</strong>: n번째 구간의 첫 달</li>
+<li><strong>n번째 제외일</strong>: n번째 구간이 끝난 <strong>다음 달</strong>(처음으로 목록에 없던 달). 2025년 12월까지 있으면 비워 둔다</li>
+<li><strong>등재 횟수</strong>: 구간 수</li>
+<li><strong>등재 개월 수</strong>: 목록에 있던 달 수의 합</li>
+<li><strong>상한금액 이력</strong>: 금액이 처음 나온 달과 값이 바뀐 달만 적는다 (2부)</li>
+</ul>
+</section>
+<section id="결과" class="level3">
+<h3 class="anchored" data-anchor-id="결과">결과</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>96개월 동안 한 번이라도 있었던 제품</td>
+<td>36,320개</td>
+</tr>
+<tr class="even">
+<td>그중 2018년 1월에 이미 있던 제품</td>
+<td>22,389개 (실제 첫 등재일 모름)</td>
+</tr>
+<tr class="odd">
+<td>한 번 빠졌다가 다시 등재된 제품</td>
+<td>507개 (재등재 509번)</td>
+</tr>
+</tbody>
+</table>
+<p>대부분의 제품은 구간이 하나다. 들어와서 빠지지 않았거나, 한 번 빠지고 끝났다.</p>
+</section>
+</section>
+<section id="다시-등재된-제품-507개" class="level2">
+<h2 class="anchored" data-anchor-id="다시-등재된-제품-507개">3. 다시 등재된 제품 507개</h2>
+<p>재등재 509번 가운데 <strong>113번이 2020년 8월</strong> 한 달에 몰려 있다.</p>
+<ul>
+<li>2018년 2월, 2018년 10월, 2019년 5월, 2019년 11월, 2020년 4월 같은 몇몇 달에 빠졌다가, 모두 2020년 8월에 돌아왔다.</li>
+<li>113번 중 110번은 <strong>빠지기 전과 돌아온 뒤의 상한금액이 같았다.</strong></li>
+</ul>
+<p>값이 그대로인 채로 한꺼번에 돌아왔다는 것은 새로 허가를 받은 경우보다는 목록 정리(잠시 빠졌던 제품을 다시 올림)에 가까워 보인다. 다만 <strong>왜 그랬는지는 자료로 확인하지 못했다.</strong> 관찰한 사실만 적는다.</p>
+<p>월별 제품 수는 2018년 초 약 20,700개, 2019년 10월 약 23,200개, 2020년 10월 약 26,500개로 늘었다(2018년 값은 엑셀 파일 이름에 적힌 건수 기준).</p>
+<p><strong>분석에 주는 뜻</strong>: “급여목록에서 빠졌다”를 단종의 신호로 쓰면, 이 113번처럼 몇 달 뒤 돌아오는 경우를 잘못 잡는다. 빠진 뒤 몇 달 동안 돌아오지 않는지까지 봐야 한다.</p>
+</section>
+<section id="공급-보고와-맞대기" class="level2">
+<h2 class="anchored" data-anchor-id="공급-보고와-맞대기">4. 공급 보고와 맞대기</h2>
+<section id="어떻게-맞댔나" class="level3">
+<h3 class="anchored" data-anchor-id="어떻게-맞댔나">어떻게 맞댔나</h3>
+<p>보고서에 적힌 코드(표준코드면 880 다음 8자리, 9자리 제품코드면 앞 8자리)와 식약처 품목기준코드로 찾은 제품의 앞 8자리를 모아, 급여목록 제품의 앞 8자리와 맞댔다. 즉 이 비교는 <strong>업체 + 품목 단위</strong>이다. 보고마다 다음을 붙였다.</p>
+<ul>
+<li>2018~2025년에 한 번이라도 급여목록에 있었나</li>
+<li>처음·마지막으로 목록에 있던 달</li>
+<li><strong>보고한 달에 급여목록에 있었나</strong></li>
+</ul>
+</section>
+<section id="보고한-달에-급여-중이었나" class="level3">
+<h3 class="anchored" data-anchor-id="보고한-달에-급여-중이었나">보고한 달에 급여 중이었나</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>보고 수</th>
+<th>보고한 달에 급여 중</th>
+<th>비율</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>공급부족</td>
+<td>615</td>
+<td>493</td>
+<td>80%</td>
+</tr>
+<tr class="even">
+<td>공급중단</td>
+<td>971</td>
+<td>729</td>
+<td>75%</td>
+</tr>
+</tbody>
+</table>
+<p>나머지(공급부족 약 20%, 공급중단 약 25%)는 보고한 달에 목록에 없었다. 비급여 약(백신, 비급여 주사 등)이거나, 보고 전에 이미 빠졌거나, 코드를 찾지 못한 경우이다.</p>
+</section>
+<section id="공급중단-보고-뒤-급여목록에서-빠지기까지" class="level3">
+<h3 class="anchored" data-anchor-id="공급중단-보고-뒤-급여목록에서-빠지기까지">공급중단 보고 뒤 급여목록에서 빠지기까지</h3>
+<p>공급중단 보고 가운데 보고한 달에 급여 중이던 729건을 따라가 보았다.</p>
+<ul>
+<li>2025년 12월에도 여전히 목록에 있는 보고: <strong>279건</strong> (38%)</li>
+<li>빠진 보고는 보고에서 제외까지 <strong>중앙값 14.5개월</strong> 걸렸다.</li>
+</ul>
+<p>공급을 멈춘다고 보고해도 급여목록에는 1년 넘게 남아 있는 경우가 흔하다. 그래서 “급여목록에서 빠진 달”을 공급중단 시점으로 쓰면 실제보다 늦게 잡힌다.</p>
+</section>
+<section id="보고한-달로-후보-좁히기" class="level3">
+<h3 class="anchored" data-anchor-id="보고한-달로-후보-좁히기">보고한 달로 후보 좁히기</h3>
+<p>앞 8자리로 찾을 때 2018~2025년 전체에서 찾으면, 같은 품목의 옛 규격이나 이미 빠진 제품까지 후보에 들어와 9자리 성분코드가 여러 개 나올 수 있다. 후보를 <strong>보고한 달에 급여 중이던 제품</strong>으로 좁혀 보았다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>앞 8자리 (전체 기간)</th>
+<th>앞 8자리 + 보고한 달 급여 중</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>공급부족: 제품이 확정된 보고로 검증, 9자리 일치</td>
+<td>99.5% (392건)</td>
+<td>99.2% (394건)</td>
+</tr>
+<tr class="even">
+<td>공급중단: 제품이 확정된 보고로 검증, 9자리 일치</td>
+<td>94.8% (270건)</td>
+<td>94.9% (274건)</td>
+</tr>
+<tr class="odd">
+<td>공급중단 중 코드만 있는 보고 494건: 추정 9자리가 하나</td>
+<td>388건</td>
+<td><strong>398건</strong></td>
+</tr>
+<tr class="even">
+<td>같은 494건: 추정 9자리가 여러 개</td>
+<td>30건</td>
+<td><strong>18건</strong></td>
+</tr>
+<tr class="odd">
+<td>같은 494건: 후보가 사라짐</td>
+<td></td>
+<td>2건</td>
+</tr>
+</tbody>
+</table>
+<p>정확도는 거의 그대로이고, 공급중단에서 여러 개로 갈리던 30건 중 12건이 하나로 좁혀진다. 후보가 사라지는 2건은 전체 기간 후보로 되돌린다. 공급중단 전체로 보면 9자리(추정 포함)까지 아는 보고가 874건에서 881건으로 늘었다. 공급부족은 바뀐 보고가 없다.</p>
+<p>그래도 빈틈이 닫히지는 않는다. 표준코드에서 급여목록 제품으로 가는 정확한 길은 여전히 없고, 보고한 달로 좁혀도 추정은 추정이다.</p>
+</section>
+</section>
+<section id="한계" class="level2">
+<h2 class="anchored" data-anchor-id="한계">5. 한계</h2>
+<ul>
+<li><strong>2018년 1월에 이미 있던 22,389개는 실제 첫 등재일을 모른다.</strong> 첫 등재일이 2018년 1월이면 “2018년 1월 또는 그 전”이라는 뜻이다. 2017년 이전 급여목록이 있으면 오래된 약과 새 약을 가를 수 있고, 2018년 전에 빠진 약도 보고와 붙일 수 있다.</li>
+<li><strong>2025년 12월에 있는 제품은 아직 빠지지 않은 것이지 앞으로도 남는다는 뜻이 아니다.</strong> 4절의 279건이 그렇다.</li>
+<li><strong>월 단위이다.</strong> 그달 중간에 빠지거나 들어온 날짜는 모른다. 비고 칸에 날짜가 적힌 경우가 있지만(2부) 모든 제품에 있지는 않다.</li>
+<li><strong>제품코드 기준이다.</strong> 업체나 이름이 바뀌어 제품코드가 새로 생기면 같은 약이 “제외 + 새 등재”로 보인다. 비고에 “제약사명변경”이 적힌 경우(2부)가 그 단서다.</li>
+</ul>
+</section>
+<section id="다음-글" class="level2">
+<h2 class="anchored" data-anchor-id="다음-글">다음 글</h2>
+<p>1부에서는 약이 목록에 <strong>있었나 없었나</strong>만 봤다. <a href="../../../ko/series/price-list/part-2.html">2부</a>에서는 목록 안에 적힌 <strong>값과 메모</strong>를 읽는다. 값이 내린 경우 28,310번과 오른 경우 755번, 상한금액 대신 “산정불가”가 적힌 91개 제품, 약값 인하가 소송으로 멈춘 흔적(집행정지), 목록에 있지만 청구할 수 없던 기간(급여정지)을 차례로 본다.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

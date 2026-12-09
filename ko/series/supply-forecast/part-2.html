@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="예측을 시작하기 전에 성분과 약효군을 실제로 이어 보고, 얼마나 어긋나는지, 사용량이 가려진 성분은 얼마나 되는지 쟀다.">
+
+<title>데이터부터 의심하기: 성분과 약효군은 깔끔하게 연결될까 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed series-post quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#한-쪽-요약" id="toc-한-쪽-요약" class="nav-link active" data-scroll-target="#한-쪽-요약">한 쪽 요약</a></li>
+  <li><a href="#왜-예측-전에-데이터를-의심하나" id="toc-왜-예측-전에-데이터를-의심하나" class="nav-link" data-scroll-target="#왜-예측-전에-데이터를-의심하나">1. 왜 예측 전에 데이터를 의심하나</a></li>
+  <li><a href="#성분을-약효군에-잇는-방법" id="toc-성분을-약효군에-잇는-방법" class="nav-link" data-scroll-target="#성분을-약효군에-잇는-방법">2. 성분을 약효군에 잇는 방법</a></li>
+  <li><a href="#여러-약효군에-걸친-성분은-얼마나-되나" id="toc-여러-약효군에-걸친-성분은-얼마나-되나" class="nav-link" data-scroll-target="#여러-약효군에-걸친-성분은-얼마나-되나">3. 여러 약효군에 걸친 성분은 얼마나 되나</a></li>
+  <li><a href="#왜-갈리고-어디에-몰려-있나" id="toc-왜-갈리고-어디에-몰려-있나" class="nav-link" data-scroll-target="#왜-갈리고-어디에-몰려-있나">4. 왜 갈리고, 어디에 몰려 있나</a></li>
+  <li><a href="#공식-합계에서-공개-성분을-빼면-남는-것-잔차" id="toc-공식-합계에서-공개-성분을-빼면-남는-것-잔차" class="nav-link" data-scroll-target="#공식-합계에서-공개-성분을-빼면-남는-것-잔차">5. 공식 합계에서 공개 성분을 빼면 남는 것: 잔차</a></li>
+  <li><a href="#사용량이-가려진-성분은-얼마나-되나" id="toc-사용량이-가려진-성분은-얼마나-되나" class="nav-link" data-scroll-target="#사용량이-가려진-성분은-얼마나-되나">6. 사용량이 가려진 성분은 얼마나 되나</a></li>
+  <li><a href="#공개-상태가-바뀌면-무슨-뜻일까" id="toc-공개-상태가-바뀌면-무슨-뜻일까" class="nav-link" data-scroll-target="#공개-상태가-바뀌면-무슨-뜻일까">7. 공개 상태가 바뀌면 무슨 뜻일까</a></li>
+  <li><a href="#이후-편으로-넘기는-것" id="toc-이후-편으로-넘기는-것" class="nav-link" data-scroll-target="#이후-편으로-넘기는-것">8. 이후 편으로 넘기는 것</a></li>
+  <li><a href="#이-글의-한계" id="toc-이-글의-한계" class="nav-link" data-scroll-target="#이-글의-한계">9. 이 글의 한계</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">데이터부터 의심하기: 성분과 약효군은 깔끔하게 연결될까</h1>
+<p class="subtitle lead">공개 데이터로 의약품 수급 예측하기 2부</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">공개 데이터로 의약품 수급 예측하기</div>
+    <div class="quarto-category">의약품 데이터</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    예측을 시작하기 전에 성분과 약효군을 실제로 이어 보고, 얼마나 어긋나는지, 사용량이 가려진 성분은 얼마나 되는지 쟀다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 24일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>시리즈 안내
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>「공개 데이터로 의약품 수급 예측하기」는 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 기록이다. 모두 9부이고, 3부와 6부는 방법편과 결과편 두 편으로 나눴다. 용어는 <a href="../../../ko/series/supply-forecast/glossary.html">용어집</a>에 모았다.</p>
+<ul>
+<li>1부. <a href="../../../ko/series/supply-forecast/part-1.html">약국은 왜 약을 못 구할까: 공개 데이터로 볼 수 있는 것과 없는 것</a></li>
+<li>2부. <strong>데이터부터 의심하기: 성분과 약효군은 깔끔하게 연결될까 (이 글)</strong></li>
+<li>3-1부. <a href="../../../ko/series/supply-forecast/part-3-1.html">처방량 예측 ①: 어떤 모델로, 어떻게 평가했나</a></li>
+<li>3-2부. <a href="../../../ko/series/supply-forecast/part-3-2.html">처방량 예측 ②: 오차를 줄인 건 복잡한 모델이 아니라 달력이었다</a></li>
+<li>4부. <a href="../../../ko/series/supply-forecast/part-4.html">어디서 빗나가나: 호흡기·감염 계열과 먼 달 예측</a></li>
+<li>5부. <a href="../../../ko/series/supply-forecast/part-5.html">성분과 약효군의 합을 맞추면 더 정확해질까</a></li>
+<li>6-1부. <a href="../../../ko/series/supply-forecast/part-6-1.html">공급부족 경보 ①: 무엇을 맞히고, 어떻게 재나</a></li>
+<li>6-2부. <a href="../../../ko/series/supply-forecast/part-6-2.html">공급부족 경보 ②: 공급부족을 미리 알 수 있을까</a></li>
+<li>7부. <a href="../../../ko/series/supply-forecast/part-7.html">결과가 약했던 이유와 다음 설계</a></li>
+<li>8부. <a href="../../../ko/series/supply-forecast/part-8.html">약을 9자리 코드로 나눠 보면 경보가 나아질까</a></li>
+<li>9부. <a href="../../../ko/series/supply-forecast/part-9.html">빗나간 예상과 근거가 남지 않은 선택</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="leaflet report-overview">
+<div class="leaflet-row">
+<p><span class="k">질문</span></p>
+<div class="v">
+<p>성분 사용량과 약효군 사용량을 한 계층으로 묶어 예측해도 될 만큼 둘이 깔끔하게 이어지는가. 사용량이 가려진 성분은 얼마나 되는가.</p>
+</div>
+</div>
+<div class="leaflet-row">
+<p><span class="k">답</span></p>
+<div class="v">
+<p>대체로 깔끔하다. 여러 약효군에 걸친 성분은 개수로 3%, 사용량으로 11%이고, 어긋남은 소수 약효군에 몰려 있다. 가려진 성분은 개수로 3분의 2지만 사용량으로는 작다.</p>
+</div>
+</div>
+<div class="leaflet-row">
+<p><span class="k">쓴 자료</span></p>
+<div class="v">
+<p>약제급여목록 96개 시점(2018~2025 매월), 성분 사용량 통계와 약효군별 사용량 통계(2018.01~2025.12, 96개월).</p>
+</div>
+</div>
+<div class="leaflet-row caution">
+<p><span class="k">주의</span></p>
+<div class="v">
+<p>예측이 아니라 측정이다. 전수 집계라 신뢰구간 대신 연도별 범위를 적었다. 성분이 어느 약효군에 얼마나 쓰였는지는 자료에 없어 제품 수로 대신했다.</p>
+</div>
+</div>
+</div>
+<section id="한-쪽-요약" class="level2">
+<h2 class="anchored" data-anchor-id="한-쪽-요약">한 쪽 요약</h2>
+<ul>
+<li><strong>성분과 약효군은 제품 목록으로 잇는다.</strong> 성분마다 제품이 가장 많이 속한 약효군 하나(대표 약효군)에 연결했다.</li>
+<li><strong>여러 약효군에 걸친 성분은 개수로는 3%, 사용량으로는 11%다.</strong> 몇몇 대형 성분이 먹는 약과 안약처럼 투여 경로에 따라 다른 약효군에 들어가기 때문이다. 이 어긋남은 약효군 96개 중 27개에 몰려 있다.</li>
+<li><strong>약효군 공식 합계에서 공개된 성분 사용량을 빼면 공식 합계의 26~30%가 남는다(잔차).</strong> 이 잔차가 음수가 되는 약효군 8개는 모두 연결이 크게 어긋난 곳이다. 73개 약효군은 “공개 성분 + 잔차”로 나눠 예측할 수 있다.</li>
+<li><strong>사용량이 가려진 성분은 한 달 평균 등재 성분의 66%다.</strong> 그러나 대부분 업체가 적고 사용량이 작은 성분이라, 사용량으로는 그보다 훨씬 작다.</li>
+<li><strong>공개에서 비공개로 바뀌는 것만으로는 시장 철수 신호로 쓰기 어렵다.</strong> 135건 중 절반 남짓은 업체 수가 함께 줄었지만, 그 3분의 1이 한 달에 몰렸고 공급부족 보고와는 거의 겹치지 않았다.</li>
+</ul>
+</section>
+<section id="왜-예측-전에-데이터를-의심하나" class="level2">
+<h2 class="anchored" data-anchor-id="왜-예측-전에-데이터를-의심하나">1. 왜 예측 전에 데이터를 의심하나</h2>
+<p>1부에서 성분 사용량 통계와 약효군 통계는 서로 상대편 번호를 갖고 있지 않아, 제품 목록(급여목록)을 거쳐야만 이을 수 있다고 했다. 이 시리즈의 5부는 “약효군 합계 = 그 아래 성분들의 합”이라는 계층을 세워 예측한다. 그런데 이 등식이 성립하려면 두 가지가 맞아야 한다.</p>
+<ul>
+<li><strong>한 성분은 한 약효군에만 속해야 한다.</strong> 한 성분이 두 약효군에 걸치면, 그 성분의 사용량을 어느 쪽에 얼마나 넣을지 정해야 한다. 성분 사용량 통계는 성분 하나를 한 줄로 내므로 나눌 근거가 없다.</li>
+<li><strong>성분 사용량이 모두 공개되어야 한다.</strong> 업체가 2개 이하인 성분은 사용량이 가려진다. 가려진 몫은 약효군 합계에는 들어 있지만 성분 쪽에서는 보이지 않는다.</li>
+</ul>
+<p>둘 다 완벽하지 않다는 것은 처음부터 알았다. 이 글은 얼마나 어긋나는지를 재고, 어긋남을 어떻게 다룰지 정한다.</p>
+</section>
+<section id="성분을-약효군에-잇는-방법" class="level2">
+<h2 class="anchored" data-anchor-id="성분을-약효군에-잇는-방법">2. 성분을 약효군에 잇는 방법</h2>
+<p>급여목록은 제품 하나가 한 줄이고, 줄마다 9자리 주성분코드와 3자리 약효분류번호가 함께 적혀 있다. 2018~2025년 급여목록을 매달, 96개 시점 모았다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>제품</td>
+<td>전 기간 36,342개 (연도별 22,940~27,271개)</td>
+</tr>
+<tr class="even">
+<td>성분 (주성분코드 앞 4자리)</td>
+<td>2,874개</td>
+</tr>
+<tr class="odd">
+<td>약효군</td>
+<td>성분이 연결되는 약효군 96개</td>
+</tr>
+<tr class="even">
+<td>한 번이라도 사용량이 공개된 성분</td>
+<td>996개. 그중 96개월 내내 공개된 517개가 공개 사용량의 91%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>대표 약효군.</strong> 성분마다 그 성분 제품이 가장 많이 속한 약효군을 하나 골라 연결했다. 2018~2025년 전체로 한 번 정하고 고정했다. 해마다 다시 정해 봐도 대표가 바뀌는 성분은 한 해 5~8개, 사용량으로 0.1~0.5%뿐이었다.</p>
+<p>이렇게 하면 모든 성분이 약효군 하나에 들어가 계층이 생긴다. 대신 두 약효군에 걸친 성분의 사용량은 전부 대표 쪽으로 들어간다. 그 크기를 재는 것이 다음 절이다.</p>
+</section>
+<section id="여러-약효군에-걸친-성분은-얼마나-되나" class="level2">
+<h2 class="anchored" data-anchor-id="여러-약효군에-걸친-성분은-얼마나-되나">3. 여러 약효군에 걸친 성분은 얼마나 되나</h2>
+<p>같은 현상도 무엇으로 세느냐에 따라 크기가 달라 보인다.</p>
+<p><img src="images/p2_mapping.png" class="img-fluid" alt="세는 방법별 다중 약효군 성분 비율 막대그래프. 성분 수 3.2%, 제품 수 12.5%, 사용량 11.4%. 작은 갈림을 빼면 사용량 6.5%."></p>
+<p><em>그림 1. 두 약효군 이상에 걸친 성분의 비율. 파랑은 제품 하나라도 다른 약효군에 있으면 걸쳤다고 본 것이고, 주황은 다른 약효군 제품이 5% 이상일 때만 걸쳤다고 본 것이다. 막대 끝 선은 연도별 최소~최대다.</em></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>세는 방법</th>
+<th>모든 갈림</th>
+<th>작은 갈림(5% 미만) 제외</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>성분 수</td>
+<td>3.2% (91개)</td>
+<td>2.7%</td>
+</tr>
+<tr class="even">
+<td>제품 수</td>
+<td>12.5%</td>
+<td>8.6%</td>
+</tr>
+<tr class="odd">
+<td><strong>사용량</strong></td>
+<td><strong>11.4%</strong></td>
+<td><strong>6.5%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 성분 개수로는 3%지만 사용량으로는 11%다. 걸친 성분 가운데 사용량이 큰 성분이 있기 때문이다.</p>
+<ul>
+<li><strong>사용량을 끌어올린 것은 큰 성분 두 개다.</strong> 위장약·안약으로 쓰이는 레바미피드(전체 사용량의 2.8%)와, 안약과 주사제로 쓰이는 히알루론산나트륨(2.1%)이다.</li>
+<li><strong>2023년에 사용량 기준이 8.1%에서 11.5%로 뛰었다.</strong> 레바미피드 안약이 급여목록에 들어온 해다. 작은 갈림을 빼면 8년 내내 5.7~6.6%로 안정적이다.</li>
+<li><strong>실행 전에 기준을 정해 두었다.</strong> 사용량 기준 10%를 넘으면 처리 방식을 바꾼다. 11.4%로 기준을 넘었으므로 그냥 넘어가지 않고 다음 절에서 어디에 몰려 있는지 봤다.</li>
+</ul>
+</section>
+<section id="왜-갈리고-어디에-몰려-있나" class="level2">
+<h2 class="anchored" data-anchor-id="왜-갈리고-어디에-몰려-있나">4. 왜 갈리고, 어디에 몰려 있나</h2>
+<p>걸친 성분을 9자리 코드로 쪼개 보면, 무엇이 달라서 다른 약효군에 들어갔는지 알 수 있다. 9자리는 성분 4자리, 함량 2자리, 투여 경로 1자리, 제형 2자리다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>갈린 이유</th>
+<th>사용량 비중</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>갈림 없음</td>
+<td>88.6%</td>
+</tr>
+<tr class="even">
+<td><strong>투여 경로</strong> (예: 먹는 약과 안약)</td>
+<td><strong>8.4%</strong></td>
+</tr>
+<tr class="odd">
+<td>제형</td>
+<td>1.0%</td>
+</tr>
+<tr class="even">
+<td>여러 이유가 섞임</td>
+<td>1.0%</td>
+</tr>
+<tr class="odd">
+<td>같은 9자리인데 제조사마다 분류가 다름</td>
+<td>0.6%</td>
+</tr>
+<tr class="even">
+<td>함량</td>
+<td>0.4%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 갈림의 4분의 3이 투여 경로 차이다. 분류 실수에 가까운 “같은 9자리인데 분류가 다른” 경우는 0.6%로 작다.</p>
+<p>1부의 레보플록사신이 바로 이 경우다. 먹는 약과 주사제는 629 기타의 화학요법제, 안약은 131 안과용제로 분류된다. 레바미피드도 먹는 약(232 소화성궤양용제, 986개 제품)과 안약(131 안과용제, 12개 제품)으로 갈린다.</p>
+<p><strong>약효군 쪽에서 보면 어긋남은 몇 군데에 몰려 있다.</strong> 약효군마다 공개 성분 사용량 중 “다른 약효군에도 걸친 성분”의 몫을 쟀다. 이 몫을 이 글에서는 <strong>오염도</strong>라고 부른다. 다른 약효군 몫이 섞여 들어왔을 수 있는 정도다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>오염도</th>
+<th>약효군 수</th>
+<th>공개 성분 사용량 중 비중</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0%</td>
+<td>55</td>
+<td>39%</td>
+</tr>
+<tr class="even">
+<td>0~1%</td>
+<td>6</td>
+<td>15%</td>
+</tr>
+<tr class="odd">
+<td>1~10%</td>
+<td>8</td>
+<td>22%</td>
+</tr>
+<tr class="even">
+<td>10% 이상</td>
+<td>27</td>
+<td>25%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 약효군 절반 이상(55개)은 오염이 전혀 없다. 오염도 10% 이상인 약효군은 27개다.</p>
+<p><strong>그래서 이렇게 정했다.</strong> 걸친 성분을 빼지 않고 대표 약효군 하나에 모두 연결한다. 대신 이후 편의 모든 예측에서 오염도 10% 이상 약효군 27개를 뺀 결과도 함께 확인한다. 걸친 성분을 아예 빼면 레바미피드 같은 대형 성분이 통째로 빠지고, 약효군 7개는 텅 비게 되기 때문이다.</p>
+</section>
+<section id="공식-합계에서-공개-성분을-빼면-남는-것-잔차" class="level2">
+<h2 class="anchored" data-anchor-id="공식-합계에서-공개-성분을-빼면-남는-것-잔차">5. 공식 합계에서 공개 성분을 빼면 남는 것: 잔차</h2>
+<p>약효군 공식 합계는 사용량이 가려진 성분까지 포함한 값이다. 여기서 그 약효군에 연결한 공개 성분의 사용량 합을 빼면 무언가가 남는다. 이것을 <strong>잔차</strong>라고 부르고, 잔차 ÷ 공식 합계를 <strong>잔차 비율</strong>이라고 부른다.</p>
+<p>잔차에는 여러 가지가 섞여 있다.</p>
+<ul>
+<li>업체가 2개 이하라 가려진 성분의 사용량</li>
+<li>업체가 3개 이상인데도 통계에 없는 성분의 사용량</li>
+<li>성분 통계에는 없고 약효군 통계에만 잡히는 몫(의료급여 등 범위 차이)</li>
+<li>걸친 성분 때문에 들어오거나 빠진 몫</li>
+<li>반올림</li>
+</ul>
+<p>그래서 잔차 비율을 “가려진 성분의 비율”로 읽으면 안 된다. 각각의 몫을 따로 재는 방법은 찾지 못했다.</p>
+<p><img src="images/p2_residual_examples.png" class="img-fluid" alt="두 약효군의 월별 공식 합계, 공개 성분 합, 잔차. 396 당뇨병용제는 잔차가 양수이고 2023년부터 계단식으로 줄어든다. 236 이담제는 공개 성분 합이 공식 합계보다 커서 잔차가 음수다."></p>
+<p><em>그림 2. 공식 합계(검정), 공개 성분 합(파랑), 잔차(주황)의 월별 추이. 왼쪽은 걸친 성분이 없는 약효군이고, 오른쪽은 다른 약효군 몫이 섞여 들어오는 약효군이다.</em></p>
+<ul>
+<li><strong>왼쪽 396 당뇨병용제</strong>는 걸친 성분이 없다. 잔차는 언제나 양수이고, 공개 성분 합은 공식 합계의 0.64배다.</li>
+<li><strong>오른쪽 236 이담제</strong>는 공개 성분 합이 공식 합계의 1.95배다. 간장약으로 많이 쓰는 우르소데옥시콜산이 이담제로 대표 연결되면서, 다른 약효군에서 쓰인 몫까지 들어왔다. 잔차가 음수가 된다.</li>
+</ul>
+<p><strong>잔차가 음수인 약효군은 8개이고, 모두 오염도가 43~100%다.</strong> 오염이 없는 약효군에서는 공개 성분 합이 공식 합계를 넘는 일이 한 번도 없었다. 음수 잔차는 연결 어긋남에서 생긴다는 뜻이다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>약효군 판정</th>
+<th>기준</th>
+<th>약효군 수</th>
+<th>공식 합계 중 비중</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>단일 소속</td>
+<td>모든 성분이 이 약효군에만 속하고, 잔차가 음수가 아님</td>
+<td>40</td>
+<td>33%</td>
+</tr>
+<tr class="even">
+<td>다중 소속</td>
+<td>걸친 성분이 들어오거나 나가지만, 잔차가 음수가 아님</td>
+<td>48</td>
+<td>63%</td>
+</tr>
+<tr class="odd">
+<td>음수 잔차</td>
+<td>공개 성분 합이 공식 합계보다 큰 달이 있음</td>
+<td>8</td>
+<td>4%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 음수 잔차 약효군은 공식 합계의 4%뿐이다. 나머지는 “공개 성분 + 잔차”로 나눠도 숫자가 맞는다.</p>
+<p>이 가운데 96개월 내내 공개된 성분이 하나라도 있는 약효군은 73개(단일 소속 28개, 다중 소속 45개)다. 공식 합계의 84%이고, 늘 공개된 성분 461개가 들어 있다. 5부에서 이 73개 약효군을 “성분 461개 + 약효군마다 잔차 하나”로 나눠 예측한다.</p>
+<ul>
+<li><strong>잔차 비율은 해마다 26~30%로 안정적이다.</strong> 의료용 산소(223)가 잔차의 35%를 차지한다. 산소는 단위가 리터라 다른 약과 더하기 어려워, 이후 편에서 따로 다룬다. 산소를 빼면 잔차 비율은 20%다.</li>
+<li><strong>수량 단위가 섞여 있다.</strong> 정, mL, 리터를 그대로 더한 값이다. 단위가 없는 금액으로 다시 세도 결론은 같았다(잔차 비율 33~35%).</li>
+</ul>
+</section>
+<section id="사용량이-가려진-성분은-얼마나-되나" class="level2">
+<h2 class="anchored" data-anchor-id="사용량이-가려진-성분은-얼마나-되나">6. 사용량이 가려진 성분은 얼마나 되나</h2>
+<p><strong>한 달 평균 급여목록 성분 2,208개 중 1,467개(66%)가 사용량이 가려져 있다.</strong> 개수로는 3분의 2다.</p>
+<p>가려지는 규칙은 단순하다. 업체 수별로 공개 비율을 세면 업체 2개와 3개 사이에서 뚝 끊긴다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>급여목록 업체 수</th>
+<th>공개된 비율</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.2%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2.6%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>91.7%</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>97.5%</td>
+</tr>
+<tr class="odd">
+<td>5 이상</td>
+<td>99.4%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 업체 2개까지는 거의 가려지고, 3개부터는 거의 공개된다. 2022~2025년 월별 급여목록 기준이다.</p>
+<p>그런데 사용량으로 보면 이야기가 다르다. 가려진 성분은 대부분 업체가 적고 사용량도 작은 성분이다.</p>
+<p><img src="images/p2_hidden_vs_resid.png" class="img-fluid" alt="약효군별 가려진 성분 비율(가로)과 잔차 비율(세로) 산점도. 점 대부분이 대각선 아래에 있다."></p>
+<p><em>그림 3. 점 하나가 약효군 하나다. 가로는 성분 개수 중 가려진 성분의 비율, 세로는 사용량 기준 잔차 비율이다. 대각선 아래에 있으면 가려진 성분이 개수에 비해 사용량이 작다는 뜻이다. 음수 잔차 약효군 8개는 뺐다.</em></p>
+<ul>
+<li><strong>점의 77%가 대각선 아래에 있다.</strong> 두 비율의 차이는 중앙값 28%p다. 214 혈압강하제, 222 진해거담제, 218 동맥경화용제 같은 큰 약효군은 성분의 40~65%가 가려져 있지만 잔차 비율은 5~25%다.</li>
+<li><strong>대각선 위의 약효군도 있다.</strong> 243 갑상선호르몬제, 322 무기질제제처럼 걸친 성분이 없는데도 위에 있다면, 사용량이 큰 성분이 가려져 있을 가능성이 높다.</li>
+</ul>
+<p>사용량이 가려진다는 것 자체는 성분 단위 예측에 큰 제약이다. 하지만 약효군 합계를 예측하는 데는 생각보다 작은 구멍이다.</p>
+</section>
+<section id="공개-상태가-바뀌면-무슨-뜻일까" class="level2">
+<h2 class="anchored" data-anchor-id="공개-상태가-바뀌면-무슨-뜻일까">7. 공개 상태가 바뀌면 무슨 뜻일까</h2>
+<p>성분의 사용량은 업체 수가 바뀌면 공개되거나 가려진다. 처음에는 “공개되던 성분이 가려지면, 업체가 빠져나가는 신호”라고 예상했다. 공급부족 경보에 쓸 수 있을 것으로 봤다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>공개 상태의 변화 (2018~2025, 성분 단위)</th>
+<th>건수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>공개 → 가려짐 (업체 2개 이하)</td>
+<td>135</td>
+</tr>
+<tr class="even">
+<td>가려짐 → 공개</td>
+<td>174</td>
+</tr>
+<tr class="odd">
+<td>공개 → 업체 3개 이상인데 통계에 없음</td>
+<td>157</td>
+</tr>
+<tr class="even">
+<td>업체 3개 이상인데 통계에 없음 → 공개</td>
+<td>67</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 가려졌다가 공개되는 경우(새 업체 진입)가 공개에서 곧장 가려지는 경우보다 많다.</p>
+<ul>
+<li><strong>공개 → 가려짐 135건 중 76건은 급여목록 업체 수가 함께 줄었다.</strong> 얼핏 철수 신호처럼 보인다.</li>
+<li><strong>그러나 40건이 2018년 3월 한 달에 몰려 있다.</strong> 이 달에 급여목록에서 제품이 한꺼번에 빠졌고, 40건 중 37건이 업체 수 감소를 동반했다. 이 달을 빼면 95건 중 39건이다.</li>
+<li><strong>나머지 59건은 업체 수가 그대로였다.</strong> 업체 2개 성분도 가끔 공개되므로, 잠깐 공개됐다가 다시 가려진 경우다.</li>
+<li><strong>“업체가 3개 이상인데 통계에 없음”으로 바뀐 것도 157건이다.</strong> 추가로 가렸는지, 그 달 처방이 없었는지 확인하지 못했다.</li>
+<li><strong>공급부족 보고와도 거의 겹치지 않았다.</strong> 6부에서 새 공급부족 보고 237건과 대조해 보니, 보고 전 12개월 안에 공개 → 가려짐 변화가 있었던 것은 4건이었다.</li>
+</ul>
+<p>반대 방향의 변화는 시장 변화를 잘 보여 줬다. 396 당뇨병용제의 잔차 비율은 2023년 4월, 9월, 12월, 2024년 2월, 2025년 5월에 계단식으로 줄었다(그림 2 왼쪽의 주황 선). 다섯 달 모두 가려졌던 성분이 공개된 달이다. 2023~2024년은 당뇨약 시타글립틴의 특허가 끝나 복제약 업체가 들어온 시기다. 업체가 3개를 넘자 사용량이 공개되고, 그만큼 잔차에서 공개 성분 쪽으로 옮겨 갔다. 다만 한 약효군의 사례다.</p>
+</section>
+<section id="이후-편으로-넘기는-것" class="level2">
+<h2 class="anchored" data-anchor-id="이후-편으로-넘기는-것">8. 이후 편으로 넘기는 것</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>무엇을</th>
+<th>어떻게</th>
+<th>쓰는 편</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>성분과 약효군 연결</td>
+<td>대표 약효군 하나에 연결, 2018~2025 고정</td>
+<td>3·5부</td>
+</tr>
+<tr class="even">
+<td>걸친 성분</td>
+<td>빼지 않는다. 오염도 10% 이상 약효군 27개를 뺀 결과로도 확인</td>
+<td>3·5부</td>
+</tr>
+<tr class="odd">
+<td>계층</td>
+<td>약효군 = 늘 공개된 성분 + 잔차. 73개 약효군, 성분 461개</td>
+<td>5부</td>
+</tr>
+<tr class="even">
+<td>사용량이 가려진 달</td>
+<td>0이 아니라 빈칸으로 둔다. 0으로 두면 “처방이 없었다”로 잘못 읽히고, 수요가 띄엄띄엄 나는 간헐 수요처럼 보여 예측 방법을 잘못 고르게 된다(<a href="../../../ko/notes/papers/2026-11-07-syntetos-2005.html">Syntetos 외 2005</a>)</td>
+<td>5·6부</td>
+</tr>
+<tr class="odd">
+<td>업체 수, 공개 상태</td>
+<td>매달 급여목록과 사용량 통계에서 만든다</td>
+<td>6부</td>
+</tr>
+</tbody>
+</table>
+<p><strong>가려진 달을 0으로 채우면 어떻게 보이나 (사후 분석).</strong> 수요 패턴을 넷으로 나누는 Syntetos 외 2005의 기준(수요가 있는 달 사이의 평균 간격 1.32, 수요 크기의 변동계수 제곱 0.49)으로 2018~2025년 성분을 나눠 봤다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>성분</th>
+<th>성분 수</th>
+<th>평탄</th>
+<th>불규칙</th>
+<th>간헐</th>
+<th>덩어리</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>모든 달 사용량 공개</td>
+<td>606</td>
+<td>595</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>일부 달만 공개, 공개된 달로만 계산</td>
+<td>390</td>
+<td>375</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>같은 390개, 가려진 달을 0으로 채우면</td>
+<td>390</td>
+<td>94</td>
+<td>7</td>
+<td><strong>281</strong></td>
+<td><strong>8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 실제 사용량은 거의 모두 꾸준한 “평탄” 수요다. 가려진 달을 0으로 채우면 같은 성분 390개 중 289개(74%)가 띄엄띄엄 쓰이는 간헐·덩어리 수요로 보인다. 그러면 간헐 수요용 예측 방법을 고르게 된다. 사용량이 한 번도 공개되지 않은 성분 1,878개는 나눌 수 없었고, 모든 달 공개 성분 중 2개는 값이 있는 달이 너무 적어 뺐다. 약효군 107개도 같은 기준으로 106개가 평탄, 1개가 불규칙이었다.</p>
+</section>
+<section id="이-글의-한계" class="level2">
+<h2 class="anchored" data-anchor-id="이-글의-한계">9. 이 글의 한계</h2>
+<ul>
+<li><strong>잔차를 나눠 재지 못했다.</strong> 가려진 성분, 통계 범위 차이, 연결 어긋남, 반올림이 섞여 있다.</li>
+<li><strong>제품 수로 사용량을 대신했다.</strong> 대표 약효군과 “작은 갈림”은 제품 수로 정했다. 레바미피드처럼 제품은 많아도 사용량이 한쪽에 몰린 성분은 어긋남이 실제보다 크게 잡힌다.</li>
+<li><strong>수량 단위가 섞여 있다.</strong> 의료용 산소 하나가 공식 합계의 10%다.</li>
+<li><strong>2018년 3월에 제품이 한꺼번에 빠진 이유를 확인하지 않았다.</strong> 이 달의 공개 상태 변화는 시장 변화가 아니라 목록 정리일 수 있다.</li>
+</ul>
+<p>다음 편에서는 이렇게 정리한 약효군 사용량을 1~3개월 앞까지 예측한다. 어떤 모델이 가장 나은지보다, 무엇이 오차를 줄였는지가 더 흥미로운 결과였다.</p>
+<hr>
+<p>자료 출처: 건강보험심사평가원 약제급여목록 및 급여상한금액표(2018~2025, 매월 96개 시점)와 약효분류별 의약품 사용 현황(2018.01~2025.12), 국민건강보험공단 의약품 사용통계(2018.01~2025.12).</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

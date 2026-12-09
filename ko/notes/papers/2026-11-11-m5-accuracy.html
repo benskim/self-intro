@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다.">
+
+<title>M5 대회 ①: 배경·데이터와 정확도 대회 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#한눈에-요약" id="toc-한눈에-요약" class="nav-link active" data-scroll-target="#한눈에-요약">한눈에 요약</a></li>
+  <li><a href="#배경-m5가-바꾼-것" id="toc-배경-m5가-바꾼-것" class="nav-link" data-scroll-target="#배경-m5가-바꾼-것">1. 배경: M5가 바꾼 것</a></li>
+  <li><a href="#데이터-계층-외생-변수-간헐성" id="toc-데이터-계층-외생-변수-간헐성" class="nav-link" data-scroll-target="#데이터-계층-외생-변수-간헐성">2. 데이터: 계층, 외생 변수, 간헐성</a>
+  <ul class="collapse">
+  <li><a href="#구조" id="toc-구조" class="nav-link" data-scroll-target="#구조">2.1 구조</a></li>
+  <li><a href="#외생-변수" id="toc-외생-변수" class="nav-link" data-scroll-target="#외생-변수">2.2 외생 변수</a></li>
+  <li><a href="#탐색적-분석에서-나온-특징" id="toc-탐색적-분석에서-나온-특징" class="nav-link" data-scroll-target="#탐색적-분석에서-나온-특징">2.3 탐색적 분석에서 나온 특징</a></li>
+  </ul></li>
+  <li><a href="#운영-두-단계와-리더보드" id="toc-운영-두-단계와-리더보드" class="nav-link" data-scroll-target="#운영-두-단계와-리더보드">3. 운영: 두 단계와 리더보드</a></li>
+  <li><a href="#평가-척도-wrmsse" id="toc-평가-척도-wrmsse" class="nav-link" data-scroll-target="#평가-척도-wrmsse">4. 평가 척도: WRMSSE</a>
+  <ul class="collapse">
+  <li><a href="#제출-방식" id="toc-제출-방식" class="nav-link" data-scroll-target="#제출-방식">4.1 제출 방식</a></li>
+  <li><a href="#rmsse" id="toc-rmsse" class="nav-link" data-scroll-target="#rmsse">4.2 RMSSE</a></li>
+  <li><a href="#가중-평균-wrmsse" id="toc-가중-평균-wrmsse" class="nav-link" data-scroll-target="#가중-평균-wrmsse">4.3 가중 평균: WRMSSE</a></li>
+  </ul></li>
+  <li><a href="#결과" id="toc-결과" class="nav-link" data-scroll-target="#결과">5. 결과</a>
+  <ul class="collapse">
+  <li><a href="#참가와-벤치마크" id="toc-참가와-벤치마크" class="nav-link" data-scroll-target="#참가와-벤치마크">5.1 참가와 벤치마크</a></li>
+  <li><a href="#상위팀-수준별-성적-표-2-발췌-wrmsse" id="toc-상위팀-수준별-성적-표-2-발췌-wrmsse" class="nav-link" data-scroll-target="#상위팀-수준별-성적-표-2-발췌-wrmsse">5.2 상위팀 수준별 성적 (표 2 발췌, WRMSSE)</a></li>
+  <li><a href="#순위-검정mcb" id="toc-순위-검정mcb" class="nav-link" data-scroll-target="#순위-검정mcb">5.3 순위 검정(MCB)</a></li>
+  <li><a href="#지평별-성능" id="toc-지평별-성능" class="nav-link" data-scroll-target="#지평별-성능">5.4 지평별 성능</a></li>
+  </ul></li>
+  <li><a href="#우승-방법-5개" id="toc-우승-방법-5개" class="nav-link" data-scroll-target="#우승-방법-5개">6. 우승 방법 5개</a></li>
+  <li><a href="#핵심-발견-7가지와-벤치마크-비교" id="toc-핵심-발견-7가지와-벤치마크-비교" class="nav-link" data-scroll-target="#핵심-발견-7가지와-벤치마크-비교">7. 핵심 발견 7가지와 벤치마크 비교</a>
+  <ul class="collapse">
+  <li><a href="#무엇이-개선을-만들었나-croston과의-비교" id="toc-무엇이-개선을-만들었나-croston과의-비교" class="nav-link" data-scroll-target="#무엇이-개선을-만들었나-croston과의-비교">7.1 무엇이 개선을 만들었나: Croston과의 비교</a></li>
+  </ul></li>
+  <li><a href="#한계와-향후-과제-저자들의-정리" id="toc-한계와-향후-과제-저자들의-정리" class="nav-link" data-scroll-target="#한계와-향후-과제-저자들의-정리">8. 한계와 향후 과제 (저자들의 정리)</a></li>
+  <li><a href="#비판적으로-읽기" id="toc-비판적으로-읽기" class="nav-link" data-scroll-target="#비판적으로-읽기">9. 비판적으로 읽기</a></li>
+  <li><a href="#부록-용어-설명" id="toc-부록-용어-설명" class="nav-link" data-scroll-target="#부록-용어-설명">부록: 용어 설명</a>
+  <ul class="collapse">
+  <li><a href="#수요-패턴-분류" id="toc-수요-패턴-분류" class="nav-link" data-scroll-target="#수요-패턴-분류">수요 패턴 분류</a></li>
+  <li><a href="#평가검증" id="toc-평가검증" class="nav-link" data-scroll-target="#평가검증">평가·검증</a></li>
+  <li><a href="#벤치마크방법-이름" id="toc-벤치마크방법-이름" class="nav-link" data-scroll-target="#벤치마크방법-이름">벤치마크·방법 이름</a></li>
+  </ul></li>
+  <li><a href="#이-연재에-적용한-것" id="toc-이-연재에-적용한-것" class="nav-link" data-scroll-target="#이-연재에-적용한-것">이 연재에 적용한 것</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">M5 대회 ①: 배경·데이터와 정확도 대회</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
+  <div class="quarto-categories">
+    <div class="quarto-category">수요 예측</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 11일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>원문 두 편을 하나로 묶었다. 불확실성 대회는 ② 문서로 따로 정리했다.</p>
+<ul>
+<li>Makridakis, Spiliotis &amp; Assimakopoulos, <em>The M5 competition: Background, organization, and implementation</em>, IJF 38(4), 1325–1336, 2022. <a href="https://doi.org/10.1016/j.ijforecast.2021.07.007">doi.org/10.1016/j.ijforecast.2021.07.007</a></li>
+<li>Makridakis, Spiliotis &amp; Assimakopoulos, <em>M5 accuracy competition: Results, findings, and conclusions</em>, IJF 38(4), 1346–1364, 2022. <a href="https://doi.org/10.1016/j.ijforecast.2021.11.013">doi.org/10.1016/j.ijforecast.2021.11.013</a></li>
+</ul>
+<section id="한눈에-요약" class="level2">
+<h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
+<ul>
+<li><strong>무엇</strong>: 2020년 3~6월 Kaggle에서 열린 다섯 번째 M 예측 대회. 월마트 미국 10개 매장 3,049개 상품의 <strong>일별 판매량</strong>을 12개 집계 수준(총 <strong>42,840계열</strong>)에서 28일 앞까지 예측했다. 점예측(Accuracy)과 분위수 예측(Uncertainty) 두 대회가 병행되었다.</li>
+<li><strong>이전 M 대회와 다른 점</strong>: 참가자 대폭 증가(Accuracy만 5,507팀), <strong>외생 변수</strong>(가격·SNAP 프로모션·특별일) 제공, <strong>서로 상관된 계층 계열</strong>, <strong>간헐 수요</strong>가 대부분(최하위 계열의 73%가 intermittent), 분포 예측 평가.</li>
+<li><strong>척도</strong>: 점예측은 <strong>WRMSSE</strong>. 계열별 RMSSE(MASE의 제곱 버전, 실제 판매 시작 이후의 naïve 1단계 오차로 척도화)를 <strong>최근 28일 매출액 가중</strong>으로 평균했다. 12개 수준은 동일 가중이다.</li>
+<li><strong>결과</strong>:
+<ul>
+<li>상위 50팀 <strong>모두 LightGBM 등 ML</strong>이었고, 최고 벤치마크(지수평활 bottom-up, ES_bu)보다 14% 이상 좋았다. 상위 5팀은 20% 이상, 우승팀은 22.4% 개선했다.</li>
+<li>그러나 <strong>전체 팀의 92.5%는 ES_bu를 못 이겼다.</strong></li>
+<li>개선은 <strong>상위·중간 수준에 몰렸다</strong>. 상품·상품×매장 수준(10~12)에서는 평균 약 3% 개선에 그쳤다.</li>
+</ul></li>
+<li><strong>7가지 발견</strong>: ML 우위, 조합의 가치, 교차학습(cross-learning), 벤치마크와의 격차, 상위 수준에 맞춘 외부 보정 승수의 효과, CV 전략의 중요성, 외생 변수의 중요성.</li>
+</ul>
+</section>
+<section id="배경-m5가-바꾼-것" class="level2">
+<h2 class="anchored" data-anchor-id="배경-m5가-바꾼-것">1. 배경: M5가 바꾼 것</h2>
+<p>M 대회는 1982년 M1부터 “어떤 예측 방법이 실제로 잘 맞는가”를 실험처럼 검증해 왔다. 앞선 결과의 큰 줄기는 다음과 같다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>대회</th>
+<th>규모</th>
+<th>주요 결론</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M1 (1982)</td>
+<td>최대 1,001계열</td>
+<td>단순한 지수평활이 Box–Jenkins ARIMA를 이겼다. <strong>조합</strong>이 정확도를 높였다</td>
+</tr>
+<tr class="even">
+<td>M2 (1987–89)</td>
+<td>29계열, 실시간</td>
+<td>내부 정보를 쓴 <strong>판단 조정은 정확도를 높이지 못했다</strong></td>
+</tr>
+<tr class="odd">
+<td>M3 (2000)</td>
+<td>3,003계열</td>
+<td>단순 방법 우위, Theta 방법 1위</td>
+</tr>
+<tr class="even">
+<td>M4 (2018)</td>
+<td>100,000계열</td>
+<td>통계+ML 혼합 방법 2개가 처음으로 단순 방법을 앞섰다</td>
+</tr>
+<tr class="odd">
+<td><strong>M5 (2020)</strong></td>
+<td>42,840계열</td>
+<td><strong>상위 50개가 모두 순수 ML</strong></td>
+</tr>
+</tbody>
+</table>
+<p>M4 이후 제기된 비판(Fildes, Gilliland, Hyndman 등)은 주로 다음과 같았다. 데이터가 대표성이 없고 서로 무관한 계열이다, 고빈도·계층 데이터와 외생 변수가 없다, 분포 예측 평가가 부족하다. M5는 이를 반영해 설계되었다.</p>
+<ul>
+<li><strong>Kaggle 개최</strong>: ML 실무자 커뮤니티를 끌어들여 참가 팀 수가 크게 늘었다.</li>
+<li><strong>분포 예측 평가</strong>: 9개 분위수(중앙값, 50·67·95·99% 중심 구간)로 분포 전체를 근사하고 꼬리까지 평가했다(→ ② 문서).</li>
+<li><strong>외생 변수 제공</strong>: 가격, 프로모션(SNAP), 특별일.</li>
+<li><strong>상관된 그룹 계열</strong>: 소매업의 실제 계층 구조.</li>
+<li><strong>간헐 수요</strong>: 0이 많은 계열. 기존 M 대회 방법으로는 다루기 어려운 유형이다.</li>
+</ul>
+<p>이 요소들은 개별적으로는 다른 대회(예: 에너지 분야 GEFCom2017의 확률적 계층 예측)에 있었지만, <strong>소매 판매 예측에서 한꺼번에 묶인 것은 처음</strong>이라고 저자들은 말한다. 또한 M4처럼 대회 시작 5일 전에 <strong>10개의 사전 가설</strong>을 IJF 편집장에게 제출하고, 사후에 따로 검증했다(사후 합리화 방지). 벤치마크로는 통계·ML·조합 방법 24개를 두었다. 대부분 그리스 소매업체 일별 데이터 연구(Spiliotis 외 2020)에서 이미 시험한 것으로, 그 연구에서는 교차학습 ML이 Croston 계열보다 덜 편향되고 정확했다.</p>
+</section>
+<section id="데이터-계층-외생-변수-간헐성" class="level2">
+<h2 class="anchored" data-anchor-id="데이터-계층-외생-변수-간헐성">2. 데이터: 계층, 외생 변수, 간헐성</h2>
+<section id="구조" class="level3">
+<h3 class="anchored" data-anchor-id="구조">2.1 구조</h3>
+<ul>
+<li>상품 3,049개, 3개 카테고리(Hobbies, Foods, Household), 7개 부서. 3개 주(CA, TX, WI)의 10개 매장. 월마트가 성격이 다른 매장과, 소모품·내구재, 빠르게·느리게 팔리는 상품을 골고루 골랐다.</li>
+<li>최하위(상품×매장)를 <strong>위치 축(매장→주)과 상품 축(부서→카테고리)</strong> 두 갈래로 묶을 수 있는 <strong>그룹 구조</strong>다. 가능한 교차 수준을 모두 평가에 넣었다.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>수준</th>
+<th>집계</th>
+<th>계열 수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>전체</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>주</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>매장</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>카테고리</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>부서</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>주×카테고리</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>주×부서</td>
+<td>21</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>매장×카테고리</td>
+<td>30</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>매장×부서</td>
+<td>70</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>상품</td>
+<td>3,049</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>상품×주</td>
+<td>9,147</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>상품×매장</td>
+<td>30,490</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><strong>합계</strong></td>
+<td><strong>42,840</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>기간: 2011-01-29 ~ 2016-06-19 일별 1,969일(약 5.4년). 학습 1~1,913일, 검증 1,914~1,941일(28일), 테스트 1,942~1,969일(28일).</li>
+<li>28일 지평은 이런 데이터로 기업이 내리는 의사결정 주기에 맞췄다. 테스트 구간은 “학습 5년 이상, 검증·테스트에 특별일 2개 이상”이라는 조건으로 무작위 선택했다.</li>
+</ul>
+</section>
+<section id="외생-변수" class="level3">
+<h3 class="anchored" data-anchor-id="외생-변수">2.2 외생 변수</h3>
+<ul>
+<li><strong>특별일·휴일</strong>: 스포츠·문화·국가·종교 4종. 전체 날짜의 약 8%.</li>
+<li><strong>판매 가격</strong>: 매장×주 단위 평균. 가격이 없으면 그 주에 팔지 않았다는 뜻이다.</li>
+<li><strong>SNAP</strong>(저소득층 식품 지원) 사용 가능일: 주별로 매달 10일, 즉 날짜의 약 33%.</li>
+<li>외부 공개 데이터는 모두에게 공개·사전 신고·미래 누수 없음 조건으로 허용했다. 실제로 상위팀은 쓰지 않았다.</li>
+</ul>
+</section>
+<section id="탐색적-분석에서-나온-특징" class="level3">
+<h3 class="anchored" data-anchor-id="탐색적-분석에서-나온-특징">2.3 탐색적 분석에서 나온 특징</h3>
+<ul>
+<li>상위 수준: 추세와 강한 계절성. 토·일요일 판매가 평일 평균보다 약 20% 많다. 7·8월이 약 6% 많고, 2·11월이 최저. 그래서 <strong>계절성을 여러 수준에서 잘 잡는 것이 핵심</strong>이라고 보았다.</li>
+<li>일부 매장(WI 1, WI 2)은 구조 변화가 있고, 부서별 비중 차이가 크다(Foods 3이 최대).</li>
+<li>최하위(상품×매장): 매끄러운 것도, 간헐·불규칙한 것도 있다. 판매 시작 시점이 2011~2014년 이후로 제각각이고, 강한 계절·추세를 보이는 계열이 없다.</li>
+<li><strong>수요 유형 분류</strong>: Syntetos 외(2005)의 ADI·CV² 기준(논문은 0.5와 4/3으로 표기)을 적용했다.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>유형</th>
+<th>최하위 30,490계열</th>
+<th>전체 42,840계열</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>intermittent</td>
+<td>22,339 (73%)</td>
+<td>26,956</td>
+</tr>
+<tr class="even">
+<td>lumpy</td>
+<td>5,206 (17%)</td>
+<td>6,416</td>
+</tr>
+<tr class="odd">
+<td>erratic</td>
+<td>883 (3%)</td>
+<td>1,791</td>
+</tr>
+<tr class="even">
+<td>smooth</td>
+<td>2,062 (7%)</td>
+<td>7,677</td>
+</tr>
+</tbody>
+</table>
+<p>상품·상품×주 수준에는 간헐·불규칙 계열이 일부 있고, 그 위 수준은 모두 smooth다.</p>
+<p><strong>최하위 계열 요약(표 2)</strong>: 평균 일판매 1.35개(중앙값 0.61), <strong>0인 날 비율 평균 59.9%</strong>(중앙값 63.1%), ADI 평균 4.16(중앙값 2.71), CV² 평균 0.39. 가격은 자주 바뀌지 않지만 바뀔 때는 평균 약 14% 변한다.</p>
+<p><strong>외생 변수 효과</strong></p>
+<ul>
+<li>SNAP일 총 판매 약 +11%(Foods +15%, Household +4%, Hobbies +2%). 세 주 모두 해당하면 +14%. WI는 +22%지만 같은 주 안에서도 매장별로 크게 다르다(WI 2 +33%, WI 1 +5%).</li>
+<li>특별일은 효과가 약하다(총 약 −4%). 스포츠 이벤트 +5%, 국가 이벤트 −15%, 문화·종교는 미미. 저자들은 전후일 시차 효과와 월마트의 ‘상시 저가’ 전략 때문일 수 있다고 본다.</li>
+<li>주·매장·카테고리별 매출 비중은 학습·검증·테스트 구간에서 크게 변하지 않았다(표 3). 그래서 매출 가중치가 안정적이고 CV로 모형을 고르는 것이 타당하다. Foods는 수량 비중(약 68%)이 금액 비중(약 57%)보다 크다. 단가가 낮지만 회사에는 가장 중요하다.</li>
+</ul>
+</section>
+</section>
+<section id="운영-두-단계와-리더보드" class="level2">
+<h2 class="anchored" data-anchor-id="운영-두-단계와-리더보드">3. 운영: 두 단계와 리더보드</h2>
+<ul>
+<li><strong>검증 단계(2020-03-03 ~ 05-31)</strong>: 숨겨진 28일(1,914~1,941일)에 대한 점수를 실시간 리더보드로 보여 주었다. 하루 최대 5번 제출.</li>
+<li><strong>테스트 단계(06-01 ~ 06-30)</strong>: 검증 구간 정답을 공개하고 다음 28일을 예측하게 했다. <strong>피드백이 없다</strong>(현실처럼). 최종 평가용으로 한 개만 고른다. 고르지 않으면 검증 단계 최고 점수 제출물이 자동 선택된다.</li>
+<li>저자들은 <strong>리더보드를 어떻게 쓸지</strong>를 강조한다. “트리 모형이 통계 모형보다 나은가” 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 승수로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</li>
+<li>우승팀은 코드와 문서를 제출해야 했고, 주최 측이 재현성(원래와 재현한 WRMSSE 차이 2% 미만)을 확인했다. 우승 코드는 GitHub(Mcompetitions/M5-methods)에 공개되었다. 다만 상위 50팀 중 방법을 공유한 팀은 정확도 17팀, 불확실성 15팀뿐이었다.</li>
+</ul>
+</section>
+<section id="평가-척도-wrmsse" class="level2">
+<h2 class="anchored" data-anchor-id="평가-척도-wrmsse">4. 평가 척도: WRMSSE</h2>
+<section id="제출-방식" class="level3">
+<h3 class="anchored" data-anchor-id="제출-방식">4.1 제출 방식</h3>
+<p>최하위 30,490계열의 예측만 제출하고, 주최 측이 이를 더해 상위 수준 예측을 만들었다. 그래서 제출물은 <strong>자동으로 계층 정합(coherent)</strong>이다. 예측을 만드는 방법은 자유였다(BU, TD, middle-out, 최적조합 조정 등).</p>
+</section>
+<section id="rmsse" class="level3">
+<h3 class="anchored" data-anchor-id="rmsse">4.2 RMSSE</h3>
+<p><span class="math display">\[
+\text{RMSSE} = \sqrt{\frac{\dfrac{1}{h}\displaystyle\sum_{t=n+1}^{n+h} (y_t - \hat y_t)^2}{\dfrac{1}{n-1}\displaystyle\sum_{t=2}^{n} (y_t - y_{t-1})^2}}
+\]</span></p>
+<ul>
+<li>MASE(Hyndman &amp; Koehler 2006)의 제곱 버전이다. 분모는 학습 구간 naïve 1단계 예측의 MSE.</li>
+<li>분모는 <strong>처음 0이 아닌 판매가 관측된 이후 구간만</strong>으로 계산한다. 상품마다 판매 시작일이 다르기 때문이다.</li>
+<li>왜 제곱인가: 간헐 수요에서 절대오차는 <strong>중앙값</strong>에 최적화되니 0에 가까운 예측이 유리해진다. 대회 목표는 <strong>평균 판매량</strong>을 맞히는 것이므로 평균에 최적화되는 제곱오차를 썼다.</li>
+<li>백분율 오차나 상대오차와 달리 0으로 나눌 일이 없고, 양·음 오차를 똑같이 벌한다.</li>
+</ul>
+</section>
+<section id="가중-평균-wrmsse" class="level3">
+<h3 class="anchored" data-anchor-id="가중-평균-wrmsse">4.3 가중 평균: WRMSSE</h3>
+<p><span class="math display">\[
+\text{WRMSSE} = \sum_{i=1}^{42{,}840} w_i \times \text{RMSSE}_i
+\]</span></p>
+<ul>
+<li>가중치 <span class="math inline">\(w_{i}\)</span>는 <strong>학습 구간 마지막 28일의 누적 매출액</strong>(판매량 × 가격)이다. 돈이 되는 계열을 잘 맞힌 방법이 더 가치 있다는 논리다.</li>
+<li>그 28일에 매출이 0인 느린 계열 883개(약 2%)는 가중치가 0이다. 이들의 테스트 구간 매출은 전체의 1.3% 미만이었다.</li>
+<li><strong>12개 수준은 동일 가중</strong>이다. 각 수준의 매출 합은 모두 같고, 특정 의사결정 수준을 우대할 이유가 없기 때문이다.</li>
+<li>이전 대회와 다르다. M1~M3는 계열·지평별 오차를 동일 가중 평균했고, M4는 계열별로 평균한 뒤 동일 가중했다.</li>
+</ul>
+<p>상금은 총 5만 달러(1위 25,000, 2위 10,000, 3위 5,000, 4위 3,000, 5위 2,000, 학생상 5,000)였다.</p>
+</section>
+</section>
+<section id="결과" class="level2">
+<h2 class="anchored" data-anchor-id="결과">5. 결과</h2>
+<section id="참가와-벤치마크" class="level3">
+<h3 class="anchored" data-anchor-id="참가와-벤치마크">5.1 참가와 벤치마크</h3>
+<ul>
+<li>101개국 7,092명, <strong>5,507팀</strong>, 제출 88,136건(78.3%는 검증 단계). 참가자는 미국·일본 각 17%, 인도·중국 각 10%, 러시아 6%.</li>
+<li>최종 선택 제출물 기준으로 Naive를 이긴 팀 48.4%, sNaive(계절 naïve)를 이긴 팀 35.8%, <strong>최고 벤치마크 ES_bu를 이긴 팀은 415팀(7.5%)</strong>뿐이었다.</li>
+<li>대회 중 각 팀의 ‘최고’ 제출물을 기준으로 하면 각각 63.7%, 48.8%, 12.2%가 된다. 많은 팀이 <strong>자기가 만든 것 중 가장 좋은 것을 고르지 못했다.</strong> 검증 점수가 오해를 불렀기 때문일 것이다.</li>
+<li>ES_bu는 최하위 계열마다 지수평활 모형을 자동 선택하고 상향식으로 더한다. 간단하고 싸다. 저자들은 ML이 “잘 만들고 잘 학습해야” 이긴다고 강조한다. 다만 관심을 잃고 초기 제출물을 방치한 팀도 있어 이 수치가 다소 편향됐을 수 있다고 인정한다.</li>
+<li>ES_bu를 이긴 415팀 중 20% 초과 개선은 5팀(수상 5팀과 일치), 15% 초과 42팀, 10% 초과 106팀, 5% 초과 249팀이었다.</li>
+</ul>
+</section>
+<section id="상위팀-수준별-성적-표-2-발췌-wrmsse" class="level3">
+<h3 class="anchored" data-anchor-id="상위팀-수준별-성적-표-2-발췌-wrmsse">5.2 상위팀 수준별 성적 (표 2 발췌, WRMSSE)</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>순위</th>
+<th>팀</th>
+<th>L1 전체</th>
+<th>L3 매장</th>
+<th>L6 주×카테고리</th>
+<th>L9 매장×부서</th>
+<th>L10 상품</th>
+<th>L12 상품×매장</th>
+<th>평균</th>
+<th>ES_bu 대비</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>YJ_STU</td>
+<td>0.199</td>
+<td>0.400</td>
+<td>0.390</td>
+<td>0.573</td>
+<td>0.966</td>
+<td>0.884</td>
+<td><strong>0.520</strong></td>
+<td>22.4%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Matthias</td>
+<td>0.186</td>
+<td>0.416</td>
+<td>0.381</td>
+<td>0.594</td>
+<td>1.023</td>
+<td>0.907</td>
+<td>0.528</td>
+<td>21.3%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>mf</td>
+<td>0.236</td>
+<td>0.421</td>
+<td>0.405</td>
+<td>0.600</td>
+<td><strong>0.950</strong></td>
+<td>0.875</td>
+<td>0.536</td>
+<td>20.2%</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>wyzJack_STU</td>
+<td>0.248</td>
+<td>0.431</td>
+<td>0.436</td>
+<td>0.584</td>
+<td>0.953</td>
+<td><strong>0.875</strong></td>
+<td>0.544</td>
+<td>18.9%</td>
+</tr>
+<tr class="odd">
+<td>28</td>
+<td>Daniela A</td>
+<td><strong>0.162</strong></td>
+<td>0.483</td>
+<td>0.412</td>
+<td>0.679</td>
+<td>0.988</td>
+<td>0.892</td>
+<td>0.561</td>
+<td>16.3%</td>
+</tr>
+<tr class="even">
+<td>416</td>
+<td>ES_bu (벤치마크)</td>
+<td>0.426</td>
+<td>0.580</td>
+<td>0.577</td>
+<td>0.728</td>
+<td>1.012</td>
+<td>0.915</td>
+<td>0.671</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>상위 50팀 모두 ES_bu보다 14% 이상 좋았다. M3·M4 우승자의 벤치마크 대비 개선은 10% 미만이었으니 훨씬 큰 폭이다.</li>
+<li><strong>우승팀도 모든 수준에서 1등은 아니었다.</strong> YJ_STU는 수준 3·7·8·9에서만 1위, 수준 10~12에서는 50팀 중 13·12·11위였다. 2위 Matthias는 수준 2·4·5·6 1위지만 수준 10~12에서 48·49·48위였다. 저자들은 “말에 따라 다른 코스(horses for courses)”가 있을 수 있다고 본다.</li>
+<li><strong>개선 폭은 아래 수준으로 갈수록 줄었다.</strong> ES_bu 대비 평균 개선은 수준 1에서 40%, 수준 5~7에서 약 23%, 수준 10~12에서 약 3%였다. 수준 10~12에서는 ES_bu보다 나쁜 팀도 있었다.</li>
+</ul>
+</section>
+<section id="순위-검정mcb" class="level3">
+<h3 class="anchored" data-anchor-id="순위-검정mcb">5.3 순위 검정(MCB)</h3>
+<p>계열별 RMSSE 순위로 평균 순위를 내면 우승팀은 13위, 2위 팀은 48위, 3·4·5위는 6·17·28위였다. 가장 좋은 평균 순위는 8위 SHJ였다. 즉 상위팀은 <strong>매출이 크고 빨리 팔리는 계열에 집중해 WRMSSE를 낮추고</strong>, 나머지 계열은 덜 정확했다. 척도가 우승자를 결정한 것이다. M4에서는 WRMSSE 상위 5개가 MCB 상위 5개와 거의 일치했다는 점과 대조적이다. 다만 MCB는 예측이 독립이라고 가정하는데 계층 계열은 그렇지 않아 결론이 완전히 타당하지는 않다고 저자들은 단서를 단다.</p>
+</section>
+<section id="지평별-성능" class="level3">
+<h3 class="anchored" data-anchor-id="지평별-성능">5.4 지평별 성능</h3>
+<p>상위 · 중간 수준에서는 28일 동안 오차가 거의 일정했다(추세·계절성이 잡음을 압도). 수준 10~12에서는 지평이 길수록 크게 나빠졌다. 주말에 오차가 커지는 주기성도 남아 있어, 최상위 방법도 계절성을 완전히 잡지 못했다.</p>
+</section>
+</section>
+<section id="우승-방법-5개" class="level2">
+<h2 class="anchored" data-anchor-id="우승-방법-5개">6. 우승 방법 5개</h2>
+<p>대부분 <strong>LightGBM</strong>(그래디언트 부스팅 트리)을 썼다. 수치·이진·범주형 피처를 섞어 쓰기 쉽고, 빠르며, 전처리가 거의 필요 없고, 조정할 하이퍼파라미터가 적다. Kaggle의 이전 판매 예측 대회(Favorita, Recruit) 우승자도 썼다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>순위</th>
+<th>팀</th>
+<th>핵심 구성</th>
+<th>손실·학습</th>
+<th>CV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>YJ_STU (경희대 학부생)</td>
+<td>매장(10)·매장×카테고리(30)·매장×부서(70) 단위로 묶어 학습한 LightGBM. 각각 재귀형과 비재귀형 두 버전, 총 220개. 계열마다 6개 모형을 <strong>동일 가중 평균</strong></td>
+<td><strong>Tweedie</strong> 음의 로그우도, 조기 종료 없음</td>
+<td>마지막 28일 창 4개. 오차의 <strong>평균과 표준편차</strong>를 함께 봐서 정확하고 안정적인 조합 선택</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Matthias</td>
+<td>매장별 LightGBM(달력·가격만, <strong>과거 판매 미사용</strong>)에 5개 <strong>승수</strong>를 적용. 승수는 상위 5개 수준의 N-BEATS 예측에 맞춰 추세를 보정. 총 50개 모형</td>
+<td>비대칭 맞춤 손실</td>
+<td>마지막 4개 창</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>mf</td>
+<td>재귀형 LSTM 기반 딥러닝(DeepAR 계열) 43개의 동일 가중 조합. 피처 100개</td>
+<td>Tweedie 변형, Adam + cosine annealing</td>
+<td>마지막 14개 창</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>monsaraida</td>
+<td>매장별 비재귀 LightGBM. <strong>예측 주차별로 별도 모형</strong>(매장당 4개, 총 40개)</td>
+<td>Tweedie, 파라미터 미조정</td>
+<td>마지막 5개 창</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Alan Lahoud</td>
+<td>부서별 재귀 LightGBM(7개). 매장×부서 평균이 직전 28일과 같도록 승수로 보정</td>
+<td>Poisson, 조기 종료</td>
+<td>무작위 500일 표본</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>피처는 대체로 비슷했다: 식별자, 달력, 특별일, 프로모션, 가격, 판매량 시차(재귀·비재귀 형식), 0판매 기간.</li>
+<li>그 밖의 상위 50팀도 대부분 매장·부서·매장×부서별 LightGBM이었다. 예외는 16위(LightGBM과 칼만 필터를 계열별로 선택), 17위 MonashSL_STU(LightGBM + 풀드 회귀 동일 가중), 21위(LightGBM + 신경망 가중 조합), 36위(Prophet류 비재귀 모형 + XGBoost/LightGBM) 등이다.</li>
+</ul>
+</section>
+<section id="핵심-발견-7가지와-벤치마크-비교" class="level2">
+<h2 class="anchored" data-anchor-id="핵심-발견-7가지와-벤치마크-비교">7. 핵심 발견 7가지와 벤치마크 비교</h2>
+<ol type="1">
+<li><strong>ML의 우위.</strong> M4의 우승 방법은 ML이되 계열별 통계 기능에 기대었고 단순 통계 방법 조합과 성능이 비슷했다. M5는 상위가 모두 ‘순수’ ML이면서 모든 통계 벤치마크와 그 조합을 이긴 최초의 M 대회다.</li>
+<li><strong>조합의 가치.</strong> 1·2·3위 모두 단순 동일 가중 조합이었다(14·17·21·24·25·44위도 조합, 불등 가중은 25위뿐). 벤치마크에서도 지수평활+ARIMA 조합이 각각보다, TD+BU 조합이 TD·BU 각각보다 나았다. “최적” 가중 조합이 단순 평균보다 낫다는 보장은 없다.</li>
+<li><strong>교차학습(cross-learning)의 가치.</strong> M4는 서로 무관한 계열이라 교차학습의 잠재력을 다 보여 주지 못했다. M5는 시간이 정렬된 상관 계층 계열이라 교차학습이 쉽고 효과적이었다. 모형 수가 줄어 계산 비용이 낮고 이력이 짧은 계열에도 유리하다. <strong>상위 50개 모두 교차학습</strong>을 썼다.</li>
+<li><strong>우승 방법과 벤치마크의 큰 격차.</strong> 우승팀은 24개 벤치마크보다 20% 이상 좋았지만, 낮은 수준에서는 차이가 작거나 음수였다. 전체 참가팀의 92.5%는 ES_bu를 못 이겼다. ML 도입은 비용 대비 가치를 따져야 한다.</li>
+<li><strong>외부 보정의 이득.</strong> 2·5위는 승수로 예측을 조정했다. 순수 판단이 아니라 <strong>하위 예측을 상위 수준에 분석적으로 맞추는</strong> 보정이었고, 편향을 줄이고 상위에서 잘 보이는 장기 추세를 반영했다. 계층 조정(reconciliation)과 같은 생각이다. 다만 M2와 선행 연구는 판단 조정이 자주 정확도를 떨어뜨린다고 보고하므로 추가 연구가 필요하다.</li>
+<li><strong>CV 전략의 가치.</strong> 많은 팀이 제출물 선택에 실패했다. 상위 4팀과 상위 50의 대부분은 <strong>최소 마지막 4개의 28일 창</strong>으로 평가했다. 우승자는 재귀형이 평균적으로 더 정확하지만 불안정하다는 것을 보고 비재귀형과 섞었다. 창의 시기·크기·갱신 방식·요약 기준에 따라 결론이 달라질 수 있다(Bergmeir 외 2018 인용).</li>
+<li><strong>외생 변수의 중요성.</strong> 우승팀은 모두 외부 정보를 썼다. 가격 관련 피처가 중요했다. 벤치마크에서도 ESX(프로모션·특별일 포함)가 ES_td보다 6%, ARIMAX가 ARIMA_td보다 13% 나았다.</li>
+</ol>
+<section id="무엇이-개선을-만들었나-croston과의-비교" class="level3">
+<h3 class="anchored" data-anchor-id="무엇이-개선을-만들었나-croston과의-비교">7.1 무엇이 개선을 만들었나: Croston과의 비교</h3>
+<p><strong>표 3 발췌 (WRMSSE 개선율, 양수면 두 번째 방법이 더 정확)</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>비교</th>
+<th>L1</th>
+<th>L5</th>
+<th>L9</th>
+<th>L10</th>
+<th>L11</th>
+<th>L12</th>
+<th>평균</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CRO → sNaive</td>
+<td>37.8%</td>
+<td>27.0%</td>
+<td>9.7%</td>
+<td>−13.0%</td>
+<td>−20.2%</td>
+<td>−27.0%</td>
+<td>11.5%</td>
+</tr>
+<tr class="even">
+<td>CRO → SES</td>
+<td>−2.3%</td>
+<td>−1.3%</td>
+<td>−1.1%</td>
+<td>1.1%</td>
+<td>0.0%</td>
+<td>−0.6%</td>
+<td>−1.3%</td>
+</tr>
+<tr class="odd">
+<td>CRO → ES_bu</td>
+<td>52.7%</td>
+<td>42.7%</td>
+<td>25.9%</td>
+<td>6.5%</td>
+<td>3.2%</td>
+<td>1.2%</td>
+<td>29.9%</td>
+</tr>
+<tr class="even">
+<td>ES_td → ESX</td>
+<td>25.5%</td>
+<td>11.3%</td>
+<td>2.7%</td>
+<td>0.2%</td>
+<td>−0.1%</td>
+<td>−0.2%</td>
+<td>5.7%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>sNaive는 상위에서 Croston(CRO)을 크게 이기지만, <strong>상품·상품×매장 수준에서는 CRO가 13~27% 더 정확</strong>했다. 간헐 수요에서는 Croston이 여전히 가치 있다.</li>
+<li>계절을 다루는 지수평활(ES_bu 등)의 CRO 대비 개선은 상위 54% 안팎에서 최하위 1% 안팎으로 줄었다. ESX와 ES_td의 비교로 보면 외생 변수 효과도 상위에 몰려 있고 최하위 3개 수준에서는 사라진다. 저자들은 <strong>상위 수준의 계절성이 전체 성능의 가장 큰 요인</strong>이라고 결론짓는다.</li>
+<li>우승팀 vs CRO(표 4): 개선 수준 1 77.9%, 수준 10·11·12에서 10.8·7.3·4.5%, 평균 45.6%. 남은 개선은 교차학습과 비선형성 덕분으로 추정한다.</li>
+<li>SBA, TSB, ADIDA, iMAPA 등 간헐 수요 표준 방법도 낮은 수준, 특히 상품×매장 수준에서는 가치가 있다고 본다.</li>
+</ul>
+<p>또 하나의 논점: 우승 방법은 예측 도메인 지식보다 CV 기반의 <strong>비구조적·데이터 주도적</strong> 실험에 의존했다. 예측 경험이 적은 학부생이 우승했다는 사실이 이를 보여 준다고 저자들은 해석한다.</p>
+</section>
+</section>
+<section id="한계와-향후-과제-저자들의-정리" class="level2">
+<h2 class="anchored" data-anchor-id="한계와-향후-과제-저자들의-정리">8. 한계와 향후 과제 (저자들의 정리)</h2>
+<p><strong>대표성.</strong> 미국 3개 주 10개 매장, 3개 카테고리, 특정 기간, ‘상시 저가’ 전략을 쓰는 한 기업의 데이터다. M4(6개 빈도·6개 도메인)와 달리 특정 응용에 한정된다. 다른 식료품 소매업체 두 곳과의 비교(Theodorou 외 2021)에서는 특성 차이가 작았다.</p>
+<p><strong>비용과의 연결 부재.</strong> 정확도 개선이 재고 비용·서비스 수준으로 얼마나 이어지는지는 보지 못했다. 저장 비용, 보충 정책, 품절·백오더 비용 정보가 없었기 때문이다. M5 데이터로 재고 성과를 본 후속 연구(Spiliotis 외 2021)는 <strong>단순한 경험적 방법이 더 정확한 방법과 비슷하거나 더 낮은 비용</strong>을 낼 수 있다고 보고했다.</p>
+<p><strong>방법 공개 부족.</strong> 상위 50팀 중 17팀만 방법을 공유했다.</p>
+<p><strong>향후 과제</strong></p>
+<ul>
+<li>ML의 추가 연산 비용이 정확도 개선을 정당화하는가. 수십만~수백만 개 예측을 매주 돌릴 수 있는가, ERP에 붙일 수 있는가.</li>
+<li>설명 가능성: 관리자는 논리를 모르는 방법으로 결정하지 않는다. 당장은 표 3·4처럼 벤치마크와 비교해 각 요인의 기여를 간접 추정하는 수밖에 없다.</li>
+<li>모형 몇 개를 어떻게 조합할지. 수백 개 앙상블 대신 나쁜 모형을 빼는 쪽이 낫을 수 있다.</li>
+<li><strong>수준별 최적 방법 + 계층 조정.</strong> 수준마다 가장 잘한 팀을 모으면 우승팀보다 2.3% 더 좋았을 것이다. 하지만 그러려면 수준별 최적 방법을 미리 알고, 결과를 다시 정합하게 조정해야 한다. 많은 팀이 기존 조정 방법(Hyndman 외 2011)을 시도했지만 <strong>데이터 크기, 복잡한 계층, 비음수 제약, 계산 비용 때문에 실패</strong>했다.</li>
+<li>상위 5팀의 단순 동일 가중 조합은 우승팀보다 평균 2.0% 좋았다(표 5: 0.510 대 0.520). 수준별 최고팀 조합(0.508)과는 거의 같았다. 조합은 별도 조정 없이도 정합을 유지한다.</li>
+</ul>
+</section>
+<section id="비판적으로-읽기" class="level2">
+<h2 class="anchored" data-anchor-id="비판적으로-읽기">9. 비판적으로 읽기</h2>
+<p>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</p>
+<ul>
+<li><strong>“ML이 이겼다”는 가중 척도에 강하게 의존한다.</strong> 상위팀의 이득은 매출이 큰 계열과 상위 수준에 몰려 있고, 최하위(계열 수의 71%)에서는 ES_bu 대비 약 3%다. 계열을 동등하게 보는 MCB 순위에서 우승팀은 13위였다. 희귀·저매출 품목이 중요한 응용(예: 필수 의약품)에서는 결론이 달라질 수 있다.</li>
+<li><strong>점수 차이의 통계적 유의성이 불분명하다.</strong> 테스트 28일 한 번, 대회 하나의 결과다. 상위권 팀 사이 WRMSSE 차이(예: 0.520 대 0.528)는 다른 28일이었다면 뒤집힐 수 있다. 저자들도 수준별 차이가 유의한지는 추가 분석이 필요하다고 인정한다.</li>
+<li><strong>우승 방법의 복잡도 비용.</strong> 220개 모형, 수십 개 신경망, 임의에 가까운 승수 보정(2·5위)은 운영 환경에서 재현·유지하기 어렵다. 승수 보정은 테스트 구간에 우연히 맞았을 가능성도 배제할 수 없다.</li>
+<li><strong>‘평균’ 예측과 재고 의사결정의 간극.</strong> WRMSSE는 평균을 맞히는 척도다. 재고·품절 판단에는 분위수가 더 직접적이다(→ ② 문서).</li>
+<li><strong>Kaggle 환경의 특수성.</strong> 참가자는 수주 동안 리더보드 피드백과 공개 노트북을 활용했다. 단독 분석가가 같은 성능을 재현할 수 있다는 보장은 없다.</li>
+</ul>
+</section>
+<section id="부록-용어-설명" class="level2">
+<h2 class="anchored" data-anchor-id="부록-용어-설명">부록: 용어 설명</h2>
+<p>본문에 나오는 약어와 벤치마크 이름을 주제별로 모았다.</p>
+<section id="수요-패턴-분류" class="level3">
+<h3 class="anchored" data-anchor-id="수요-패턴-분류">수요 패턴 분류</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ADI</td>
+<td>평균 수요 간격(Average inter-Demand Interval). 판매가 0이 아닌 날 사이가 평균 며칠인지. 클수록 드문드문 팔린다</td>
+</tr>
+<tr class="even">
+<td>CV²</td>
+<td>수요가 있을 때의 수요량 변동계수(표준편차÷평균)의 제곱. 팔릴 때 양이 얼마나 들쭉날쭉한지 나타낸다. <strong>교차검증(CV)과는 다른 말</strong>이다</td>
+</tr>
+<tr class="odd">
+<td>smooth / intermittent / erratic / lumpy</td>
+<td>ADI·CV² 기준으로 나눈 네 유형. 꼬박꼬박·고르게 / 드물게·양은 고르게 / 꼬박꼬박·양은 들쭉날쭉 / 드물고 들쭉날쭉</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="평가검증" class="level3">
+<h3 class="anchored" data-anchor-id="평가검증">평가·검증</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CV (교차검증, cross-validation)</td>
+<td>과거 데이터 안에서 일부를 검증용으로 떼어 모형을 미리 평가하는 방법. M5 상위팀은 “마지막 28일 창 4개”처럼 시간 순서를 지킨 창을 여러 개 두고, 각 창의 오차로 모형·설정을 골랐다</td>
+</tr>
+<tr class="even">
+<td>리더보드</td>
+<td>Kaggle이 검증 단계에서 숨긴 28일에 대한 점수를 실시간으로 보여주던 순위표</td>
+</tr>
+<tr class="odd">
+<td>RMSSE</td>
+<td>계열 하나의 오차. 예측 오차 제곱평균을 “학습 구간에서 어제 값으로 오늘을 맞힌 오차”로 나눈 뒤 제곱근. 1보다 작으면 그보다 잘 맞힌 것</td>
+</tr>
+<tr class="even">
+<td>WRMSSE</td>
+<td>모든 계열의 RMSSE를 매출액으로 가중 평균한 M5 공식 점수. 낮을수록 좋다</td>
+</tr>
+<tr class="odd">
+<td>MASE</td>
+<td>RMSSE의 절대오차 버전(Hyndman &amp; Koehler 2006)</td>
+</tr>
+<tr class="even">
+<td>MCB 검정</td>
+<td>방법들의 계열별 평균 순위가 통계적으로 다른지 보는 검정. 매출 가중 없이 계열을 똑같이 본다</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="벤치마크방법-이름" class="level3">
+<h3 class="anchored" data-anchor-id="벤치마크방법-이름">벤치마크·방법 이름</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>이름</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Naive</td>
+<td>내일 = 오늘 값. 가장 단순한 예측</td>
+</tr>
+<tr class="even">
+<td>sNaive</td>
+<td>계절 naïve. 내일 = 지난주 같은 요일 값(월별이면 작년 같은 달)</td>
+</tr>
+<tr class="odd">
+<td>SES</td>
+<td>단순 지수평활. 최근 값에 더 큰 가중을 둔 평균. 추세·계절은 못 잡는다</td>
+</tr>
+<tr class="even">
+<td>ES (ETS)</td>
+<td>지수평활 모형군. 수준·추세·계절 성분을 계열마다 자동 선택한다</td>
+</tr>
+<tr class="odd">
+<td><strong>ES_bu</strong></td>
+<td>지수평활 + <strong>상향식(bottom-up)</strong>. 최하위(상품×매장) 계열마다 ETS로 예측하고, 그걸 더해서 매장·주·전체 예측을 만든다. M5 정확도 대회 최고 벤치마크</td>
+</tr>
+<tr class="even">
+<td><strong>ES_td</strong></td>
+<td>지수평활 + <strong>하향식(top-down)</strong>. 최상위(전체 판매) 하나만 ETS로 예측하고, 과거 비중으로 하위 계열에 나눠 준다</td>
+</tr>
+<tr class="odd">
+<td>ESX</td>
+<td>ES_td와 같은 지수평활에 프로모션·특별일 같은 외생 변수를 더한 버전</td>
+</tr>
+<tr class="even">
+<td>ARIMA / ARIMA_td / ARIMAX</td>
+<td>자기회귀 이동평균 모형 / 그 하향식 버전 / 외생 변수를 넣은 버전</td>
+</tr>
+<tr class="odd">
+<td>CRO (Croston)</td>
+<td>간헐 수요용 방법. “얼마나 자주 팔리나”와 “팔릴 때 얼마나”를 따로 평활해 나눈다</td>
+</tr>
+<tr class="even">
+<td>SBA, TSB, ADIDA, iMAPA</td>
+<td>Croston의 편향 보정판(SBA), 발생 확률을 직접 갱신하는 변형(TSB), 시간 집계 후 예측하는 방법(ADIDA, iMAPA)</td>
+</tr>
+<tr class="odd">
+<td>LightGBM</td>
+<td>그래디언트 부스팅 트리 라이브러리. M5 상위팀 대부분의 주 모형</td>
+</tr>
+<tr class="even">
+<td>Tweedie / Poisson 손실</td>
+<td>0이 많고 오른쪽으로 치우친 판매량에 맞는 학습 목표 함수</td>
+</tr>
+<tr class="odd">
+<td>재귀형 / 비재귀형</td>
+<td>내일 예측값을 모레 예측의 입력으로 다시 쓰는 방식 / 각 날짜를 실제 과거값만으로 직접 예측하는 방식</td>
+</tr>
+<tr class="even">
+<td>교차학습(cross-learning)</td>
+<td>여러 계열을 한 모형에 묶어 함께 학습하는 것(전역 모형)</td>
+</tr>
+<tr class="odd">
+<td>SNAP</td>
+<td>미국 저소득층 식품 지원 제도. 사용 가능일을 프로모션 변수로 제공했다</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="이-연재에-적용한-것" class="level2">
+<h2 class="anchored" data-anchor-id="이-연재에-적용한-것">이 연재에 적용한 것</h2>
+<p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
+<ul>
+<li><strong>적용한 것:</strong> 단순 기준 예측과 RMSSE로 비교판을 짠다.</li>
+<li><strong>계획과 달라진 점:</strong> 없다.</li>
+<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. “지난달 값 그대로”와 “작년 같은 달 값”을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다. .</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "M5 대회 ①: 배경·데이터와 정확도 대회"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다."</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-11"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [수요 예측]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>원문 두 편을 하나로 묶었다. 불확실성 대회는 ② 문서로 따로 정리했다.</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Makridakis, Spiliotis &amp; Assimakopoulos, *The M5 competition: Background, organization, and implementation*, IJF 38(4), 1325–1336, 2022. <span class="co">[</span><span class="ot">doi.org/10.1016/j.ijforecast.2021.07.007</span><span class="co">](https://doi.org/10.1016/j.ijforecast.2021.07.007)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Makridakis, Spiliotis &amp; Assimakopoulos, *M5 accuracy competition: Results, findings, and conclusions*, IJF 38(4), 1346–1364, 2022. <span class="co">[</span><span class="ot">doi.org/10.1016/j.ijforecast.2021.11.013</span><span class="co">](https://doi.org/10.1016/j.ijforecast.2021.11.013)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**무엇**: 2020년 3\~6월 Kaggle에서 열린 다섯 번째 M 예측 대회. 월마트 미국 10개 매장 3,049개 상품의 **일별 판매량**을 12개 집계 수준(총 **42,840계열**)에서 28일 앞까지 예측했다. 점예측(Accuracy)과 분위수 예측(Uncertainty) 두 대회가 병행되었다.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**이전 M 대회와 다른 점**: 참가자 대폭 증가(Accuracy만 5,507팀), **외생 변수**(가격·SNAP 프로모션·특별일) 제공, **서로 상관된 계층 계열**, **간헐 수요**가 대부분(최하위 계열의 73%가 intermittent), 분포 예측 평가.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**척도**: 점예측은 **WRMSSE**. 계열별 RMSSE(MASE의 제곱 버전, 실제 판매 시작 이후의 naïve 1단계 오차로 척도화)를 **최근 28일 매출액 가중**으로 평균했다. 12개 수준은 동일 가중이다.</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**결과**:</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>상위 50팀 **모두 LightGBM 등 ML**이었고, 최고 벤치마크(지수평활 bottom-up, ES<span class="sc">\_</span>bu)보다 14% 이상 좋았다. 상위 5팀은 20% 이상, 우승팀은 22.4% 개선했다.</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>그러나 **전체 팀의 92.5%는 ES\_bu를 못 이겼다.**</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>개선은 **상위·중간 수준에 몰렸다**. 상품·상품×매장 수준(10\~12)에서는 평균 약 3% 개선에 그쳤다.</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**7가지 발견**: ML 우위, 조합의 가치, 교차학습(cross-learning), 벤치마크와의 격차, 상위 수준에 맞춘 외부 보정 승수의 효과, CV 전략의 중요성, 외생 변수의 중요성.</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. 배경: M5가 바꾼 것</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>M 대회는 1982년 M1부터 "어떤 예측 방법이 실제로 잘 맞는가"를 실험처럼 검증해 왔다. 앞선 결과의 큰 줄기는 다음과 같다.</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 대회 <span class="pp">|</span> 규모 <span class="pp">|</span> 주요 결론 <span class="pp">|</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M1 (1982) <span class="pp">|</span> 최대 1,001계열 <span class="pp">|</span> 단순한 지수평활이 Box–Jenkins ARIMA를 이겼다. **조합**이 정확도를 높였다 <span class="pp">|</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M2 (1987–89) <span class="pp">|</span> 29계열, 실시간 <span class="pp">|</span> 내부 정보를 쓴 **판단 조정은 정확도를 높이지 못했다** <span class="pp">|</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M3 (2000) <span class="pp">|</span> 3,003계열 <span class="pp">|</span> 단순 방법 우위, Theta 방법 1위 <span class="pp">|</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M4 (2018) <span class="pp">|</span> 100,000계열 <span class="pp">|</span> 통계+ML 혼합 방법 2개가 처음으로 단순 방법을 앞섰다 <span class="pp">|</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **M5 (2020)** | 42,840계열 | **상위 50개가 모두 순수 ML** <span class="pp">|</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>M4 이후 제기된 비판(Fildes, Gilliland, Hyndman 등)은 주로 다음과 같았다. 데이터가 대표성이 없고 서로 무관한 계열이다, 고빈도·계층 데이터와 외생 변수가 없다, 분포 예측 평가가 부족하다. M5는 이를 반영해 설계되었다.</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Kaggle 개최**: ML 실무자 커뮤니티를 끌어들여 참가 팀 수가 크게 늘었다.</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**분포 예측 평가**: 9개 분위수(중앙값, 50·67·95·99% 중심 구간)로 분포 전체를 근사하고 꼬리까지 평가했다(→ ② 문서).</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**외생 변수 제공**: 가격, 프로모션(SNAP), 특별일.</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**상관된 그룹 계열**: 소매업의 실제 계층 구조.</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**간헐 수요**: 0이 많은 계열. 기존 M 대회 방법으로는 다루기 어려운 유형이다.</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>이 요소들은 개별적으로는 다른 대회(예: 에너지 분야 GEFCom2017의 확률적 계층 예측)에 있었지만, **소매 판매 예측에서 한꺼번에 묶인 것은 처음**이라고 저자들은 말한다. 또한 M4처럼 대회 시작 5일 전에 **10개의 사전 가설**을 IJF 편집장에게 제출하고, 사후에 따로 검증했다(사후 합리화 방지). 벤치마크로는 통계·ML·조합 방법 24개를 두었다. 대부분 그리스 소매업체 일별 데이터 연구(Spiliotis 외 2020)에서 이미 시험한 것으로, 그 연구에서는 교차학습 ML이 Croston 계열보다 덜 편향되고 정확했다.</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. 데이터: 계층, 외생 변수, 간헐성</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.1 구조</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상품 3,049개, 3개 카테고리(Hobbies, Foods, Household), 7개 부서. 3개 주(CA, TX, WI)의 10개 매장. 월마트가 성격이 다른 매장과, 소모품·내구재, 빠르게·느리게 팔리는 상품을 골고루 골랐다.</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>최하위(상품×매장)를 **위치 축(매장→주)과 상품 축(부서→카테고리)** 두 갈래로 묶을 수 있는 **그룹 구조**다. 가능한 교차 수준을 모두 평가에 넣었다.</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 수준 <span class="pp">|</span> 집계 <span class="pp">|</span> 계열 수 <span class="pp">|</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> 전체 <span class="pp">|</span> 1 <span class="pp">|</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> 주 <span class="pp">|</span> 3 <span class="pp">|</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> 매장 <span class="pp">|</span> 10 <span class="pp">|</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> 카테고리 <span class="pp">|</span> 3 <span class="pp">|</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> 부서 <span class="pp">|</span> 7 <span class="pp">|</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 <span class="pp">|</span> 주×카테고리 <span class="pp">|</span> 9 <span class="pp">|</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 7 <span class="pp">|</span> 주×부서 <span class="pp">|</span> 21 <span class="pp">|</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 8 <span class="pp">|</span> 매장×카테고리 <span class="pp">|</span> 30 <span class="pp">|</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 9 <span class="pp">|</span> 매장×부서 <span class="pp">|</span> 70 <span class="pp">|</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 10 <span class="pp">|</span> 상품 <span class="pp">|</span> 3,049 <span class="pp">|</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 11 <span class="pp">|</span> 상품×주 <span class="pp">|</span> 9,147 <span class="pp">|</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 12 <span class="pp">|</span> 상품×매장 <span class="pp">|</span> 30,490 <span class="pp">|</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>  <span class="pp">|</span> **합계** | **42,840** <span class="pp">|</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기간: 2011-01-29 \~ 2016-06-19 일별 1,969일(약 5.4년). 학습 1\~1,913일, 검증 1,914\~1,941일(28일), 테스트 1,942\~1,969일(28일).</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>28일 지평은 이런 데이터로 기업이 내리는 의사결정 주기에 맞췄다. 테스트 구간은 "학습 5년 이상, 검증·테스트에 특별일 2개 이상"이라는 조건으로 무작위 선택했다.</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.2 외생 변수</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**특별일·휴일**: 스포츠·문화·국가·종교 4종. 전체 날짜의 약 8%.</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**판매 가격**: 매장×주 단위 평균. 가격이 없으면 그 주에 팔지 않았다는 뜻이다.</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**SNAP**(저소득층 식품 지원) 사용 가능일: 주별로 매달 10일, 즉 날짜의 약 33%.</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>외부 공개 데이터는 모두에게 공개·사전 신고·미래 누수 없음 조건으로 허용했다. 실제로 상위팀은 쓰지 않았다.</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.3 탐색적 분석에서 나온 특징</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 수준: 추세와 강한 계절성. 토·일요일 판매가 평일 평균보다 약 20% 많다. 7·8월이 약 6% 많고, 2·11월이 최저. 그래서 **계절성을 여러 수준에서 잘 잡는 것이 핵심**이라고 보았다.</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>일부 매장(WI 1, WI 2)은 구조 변화가 있고, 부서별 비중 차이가 크다(Foods 3이 최대).</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>최하위(상품×매장): 매끄러운 것도, 간헐·불규칙한 것도 있다. 판매 시작 시점이 2011\~2014년 이후로 제각각이고, 강한 계절·추세를 보이는 계열이 없다.</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**수요 유형 분류**: Syntetos 외(2005)의 ADI·CV² 기준(논문은 0.5와 4/3으로 표기)을 적용했다.</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 유형 <span class="pp">|</span> 최하위 30,490계열 <span class="pp">|</span> 전체 42,840계열 <span class="pp">|</span></span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> intermittent <span class="pp">|</span> 22,339 (73%) <span class="pp">|</span> 26,956 <span class="pp">|</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> lumpy <span class="pp">|</span> 5,206 (17%) <span class="pp">|</span> 6,416 <span class="pp">|</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> erratic <span class="pp">|</span> 883 (3%) <span class="pp">|</span> 1,791 <span class="pp">|</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> smooth <span class="pp">|</span> 2,062 (7%) <span class="pp">|</span> 7,677 <span class="pp">|</span></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>상품·상품×주 수준에는 간헐·불규칙 계열이 일부 있고, 그 위 수준은 모두 smooth다.</span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>**최하위 계열 요약(표 2)**: 평균 일판매 1.35개(중앙값 0.61), **0인 날 비율 평균 59.9%**(중앙값 63.1%), ADI 평균 4.16(중앙값 2.71), CV² 평균 0.39. 가격은 자주 바뀌지 않지만 바뀔 때는 평균 약 14% 변한다.</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>**외생 변수 효과**</span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>SNAP일 총 판매 약 +11%(Foods +15%, Household +4%, Hobbies +2%). 세 주 모두 해당하면 +14%. WI는 +22%지만 같은 주 안에서도 매장별로 크게 다르다(WI 2 +33%, WI 1 +5%).</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>특별일은 효과가 약하다(총 약 −4%). 스포츠 이벤트 +5%, 국가 이벤트 −15%, 문화·종교는 미미. 저자들은 전후일 시차 효과와 월마트의 '상시 저가' 전략 때문일 수 있다고 본다.</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>주·매장·카테고리별 매출 비중은 학습·검증·테스트 구간에서 크게 변하지 않았다(표 3). 그래서 매출 가중치가 안정적이고 CV로 모형을 고르는 것이 타당하다. Foods는 수량 비중(약 68%)이 금액 비중(약 57%)보다 크다. 단가가 낮지만 회사에는 가장 중요하다.</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. 운영: 두 단계와 리더보드</span></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**검증 단계(2020-03-03 \~ 05-31)**: 숨겨진 28일(1,914\~1,941일)에 대한 점수를 실시간 리더보드로 보여 주었다. 하루 최대 5번 제출.</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**테스트 단계(06-01 \~ 06-30)**: 검증 구간 정답을 공개하고 다음 28일을 예측하게 했다. **피드백이 없다**(현실처럼). 최종 평가용으로 한 개만 고른다. 고르지 않으면 검증 단계 최고 점수 제출물이 자동 선택된다.</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>저자들은 **리더보드를 어떻게 쓸지**를 강조한다. "트리 모형이 통계 모형보다 나은가" 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 승수로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>우승팀은 코드와 문서를 제출해야 했고, 주최 측이 재현성(원래와 재현한 WRMSSE 차이 2% 미만)을 확인했다. 우승 코드는 GitHub(Mcompetitions/M5-methods)에 공개되었다. 다만 상위 50팀 중 방법을 공유한 팀은 정확도 17팀, 불확실성 15팀뿐이었다.</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. 평가 척도: WRMSSE</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.1 제출 방식</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>최하위 30,490계열의 예측만 제출하고, 주최 측이 이를 더해 상위 수준 예측을 만들었다. 그래서 제출물은 **자동으로 계층 정합(coherent)**이다. 예측을 만드는 방법은 자유였다(BU, TD, middle-out, 최적조합 조정 등).</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.2 RMSSE</span></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>\text{RMSSE} = \sqrt{\frac{\dfrac{1}{h}\displaystyle\sum_{t=n+1}^{n+h} (y_t - \hat y_t)^2}{\dfrac{1}{n-1}\displaystyle\sum_{t=2}^{n} (y_t - y_{t-1})^2}}</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>MASE(Hyndman &amp; Koehler 2006)의 제곱 버전이다. 분모는 학습 구간 naïve 1단계 예측의 MSE.</span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>분모는 **처음 0이 아닌 판매가 관측된 이후 구간만**으로 계산한다. 상품마다 판매 시작일이 다르기 때문이다.</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>왜 제곱인가: 간헐 수요에서 절대오차는 **중앙값**에 최적화되니 0에 가까운 예측이 유리해진다. 대회 목표는 **평균 판매량**을 맞히는 것이므로 평균에 최적화되는 제곱오차를 썼다.</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>백분율 오차나 상대오차와 달리 0으로 나눌 일이 없고, 양·음 오차를 똑같이 벌한다.</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.3 가중 평균: WRMSSE</span></span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a>\text{WRMSSE} = \sum_{i=1}^{42{,}840} w_i \times \text{RMSSE}_i</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>가중치 $w_{i}$는 **학습 구간 마지막 28일의 누적 매출액**(판매량 × 가격)이다. 돈이 되는 계열을 잘 맞힌 방법이 더 가치 있다는 논리다.</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그 28일에 매출이 0인 느린 계열 883개(약 2%)는 가중치가 0이다. 이들의 테스트 구간 매출은 전체의 1.3% 미만이었다.</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**12개 수준은 동일 가중**이다. 각 수준의 매출 합은 모두 같고, 특정 의사결정 수준을 우대할 이유가 없기 때문이다.</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>이전 대회와 다르다. M1\~M3는 계열·지평별 오차를 동일 가중 평균했고, M4는 계열별로 평균한 뒤 동일 가중했다.</span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>상금은 총 5만 달러(1위 25,000, 2위 10,000, 3위 5,000, 4위 3,000, 5위 2,000, 학생상 5,000)였다.</span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. 결과</span></span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.1 참가와 벤치마크</span></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>101개국 7,092명, **5,507팀**, 제출 88,136건(78.3%는 검증 단계). 참가자는 미국·일본 각 17%, 인도·중국 각 10%, 러시아 6%.</span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>최종 선택 제출물 기준으로 Naive를 이긴 팀 48.4%, sNaive(계절 naïve)를 이긴 팀 35.8%, **최고 벤치마크 ES\_bu를 이긴 팀은 415팀(7.5%)**뿐이었다.</span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>대회 중 각 팀의 '최고' 제출물을 기준으로 하면 각각 63.7%, 48.8%, 12.2%가 된다. 많은 팀이 **자기가 만든 것 중 가장 좋은 것을 고르지 못했다.** 검증 점수가 오해를 불렀기 때문일 것이다.</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ES<span class="sc">\_</span>bu는 최하위 계열마다 지수평활 모형을 자동 선택하고 상향식으로 더한다. 간단하고 싸다. 저자들은 ML이 "잘 만들고 잘 학습해야" 이긴다고 강조한다. 다만 관심을 잃고 초기 제출물을 방치한 팀도 있어 이 수치가 다소 편향됐을 수 있다고 인정한다.</span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ES<span class="sc">\_</span>bu를 이긴 415팀 중 20% 초과 개선은 5팀(수상 5팀과 일치), 15% 초과 42팀, 10% 초과 106팀, 5% 초과 249팀이었다.</span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.2 상위팀 수준별 성적 (표 2 발췌, WRMSSE)</span></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 순위 <span class="pp">|</span> 팀 <span class="pp">|</span> L1 전체 <span class="pp">|</span> L3 매장 <span class="pp">|</span> L6 주×카테고리 <span class="pp">|</span> L9 매장×부서 <span class="pp">|</span> L10 상품 <span class="pp">|</span> L12 상품×매장 <span class="pp">|</span> 평균 <span class="pp">|</span> ES<span class="sc">\_</span>bu 대비 <span class="pp">|</span></span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> YJ<span class="sc">\_</span>STU <span class="pp">|</span> 0.199 <span class="pp">|</span> 0.400 <span class="pp">|</span> 0.390 <span class="pp">|</span> 0.573 <span class="pp">|</span> 0.966 <span class="pp">|</span> 0.884 <span class="pp">|</span> **0.520** <span class="pp">|</span> 22.4% <span class="pp">|</span></span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Matthias <span class="pp">|</span> 0.186 <span class="pp">|</span> 0.416 <span class="pp">|</span> 0.381 <span class="pp">|</span> 0.594 <span class="pp">|</span> 1.023 <span class="pp">|</span> 0.907 <span class="pp">|</span> 0.528 <span class="pp">|</span> 21.3% <span class="pp">|</span></span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> mf <span class="pp">|</span> 0.236 <span class="pp">|</span> 0.421 <span class="pp">|</span> 0.405 <span class="pp">|</span> 0.600 <span class="pp">|</span> **0.950** <span class="pp">|</span> 0.875 <span class="pp">|</span> 0.536 <span class="pp">|</span> 20.2% <span class="pp">|</span></span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 <span class="pp">|</span> wyzJack<span class="sc">\_</span>STU <span class="pp">|</span> 0.248 <span class="pp">|</span> 0.431 <span class="pp">|</span> 0.436 <span class="pp">|</span> 0.584 <span class="pp">|</span> 0.953 <span class="pp">|</span> **0.875** <span class="pp">|</span> 0.544 <span class="pp">|</span> 18.9% <span class="pp">|</span></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 28 <span class="pp">|</span> Daniela A <span class="pp">|</span> **0.162** <span class="pp">|</span> 0.483 <span class="pp">|</span> 0.412 <span class="pp">|</span> 0.679 <span class="pp">|</span> 0.988 <span class="pp">|</span> 0.892 <span class="pp">|</span> 0.561 <span class="pp">|</span> 16.3% <span class="pp">|</span></span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 416 <span class="pp">|</span> ES<span class="sc">\_</span>bu (벤치마크) <span class="pp">|</span> 0.426 <span class="pp">|</span> 0.580 <span class="pp">|</span> 0.577 <span class="pp">|</span> 0.728 <span class="pp">|</span> 1.012 <span class="pp">|</span> 0.915 <span class="pp">|</span> 0.671 <span class="pp">|</span> – <span class="pp">|</span></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 50팀 모두 ES<span class="sc">\_</span>bu보다 14% 이상 좋았다. M3·M4 우승자의 벤치마크 대비 개선은 10% 미만이었으니 훨씬 큰 폭이다.</span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**우승팀도 모든 수준에서 1등은 아니었다.** YJ<span class="sc">\_</span>STU는 수준 3·7·8·9에서만 1위, 수준 10\~12에서는 50팀 중 13·12·11위였다. 2위 Matthias는 수준 2·4·5·6 1위지만 수준 10\~12에서 48·49·48위였다. 저자들은 "말에 따라 다른 코스(horses for courses)"가 있을 수 있다고 본다.</span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**개선 폭은 아래 수준으로 갈수록 줄었다.** ES<span class="sc">\_</span>bu 대비 평균 개선은 수준 1에서 40%, 수준 5\~7에서 약 23%, 수준 10\~12에서 약 3%였다. 수준 10\~12에서는 ES<span class="sc">\_</span>bu보다 나쁜 팀도 있었다.</span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.3 순위 검정(MCB)</span></span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a>계열별 RMSSE 순위로 평균 순위를 내면 우승팀은 13위, 2위 팀은 48위, 3·4·5위는 6·17·28위였다. 가장 좋은 평균 순위는 8위 SHJ였다. 즉 상위팀은 **매출이 크고 빨리 팔리는 계열에 집중해 WRMSSE를 낮추고**, 나머지 계열은 덜 정확했다. 척도가 우승자를 결정한 것이다. M4에서는 WRMSSE 상위 5개가 MCB 상위 5개와 거의 일치했다는 점과 대조적이다. 다만 MCB는 예측이 독립이라고 가정하는데 계층 계열은 그렇지 않아 결론이 완전히 타당하지는 않다고 저자들은 단서를 단다.</span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.4 지평별 성능</span></span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a>상위 · 중간 수준에서는 28일 동안 오차가 거의 일정했다(추세·계절성이 잡음을 압도). 수준 10\~12에서는 지평이 길수록 크게 나빠졌다. 주말에 오차가 커지는 주기성도 남아 있어, 최상위 방법도 계절성을 완전히 잡지 못했다.</span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. 우승 방법 5개</span></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a>대부분 **LightGBM**(그래디언트 부스팅 트리)을 썼다. 수치·이진·범주형 피처를 섞어 쓰기 쉽고, 빠르며, 전처리가 거의 필요 없고, 조정할 하이퍼파라미터가 적다. Kaggle의 이전 판매 예측 대회(Favorita, Recruit) 우승자도 썼다.</span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 순위 <span class="pp">|</span> 팀 <span class="pp">|</span> 핵심 구성 <span class="pp">|</span> 손실·학습 <span class="pp">|</span> CV <span class="pp">|</span></span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> YJ<span class="sc">\_</span>STU (경희대 학부생) <span class="pp">|</span> 매장(10)·매장×카테고리(30)·매장×부서(70) 단위로 묶어 학습한 LightGBM. 각각 재귀형과 비재귀형 두 버전, 총 220개. 계열마다 6개 모형을 **동일 가중 평균** | **Tweedie** 음의 로그우도, 조기 종료 없음 | 마지막 28일 창 4개. 오차의 **평균과 표준편차**를 함께 봐서 정확하고 안정적인 조합 선택 <span class="pp">|</span></span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Matthias <span class="pp">|</span> 매장별 LightGBM(달력·가격만, **과거 판매 미사용**)에 5개 **승수**를 적용. 승수는 상위 5개 수준의 N-BEATS 예측에 맞춰 추세를 보정. 총 50개 모형 <span class="pp">|</span> 비대칭 맞춤 손실 <span class="pp">|</span> 마지막 4개 창 <span class="pp">|</span></span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> mf <span class="pp">|</span> 재귀형 LSTM 기반 딥러닝(DeepAR 계열) 43개의 동일 가중 조합. 피처 100개 <span class="pp">|</span> Tweedie 변형, Adam + cosine annealing <span class="pp">|</span> 마지막 14개 창 <span class="pp">|</span></span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> monsaraida <span class="pp">|</span> 매장별 비재귀 LightGBM. **예측 주차별로 별도 모형**(매장당 4개, 총 40개) <span class="pp">|</span> Tweedie, 파라미터 미조정 <span class="pp">|</span> 마지막 5개 창 <span class="pp">|</span></span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> Alan Lahoud <span class="pp">|</span> 부서별 재귀 LightGBM(7개). 매장×부서 평균이 직전 28일과 같도록 승수로 보정 <span class="pp">|</span> Poisson, 조기 종료 <span class="pp">|</span> 무작위 500일 표본 <span class="pp">|</span></span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>피처는 대체로 비슷했다: 식별자, 달력, 특별일, 프로모션, 가격, 판매량 시차(재귀·비재귀 형식), 0판매 기간.</span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그 밖의 상위 50팀도 대부분 매장·부서·매장×부서별 LightGBM이었다. 예외는 16위(LightGBM과 칼만 필터를 계열별로 선택), 17위 MonashSL<span class="sc">\_</span>STU(LightGBM + 풀드 회귀 동일 가중), 21위(LightGBM + 신경망 가중 조합), 36위(Prophet류 비재귀 모형 + XGBoost/LightGBM) 등이다.</span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. 핵심 발견 7가지와 벤치마크 비교</span></span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**ML의 우위.** M4의 우승 방법은 ML이되 계열별 통계 기능에 기대었고 단순 통계 방법 조합과 성능이 비슷했다. M5는 상위가 모두 '순수' ML이면서 모든 통계 벤치마크와 그 조합을 이긴 최초의 M 대회다.</span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**조합의 가치.** 1·2·3위 모두 단순 동일 가중 조합이었다(14·17·21·24·25·44위도 조합, 불등 가중은 25위뿐). 벤치마크에서도 지수평활+ARIMA 조합이 각각보다, TD+BU 조합이 TD·BU 각각보다 나았다. "최적" 가중 조합이 단순 평균보다 낫다는 보장은 없다.</span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**교차학습(cross-learning)의 가치.** M4는 서로 무관한 계열이라 교차학습의 잠재력을 다 보여 주지 못했다. M5는 시간이 정렬된 상관 계층 계열이라 교차학습이 쉽고 효과적이었다. 모형 수가 줄어 계산 비용이 낮고 이력이 짧은 계열에도 유리하다. **상위 50개 모두 교차학습**을 썼다.</span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**우승 방법과 벤치마크의 큰 격차.** 우승팀은 24개 벤치마크보다 20% 이상 좋았지만, 낮은 수준에서는 차이가 작거나 음수였다. 전체 참가팀의 92.5%는 ES<span class="sc">\_</span>bu를 못 이겼다. ML 도입은 비용 대비 가치를 따져야 한다.</span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**외부 보정의 이득.** 2·5위는 승수로 예측을 조정했다. 순수 판단이 아니라 **하위 예측을 상위 수준에 분석적으로 맞추는** 보정이었고, 편향을 줄이고 상위에서 잘 보이는 장기 추세를 반영했다. 계층 조정(reconciliation)과 같은 생각이다. 다만 M2와 선행 연구는 판단 조정이 자주 정확도를 떨어뜨린다고 보고하므로 추가 연구가 필요하다.</span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**CV 전략의 가치.** 많은 팀이 제출물 선택에 실패했다. 상위 4팀과 상위 50의 대부분은 **최소 마지막 4개의 28일 창**으로 평가했다. 우승자는 재귀형이 평균적으로 더 정확하지만 불안정하다는 것을 보고 비재귀형과 섞었다. 창의 시기·크기·갱신 방식·요약 기준에 따라 결론이 달라질 수 있다(Bergmeir 외 2018 인용).</span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**외생 변수의 중요성.** 우승팀은 모두 외부 정보를 썼다. 가격 관련 피처가 중요했다. 벤치마크에서도 ESX(프로모션·특별일 포함)가 ES<span class="sc">\_</span>td보다 6%, ARIMAX가 ARIMA<span class="sc">\_</span>td보다 13% 나았다.</span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a><span class="fu">### 7.1 무엇이 개선을 만들었나: Croston과의 비교</span></span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a>**표 3 발췌 (WRMSSE 개선율, 양수면 두 번째 방법이 더 정확)**</span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 비교 <span class="pp">|</span> L1 <span class="pp">|</span> L5 <span class="pp">|</span> L9 <span class="pp">|</span> L10 <span class="pp">|</span> L11 <span class="pp">|</span> L12 <span class="pp">|</span> 평균 <span class="pp">|</span></span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CRO → sNaive <span class="pp">|</span> 37.8% <span class="pp">|</span> 27.0% <span class="pp">|</span> 9.7% <span class="pp">|</span> −13.0% <span class="pp">|</span> −20.2% <span class="pp">|</span> −27.0% <span class="pp">|</span> 11.5% <span class="pp">|</span></span>
+<span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CRO → SES <span class="pp">|</span> −2.3% <span class="pp">|</span> −1.3% <span class="pp">|</span> −1.1% <span class="pp">|</span> 1.1% <span class="pp">|</span> 0.0% <span class="pp">|</span> −0.6% <span class="pp">|</span> −1.3% <span class="pp">|</span></span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CRO → ES<span class="sc">\_</span>bu <span class="pp">|</span> 52.7% <span class="pp">|</span> 42.7% <span class="pp">|</span> 25.9% <span class="pp">|</span> 6.5% <span class="pp">|</span> 3.2% <span class="pp">|</span> 1.2% <span class="pp">|</span> 29.9% <span class="pp">|</span></span>
+<span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ES<span class="sc">\_</span>td → ESX <span class="pp">|</span> 25.5% <span class="pp">|</span> 11.3% <span class="pp">|</span> 2.7% <span class="pp">|</span> 0.2% <span class="pp">|</span> −0.1% <span class="pp">|</span> −0.2% <span class="pp">|</span> 5.7% <span class="pp">|</span></span>
+<span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>sNaive는 상위에서 Croston(CRO)을 크게 이기지만, **상품·상품×매장 수준에서는 CRO가 13\~27% 더 정확**했다. 간헐 수요에서는 Croston이 여전히 가치 있다.</span>
+<span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>계절을 다루는 지수평활(ES<span class="sc">\_</span>bu 등)의 CRO 대비 개선은 상위 54% 안팎에서 최하위 1% 안팎으로 줄었다. ESX와 ES<span class="sc">\_</span>td의 비교로 보면 외생 변수 효과도 상위에 몰려 있고 최하위 3개 수준에서는 사라진다. 저자들은 **상위 수준의 계절성이 전체 성능의 가장 큰 요인**이라고 결론짓는다.</span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>우승팀 vs CRO(표 4): 개선 수준 1 77.9%, 수준 10·11·12에서 10.8·7.3·4.5%, 평균 45.6%. 남은 개선은 교차학습과 비선형성 덕분으로 추정한다.</span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>SBA, TSB, ADIDA, iMAPA 등 간헐 수요 표준 방법도 낮은 수준, 특히 상품×매장 수준에서는 가치가 있다고 본다.</span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a>또 하나의 논점: 우승 방법은 예측 도메인 지식보다 CV 기반의 **비구조적·데이터 주도적** 실험에 의존했다. 예측 경험이 적은 학부생이 우승했다는 사실이 이를 보여 준다고 저자들은 해석한다.</span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. 한계와 향후 과제 (저자들의 정리)</span></span>
+<span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a>**대표성.** 미국 3개 주 10개 매장, 3개 카테고리, 특정 기간, '상시 저가' 전략을 쓰는 한 기업의 데이터다. M4(6개 빈도·6개 도메인)와 달리 특정 응용에 한정된다. 다른 식료품 소매업체 두 곳과의 비교(Theodorou 외 2021)에서는 특성 차이가 작았다.</span>
+<span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-221"><a href="#cb1-221" aria-hidden="true" tabindex="-1"></a>**비용과의 연결 부재.** 정확도 개선이 재고 비용·서비스 수준으로 얼마나 이어지는지는 보지 못했다. 저장 비용, 보충 정책, 품절·백오더 비용 정보가 없었기 때문이다. M5 데이터로 재고 성과를 본 후속 연구(Spiliotis 외 2021)는 **단순한 경험적 방법이 더 정확한 방법과 비슷하거나 더 낮은 비용**을 낼 수 있다고 보고했다.</span>
+<span id="cb1-222"><a href="#cb1-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-223"><a href="#cb1-223" aria-hidden="true" tabindex="-1"></a>**방법 공개 부족.** 상위 50팀 중 17팀만 방법을 공유했다.</span>
+<span id="cb1-224"><a href="#cb1-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a>**향후 과제**</span>
+<span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ML의 추가 연산 비용이 정확도 개선을 정당화하는가. 수십만\~수백만 개 예측을 매주 돌릴 수 있는가, ERP에 붙일 수 있는가.</span>
+<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>설명 가능성: 관리자는 논리를 모르는 방법으로 결정하지 않는다. 당장은 표 3·4처럼 벤치마크와 비교해 각 요인의 기여를 간접 추정하는 수밖에 없다.</span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>모형 몇 개를 어떻게 조합할지. 수백 개 앙상블 대신 나쁜 모형을 빼는 쪽이 낫을 수 있다.</span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**수준별 최적 방법 + 계층 조정.** 수준마다 가장 잘한 팀을 모으면 우승팀보다 2.3% 더 좋았을 것이다. 하지만 그러려면 수준별 최적 방법을 미리 알고, 결과를 다시 정합하게 조정해야 한다. 많은 팀이 기존 조정 방법(Hyndman 외 2011)을 시도했지만 **데이터 크기, 복잡한 계층, 비음수 제약, 계산 비용 때문에 실패**했다.</span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 5팀의 단순 동일 가중 조합은 우승팀보다 평균 2.0% 좋았다(표 5: 0.510 대 0.520). 수준별 최고팀 조합(0.508)과는 거의 같았다. 조합은 별도 조정 없이도 정합을 유지한다.</span>
+<span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a><span class="fu">## 9. 비판적으로 읽기</span></span>
+<span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**"ML이 이겼다"는 가중 척도에 강하게 의존한다.** 상위팀의 이득은 매출이 큰 계열과 상위 수준에 몰려 있고, 최하위(계열 수의 71%)에서는 ES<span class="sc">\_</span>bu 대비 약 3%다. 계열을 동등하게 보는 MCB 순위에서 우승팀은 13위였다. 희귀·저매출 품목이 중요한 응용(예: 필수 의약품)에서는 결론이 달라질 수 있다.</span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**점수 차이의 통계적 유의성이 불분명하다.** 테스트 28일 한 번, 대회 하나의 결과다. 상위권 팀 사이 WRMSSE 차이(예: 0.520 대 0.528)는 다른 28일이었다면 뒤집힐 수 있다. 저자들도 수준별 차이가 유의한지는 추가 분석이 필요하다고 인정한다.</span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**우승 방법의 복잡도 비용.** 220개 모형, 수십 개 신경망, 임의에 가까운 승수 보정(2·5위)은 운영 환경에서 재현·유지하기 어렵다. 승수 보정은 테스트 구간에 우연히 맞았을 가능성도 배제할 수 없다.</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**'평균' 예측과 재고 의사결정의 간극.** WRMSSE는 평균을 맞히는 척도다. 재고·품절 판단에는 분위수가 더 직접적이다(→ ② 문서).</span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Kaggle 환경의 특수성.** 참가자는 수주 동안 리더보드 피드백과 공개 노트북을 활용했다. 단독 분석가가 같은 성능을 재현할 수 있다는 보장은 없다.</span>
+<span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a><span class="fu">## 부록: 용어 설명</span></span>
+<span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a>본문에 나오는 약어와 벤치마크 이름을 주제별로 모았다.</span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a><span class="fu">### 수요 패턴 분류</span></span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 용어 <span class="pp">|</span> 뜻 <span class="pp">|</span></span>
+<span id="cb1-250"><a href="#cb1-250" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ADI <span class="pp">|</span> 평균 수요 간격(Average inter-Demand Interval). 판매가 0이 아닌 날 사이가 평균 며칠인지. 클수록 드문드문 팔린다 <span class="pp">|</span></span>
+<span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CV² <span class="pp">|</span> 수요가 있을 때의 수요량 변동계수(표준편차÷평균)의 제곱. 팔릴 때 양이 얼마나 들쭉날쭉한지 나타낸다. **교차검증(CV)과는 다른 말**이다 <span class="pp">|</span></span>
+<span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> smooth / intermittent / erratic / lumpy <span class="pp">|</span> ADI·CV² 기준으로 나눈 네 유형. 꼬박꼬박·고르게 / 드물게·양은 고르게 / 꼬박꼬박·양은 들쭉날쭉 / 드물고 들쭉날쭉 <span class="pp">|</span></span>
+<span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-255"><a href="#cb1-255" aria-hidden="true" tabindex="-1"></a><span class="fu">### 평가·검증</span></span>
+<span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 용어 <span class="pp">|</span> 뜻 <span class="pp">|</span></span>
+<span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CV (교차검증, cross-validation) <span class="pp">|</span> 과거 데이터 안에서 일부를 검증용으로 떼어 모형을 미리 평가하는 방법. M5 상위팀은 "마지막 28일 창 4개"처럼 시간 순서를 지킨 창을 여러 개 두고, 각 창의 오차로 모형·설정을 골랐다 <span class="pp">|</span></span>
+<span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 리더보드 <span class="pp">|</span> Kaggle이 검증 단계에서 숨긴 28일에 대한 점수를 실시간으로 보여주던 순위표 <span class="pp">|</span></span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> RMSSE <span class="pp">|</span> 계열 하나의 오차. 예측 오차 제곱평균을 "학습 구간에서 어제 값으로 오늘을 맞힌 오차"로 나눈 뒤 제곱근. 1보다 작으면 그보다 잘 맞힌 것 <span class="pp">|</span></span>
+<span id="cb1-262"><a href="#cb1-262" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WRMSSE <span class="pp">|</span> 모든 계열의 RMSSE를 매출액으로 가중 평균한 M5 공식 점수. 낮을수록 좋다 <span class="pp">|</span></span>
+<span id="cb1-263"><a href="#cb1-263" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MASE <span class="pp">|</span> RMSSE의 절대오차 버전(Hyndman &amp; Koehler 2006) <span class="pp">|</span></span>
+<span id="cb1-264"><a href="#cb1-264" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MCB 검정 <span class="pp">|</span> 방법들의 계열별 평균 순위가 통계적으로 다른지 보는 검정. 매출 가중 없이 계열을 똑같이 본다 <span class="pp">|</span></span>
+<span id="cb1-265"><a href="#cb1-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-266"><a href="#cb1-266" aria-hidden="true" tabindex="-1"></a><span class="fu">### 벤치마크·방법 이름</span></span>
+<span id="cb1-267"><a href="#cb1-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-268"><a href="#cb1-268" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 이름 <span class="pp">|</span> 뜻 <span class="pp">|</span></span>
+<span id="cb1-269"><a href="#cb1-269" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-270"><a href="#cb1-270" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Naive <span class="pp">|</span> 내일 = 오늘 값. 가장 단순한 예측 <span class="pp">|</span></span>
+<span id="cb1-271"><a href="#cb1-271" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> sNaive <span class="pp">|</span> 계절 naïve. 내일 = 지난주 같은 요일 값(월별이면 작년 같은 달) <span class="pp">|</span></span>
+<span id="cb1-272"><a href="#cb1-272" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SES <span class="pp">|</span> 단순 지수평활. 최근 값에 더 큰 가중을 둔 평균. 추세·계절은 못 잡는다 <span class="pp">|</span></span>
+<span id="cb1-273"><a href="#cb1-273" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ES (ETS) <span class="pp">|</span> 지수평활 모형군. 수준·추세·계절 성분을 계열마다 자동 선택한다 <span class="pp">|</span></span>
+<span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **ES\_bu** | 지수평활 + **상향식(bottom-up)**. 최하위(상품×매장) 계열마다 ETS로 예측하고, 그걸 더해서 매장·주·전체 예측을 만든다. M5 정확도 대회 최고 벤치마크 <span class="pp">|</span></span>
+<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **ES\_td** | 지수평활 + **하향식(top-down)**. 최상위(전체 판매) 하나만 ETS로 예측하고, 과거 비중으로 하위 계열에 나눠 준다 <span class="pp">|</span></span>
+<span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ESX <span class="pp">|</span> ES<span class="sc">\_</span>td와 같은 지수평활에 프로모션·특별일 같은 외생 변수를 더한 버전 <span class="pp">|</span></span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ARIMA / ARIMA<span class="sc">\_</span>td / ARIMAX <span class="pp">|</span> 자기회귀 이동평균 모형 / 그 하향식 버전 / 외생 변수를 넣은 버전 <span class="pp">|</span></span>
+<span id="cb1-278"><a href="#cb1-278" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CRO (Croston) <span class="pp">|</span> 간헐 수요용 방법. "얼마나 자주 팔리나"와 "팔릴 때 얼마나"를 따로 평활해 나눈다 <span class="pp">|</span></span>
+<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SBA, TSB, ADIDA, iMAPA <span class="pp">|</span> Croston의 편향 보정판(SBA), 발생 확률을 직접 갱신하는 변형(TSB), 시간 집계 후 예측하는 방법(ADIDA, iMAPA) <span class="pp">|</span></span>
+<span id="cb1-280"><a href="#cb1-280" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> LightGBM <span class="pp">|</span> 그래디언트 부스팅 트리 라이브러리. M5 상위팀 대부분의 주 모형 <span class="pp">|</span></span>
+<span id="cb1-281"><a href="#cb1-281" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Tweedie / Poisson 손실 <span class="pp">|</span> 0이 많고 오른쪽으로 치우친 판매량에 맞는 학습 목표 함수 <span class="pp">|</span></span>
+<span id="cb1-282"><a href="#cb1-282" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 재귀형 / 비재귀형 <span class="pp">|</span> 내일 예측값을 모레 예측의 입력으로 다시 쓰는 방식 / 각 날짜를 실제 과거값만으로 직접 예측하는 방식 <span class="pp">|</span></span>
+<span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 교차학습(cross-learning) <span class="pp">|</span> 여러 계열을 한 모형에 묶어 함께 학습하는 것(전역 모형) <span class="pp">|</span></span>
+<span id="cb1-284"><a href="#cb1-284" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SNAP <span class="pp">|</span> 미국 저소득층 식품 지원 제도. 사용 가능일을 프로모션 변수로 제공했다 <span class="pp">|</span></span>
+<span id="cb1-285"><a href="#cb1-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
+<span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
+<span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 단순 기준 예측과 RMSSE로 비교판을 짠다.</span>
+<span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
+<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. "지난달 값 그대로"와 "작년 같은 달 값"을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018\~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다.</span>
+<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

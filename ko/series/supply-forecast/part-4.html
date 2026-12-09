@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 호흡기·감염 계열에서는 어떤 모델도 잘 맞지 않았고, 근무일수도 거의 듣지 않았다. 예측 거리가 멀수록 오차가 커지지만 모델 순위는 같았다.">
+
+<title>어디서 빗나가나: 호흡기·감염 계열과 먼 달 예측 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed series-post quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#한-쪽-요약" id="toc-한-쪽-요약" class="nav-link active" data-scroll-target="#한-쪽-요약">한 쪽 요약</a></li>
+  <li><a href="#미리-정해-둔-약효군-묶음" id="toc-미리-정해-둔-약효군-묶음" class="nav-link" data-scroll-target="#미리-정해-둔-약효군-묶음">1. 미리 정해 둔 약효군 묶음</a></li>
+  <li><a href="#코로나-시기는-어떻게-보였나" id="toc-코로나-시기는-어떻게-보였나" class="nav-link" data-scroll-target="#코로나-시기는-어떻게-보였나">2. 코로나 시기는 어떻게 보였나</a></li>
+  <li><a href="#결과-1-호흡기감염-계열은-모든-모델이-어렵다" id="toc-결과-1-호흡기감염-계열은-모든-모델이-어렵다" class="nav-link" data-scroll-target="#결과-1-호흡기감염-계열은-모든-모델이-어렵다">3. 결과 1: 호흡기·감염 계열은 모든 모델이 어렵다</a></li>
+  <li><a href="#결과-2-한-약효군이-평균을-흔든다" id="toc-결과-2-한-약효군이-평균을-흔든다" class="nav-link" data-scroll-target="#결과-2-한-약효군이-평균을-흔든다">4. 결과 2: 한 약효군이 평균을 흔든다</a></li>
+  <li><a href="#결과-3-먼-달일수록-오차가-커지지만-순위는-같다" id="toc-결과-3-먼-달일수록-오차가-커지지만-순위는-같다" class="nav-link" data-scroll-target="#결과-3-먼-달일수록-오차가-커지지만-순위는-같다">5. 결과 3: 먼 달일수록 오차가 커지지만 순위는 같다</a></li>
+  <li><a href="#의료-공백-기간" id="toc-의료-공백-기간" class="nav-link" data-scroll-target="#의료-공백-기간">6. 의료 공백 기간</a></li>
+  <li><a href="#이-글의-한계" id="toc-이-글의-한계" class="nav-link" data-scroll-target="#이-글의-한계">7. 이 글의 한계</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">어디서 빗나가나: 호흡기·감염 계열과 먼 달 예측</h1>
+<p class="subtitle lead">공개 데이터로 의약품 수급 예측하기 4부</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">공개 데이터로 의약품 수급 예측하기</div>
+    <div class="quarto-category">수요 예측</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 호흡기·감염 계열에서는 어떤 모델도 잘 맞지 않았고, 근무일수도 거의 듣지 않았다. 예측 거리가 멀수록 오차가 커지지만 모델 순위는 같았다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 26일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>시리즈 안내
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>「공개 데이터로 의약품 수급 예측하기」는 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 기록이다. 모두 9부이고, 3부와 6부는 방법편과 결과편 두 편으로 나눴다. 용어는 <a href="../../../ko/series/supply-forecast/glossary.html">용어집</a>에 모았다.</p>
+<ul>
+<li>1부. <a href="../../../ko/series/supply-forecast/part-1.html">약국은 왜 약을 못 구할까: 공개 데이터로 볼 수 있는 것과 없는 것</a></li>
+<li>2부. <a href="../../../ko/series/supply-forecast/part-2.html">데이터부터 의심하기: 성분과 약효군은 깔끔하게 연결될까</a></li>
+<li>3-1부. <a href="../../../ko/series/supply-forecast/part-3-1.html">처방량 예측 ①: 어떤 모델로, 어떻게 평가했나</a></li>
+<li>3-2부. <a href="../../../ko/series/supply-forecast/part-3-2.html">처방량 예측 ②: 오차를 줄인 건 복잡한 모델이 아니라 달력이었다</a></li>
+<li>4부. <strong>어디서 빗나가나: 호흡기·감염 계열과 먼 달 예측 (이 글)</strong></li>
+<li>5부. <a href="../../../ko/series/supply-forecast/part-5.html">성분과 약효군의 합을 맞추면 더 정확해질까</a></li>
+<li>6-1부. <a href="../../../ko/series/supply-forecast/part-6-1.html">공급부족 경보 ①: 무엇을 맞히고, 어떻게 재나</a></li>
+<li>6-2부. <a href="../../../ko/series/supply-forecast/part-6-2.html">공급부족 경보 ②: 공급부족을 미리 알 수 있을까</a></li>
+<li>7부. <a href="../../../ko/series/supply-forecast/part-7.html">결과가 약했던 이유와 다음 설계</a></li>
+<li>8부. <a href="../../../ko/series/supply-forecast/part-8.html">약을 9자리 코드로 나눠 보면 경보가 나아질까</a></li>
+<li>9부. <a href="../../../ko/series/supply-forecast/part-9.html">빗나간 예상과 근거가 남지 않은 선택</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="leaflet report-overview">
+<div class="leaflet-row">
+<p><span class="k">질문</span></p>
+<div class="v">
+<p>3부의 예측은 어떤 약효군에서, 몇 달 뒤 예측에서 크게 빗나가나.</p>
+</div>
+</div>
+<div class="leaflet-row">
+<p><span class="k">답</span></p>
+<div class="v">
+<p>호흡기·감염 계열 13개는 모든 모델이 어렵고, 근무일수도 거의 듣지 않는다. 3개월 뒤 예측은 1개월 뒤보다 오차가 약 36% 크지만, 어느 거리에서나 ARIMAX가 가장 낫다.</p>
+</div>
+</div>
+<div class="leaflet-row">
+<p><span class="k">쓴 자료</span></p>
+<div class="v">
+<p>3부와 같다. 약효군 107개, 시험 기간 2024.03~2025.12.</p>
+</div>
+</div>
+<div class="leaflet-row caution">
+<p><span class="k">주의</span></p>
+<div class="v">
+<p>호흡기·감염 13개, 만성질환 4개라는 묶음은 실행 전에 정했지만, 묶음별로 왜 어려운지는 확인하지 않았다. 만성질환은 4개뿐이라 참고만 한다.</p>
+</div>
+</div>
+</div>
+<section id="한-쪽-요약" class="level2">
+<h2 class="anchored" data-anchor-id="한-쪽-요약">한 쪽 요약</h2>
+<ul>
+<li><strong>호흡기·감염 계열 13개는 어떤 모델로도 잘 맞지 않는다.</strong> ARIMAX도 오차가 0.89로, 지난달 값 그대로 쓰는 예측과 크게 다르지 않다. ETS를 이긴 약효군이 13개 중 5개뿐이다.</li>
+<li><strong>근무일수도 호흡기·감염 계열에는 거의 듣지 않는다.</strong> 다른 약효군에서는 오차가 25% 줄었지만, 이 계열에서는 2%다.</li>
+<li><strong>예측 거리가 멀수록 오차가 커진다.</strong> ARIMAX 기준 1개월 뒤 0.55, 3개월 뒤 0.75다. 하지만 어느 거리에서나 ARIMAX가 가장 낫다.</li>
+<li><strong>모델 비교의 평균은 한두 약효군의 이상한 달에 크게 흔들린다.</strong> LightGBM이 ETS를 가장 크게 이긴 약효군은 모델이 나아서가 아니라 과거의 이상한 한 달 때문이었다.</li>
+</ul>
+</section>
+<section id="미리-정해-둔-약효군-묶음" class="level2">
+<h2 class="anchored" data-anchor-id="미리-정해-둔-약효군-묶음">1. 미리 정해 둔 약효군 묶음</h2>
+<p>모델을 비교하기 전에, 따로 살펴볼 약효군 묶음을 정해 두었다. 결과를 본 뒤 “여기서 잘 안 맞더라”라고 묶음을 고르면, 우연히 나쁜 묶음을 원인처럼 말하게 되기 때문이다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>묶음</th>
+<th>약효군</th>
+<th>수</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>호흡기·감염</td>
+<td>해열·진통·소염제(114), 항히스타민제(141), 진해거담제(222), 기타 호흡기관용약(229), 항생물질 등 병원 미생물에 듣는 약(61X)</td>
+<td>13</td>
+<td>감염병 유행에 따라 크게 흔들린다</td>
+</tr>
+<tr class="even">
+<td>만성질환</td>
+<td>혈압강하제(214), 동맥경화용제(218), 기타 순환계용약(219), 당뇨병용제(396)</td>
+<td>4</td>
+<td>꾸준히 먹는 약이라 안정적일 것으로 봤다</td>
+</tr>
+<tr class="odd">
+<td>기타</td>
+<td>나머지</td>
+<td>90</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="코로나-시기는-어떻게-보였나" class="level2">
+<h2 class="anchored" data-anchor-id="코로나-시기는-어떻게-보였나">2. 코로나 시기는 어떻게 보였나</h2>
+<p>예측을 하기 전에, 학습 기간에 수요가 평소와 다르게 움직인 구간이 있는지 데이터로 확인했다. 2017~2019년 자료로 ETS를 맞추고 2020~2023년을 예측해, 실제 값이 95% 예측구간 밖으로 3개월 이상 연속 나간 기간을 “충격 구간”으로 봤다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>묶음</th>
+<th>충격 구간</th>
+<th>크기</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>호흡기·감염</td>
+<td>2020.03~2022.01 (23개월)</td>
+<td>예측보다 평균 33% 낮음</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>2023.03~2023.12 (10개월)</td>
+<td>예측보다 평균 28% 높음</td>
+</tr>
+<tr class="odd">
+<td>만성질환</td>
+<td>없음</td>
+<td>48개월 내내 예측구간 안</td>
+</tr>
+<tr class="even">
+<td>기타</td>
+<td>없음</td>
+<td>48개월 내내 예측구간 안</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 코로나 시기에 흔들린 것은 호흡기·감염 계열뿐이다. 거리두기로 감기와 독감이 줄며 처방이 3분의 1 줄었고, 방역이 풀린 2023년에는 반대로 예년보다 많았다.</p>
+<p>모든 모델은 이 기간을 학습 자료에 그대로 넣었다. 호흡기·감염 계열의 학습 자료 약 3분의 1이 평소와 다른 시기라는 뜻이다.</p>
+</section>
+<section id="결과-1-호흡기감염-계열은-모든-모델이-어렵다" class="level2">
+<h2 class="anchored" data-anchor-id="결과-1-호흡기감염-계열은-모든-모델이-어렵다">3. 결과 1: 호흡기·감염 계열은 모든 모델이 어렵다</h2>
+<p><img src="images/p4_bundles.png" class="img-fluid" alt="묶음별 모델 오차. 호흡기·감염 13개는 ETS 0.92, ARIMA 0.91, ARIMAX 0.89, LightGBM 0.98로 모두 높다. 만성질환 4개는 ARIMAX 0.39로 가장 낮고, 기타 90개는 ARIMAX 0.64."></p>
+<p><em>그림 1. 묶음별 평균 오차(RMSSE). 시험 기간 2024.03~2025.12. ARIMA와 ARIMAX의 차이가 근무일수의 효과다.</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>묶음</th>
+<th>ETS</th>
+<th>ARIMA</th>
+<th>ARIMAX</th>
+<th>LightGBM</th>
+<th>근무일수 효과 (ARIMA → ARIMAX)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>호흡기·감염 (13개)</td>
+<td>0.92</td>
+<td>0.91</td>
+<td><strong>0.89</strong></td>
+<td>0.98</td>
+<td>−2%</td>
+</tr>
+<tr class="even">
+<td>만성질환 (4개)</td>
+<td>0.78</td>
+<td>0.77</td>
+<td><strong>0.39</strong></td>
+<td>0.65</td>
+<td>−49%</td>
+</tr>
+<tr class="odd">
+<td>기타 (90개)</td>
+<td>0.86</td>
+<td>0.86</td>
+<td><strong>0.64</strong></td>
+<td>0.79</td>
+<td>−25%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 호흡기·감염 계열은 모델을 바꿔도, 근무일수를 넣어도 오차가 0.9 안팎에 머문다. 만성질환에서는 근무일수가 오차를 절반으로 줄였다.</p>
+<ul>
+<li><strong>호흡기·감염 계열에서 ARIMAX가 ETS를 이긴 약효군은 13개 중 5개다.</strong> LightGBM도 5개다. 평균으로는 ARIMAX가 낮지만, 약효군별로는 어느 모델도 확실히 낫지 않다.</li>
+<li><strong>근무일수가 이 계열에 듣지 않는 이유</strong>는 짐작할 수 있다. 감기약과 항생제 처방은 병원 문을 여는 날보다 유행의 시기와 크기에 따라 움직인다. 근무일수 효과가 유행의 변동에 묻힌다.</li>
+<li><strong>만성질환은 근무일수의 효과가 가장 크다.</strong> 매달 처방을 받으러 오는 환자가 대부분이라, 병원이 문을 연 날만큼 처방이 나간다. 다만 4개뿐이다.</li>
+</ul>
+<p><strong>왜 이 계열이 어려운지는 확인하지 않았다.</strong> 두 가지를 의심한다.</p>
+<ul>
+<li>2024~2025년 유행의 시기와 강도가 예년과 달랐을 수 있다.</li>
+<li>학습 자료의 약 3분의 1이 코로나 시기라, 모델이 “평소의 겨울”을 충분히 배우지 못했을 수 있다.</li>
+</ul>
+<p>확인하려면 감염병 발생 지표 같은 외부 자료가 필요하다. 공개 자료로 구할 수는 있지만, 운영 모델(ARIMAX)의 결론을 바꾸지 않아 이 시리즈에서는 하지 않았다.</p>
+</section>
+<section id="결과-2-한-약효군이-평균을-흔든다" class="level2">
+<h2 class="anchored" data-anchor-id="결과-2-한-약효군이-평균을-흔든다">4. 결과 2: 한 약효군이 평균을 흔든다</h2>
+<p>LightGBM과 ETS를 약효군별로 비교하면 LightGBM이 107개 중 66%에서 낫다(난수 시드 하나 기준). 그런데 두 모델의 오차 비율이 가장 크게 벌어진 약효군을 보면 조심해야 할 점이 보인다.</p>
+<p><strong>LightGBM이 가장 크게 이긴 곳: 247 난포·황체호르몬제.</strong> LightGBM의 오차가 ETS의 20분의 1이다. 이유는 모델의 실력이 아니라 2021년 4월 한 달이다. 그 달 사용량이 평소의 약 6배였다. ETS는 계절성을 잡는 모델이라 이 한 달을 “4월에는 늘 많다”로 배웠다. 그 결과 2024년과 2025년 4월에 평소의 3배쯤 되는 값을 예측했고, 4월 오차가 다른 달의 20~150배였다. LightGBM과 ARIMAX는 이 함정에 빠지지 않았다.</p>
+<p><strong>LightGBM이 가장 크게 진 곳: 141 항히스타민제.</strong> 호흡기·감염 계열이다. LightGBM의 오차가 ETS의 1.7배다. 2024년과 2025년 모두 4~6월에 실제보다 21~23% 높게 예측했다. ETS도 같은 시기에 높게 예측했지만 그 폭이 절반(약 11%)이었다.</p>
+<p>이런 약효군 한두 개가 평균을 크게 움직인다. 그래서 3부와 이 글은 평균 하나로 판정하지 않고, 약효군별 차이의 중앙값과 승률을 함께 봤다(3-1부 5절). 이상한 달이 있었던 약효군 세 개(247, 244, 그리고 2017년 1월 값이 튀었던 235)를 빼고 104개로 다시 봐도 ARIMAX의 평균이 가장 낮았다(0.667). 가장 가까운 반씩 섞기(0.677)와의 차이는 신뢰구간 하한이 0에 닿아 가를 수 없었고, 그때는 단순한 ARIMAX를 쓰므로 결론은 같다.</p>
+</section>
+<section id="결과-3-먼-달일수록-오차가-커지지만-순위는-같다" class="level2">
+<h2 class="anchored" data-anchor-id="결과-3-먼-달일수록-오차가-커지지만-순위는-같다">5. 결과 3: 먼 달일수록 오차가 커지지만 순위는 같다</h2>
+<p><img src="images/p4_by_horizon.png" class="img-fluid" alt="예측 거리별 오차와 80% 구간 적중률. 모든 모델의 오차가 1개월 뒤에서 3개월 뒤로 갈수록 커지고, ARIMAX가 세 거리 모두 가장 낮다. ARIMAX 구간 적중률은 78~81%."></p>
+<p><em>그림 2. 1·2·3개월 뒤 예측을 따로 평가한 오차(왼쪽)와 80% 예측구간에 실제 값이 든 비율(오른쪽). 시험 기간이다. 모델은 거리마다 따로 학습하지 않았다. 1개월 뒤 예측을 다시 입력으로 넣어 2·3개월 뒤를 예측했다.</em></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>모델</th>
+<th>1개월 뒤</th>
+<th>2개월 뒤</th>
+<th>3개월 뒤</th>
+<th>80% 구간 적중률 (1 / 2 / 3개월 뒤)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>ARIMAX</strong></td>
+<td><strong>0.548</strong></td>
+<td><strong>0.659</strong></td>
+<td><strong>0.745</strong></td>
+<td>78% / 81% / 81%</td>
+</tr>
+<tr class="even">
+<td>근무일수 보정 ETS + LightGBM 반씩</td>
+<td>0.576</td>
+<td>0.663</td>
+<td>0.756</td>
+<td>89% / 90% / 90%</td>
+</tr>
+<tr class="odd">
+<td>한 식 선형 모델 (3-2부 4절)</td>
+<td>0.674</td>
+<td>0.797</td>
+<td>0.887</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>LightGBM</td>
+<td>0.724</td>
+<td>0.787</td>
+<td>0.884</td>
+<td>76% / 81% / 82%</td>
+</tr>
+<tr class="odd">
+<td>ETS</td>
+<td>0.798</td>
+<td>0.844</td>
+<td>0.918</td>
+<td>74% / 77% / 77%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 모든 모델의 오차가 거리에 따라 커지지만, 순서는 세 거리 모두 같다. ARIMAX의 3개월 뒤 오차(0.745)가 LightGBM의 1개월 뒤 오차(0.724)와 비슷하다.</p>
+<ul>
+<li><strong>ARIMAX의 오차는 1개월 뒤에서 3개월 뒤로 가며 36% 커진다.</strong> 1개월 뒤 예측을 다시 입력으로 넣으므로, 앞 달의 오차가 뒤로 쌓인다.</li>
+<li><strong>ARIMAX의 구간은 세 거리 모두 80% 근처다.</strong> 거리가 멀수록 구간도 넓어져 적중률이 유지된다. 반씩 섞은 쪽은 모든 거리에서 너무 넓다.</li>
+<li>운영에서 3개월 뒤 예측을 쓴다면, 1개월 뒤보다 덜 믿을 만하다는 점을 구간 폭으로 함께 보여 주는 것이 좋다.</li>
+</ul>
+</section>
+<section id="의료-공백-기간" class="level2">
+<h2 class="anchored" data-anchor-id="의료-공백-기간">6. 의료 공백 기간</h2>
+<p>시험 기간 22개월 중 19개월(2024.03~2025.09)이 전공의 집단 사직에 따른 의료 공백 기간이다. 상급종합병원 진료가 줄었으므로 처방 흐름도 평소와 달랐을 수 있다. 그런데 의료 공백이 아닌 달은 2025년 10~12월 3개월뿐이라, 두 기간을 나눠 비교하지 않았다. 이 시리즈의 수요 예측 숫자는 “의료 공백이 대부분인 2년”에서 나온 값이다.</p>
+</section>
+<section id="이-글의-한계" class="level2">
+<h2 class="anchored" data-anchor-id="이-글의-한계">7. 이 글의 한계</h2>
+<ul>
+<li><strong>호흡기·감염 계열이 왜 어려운지 확인하지 않았다.</strong> 위의 두 이유는 가설이다.</li>
+<li><strong>만성질환 묶음은 4개뿐이다.</strong> 근무일수 효과가 크다는 결과는 참고로만 본다.</li>
+<li><strong>이상한 달을 고치지 않았다.</strong> 앞뒤 1년 중앙값의 5배를 넘거나 5분의 1에 못 미치는 달은 2018년 이후 2건(247의 2021년 4월, 244의 2018년 3월)이다. 해당 약효군을 빼고 비교해 결론이 같은 것만 확인했다.</li>
+<li><strong>시험 기간이 하나뿐이다.</strong></li>
+</ul>
+<p>여기까지가 약효군 합계 예측이다. 다음 편에서는 약효군 아래 성분까지 내려가, 두 수준의 예측을 서로 맞추면 더 정확해지는지 본다.</p>
+<hr>
+<p>자료 출처: 건강보험심사평가원 약효분류별 의약품 사용 현황(2018.01~2025.12).</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="공급부족 경보를 만들기 전에 정한 것들을 정리한다. 식약처 보고를 성분에 잇는 방법, 모델에 준 정보, 로지스틱 회귀와 LightGBM이 위험 점수를 매기는 방식, 그리고 ’잡은 비율’의 분모를 어디까지로 잡느냐에 따라 숫자가 어떻게 달라지는지다.">
+
+<title>공급부족 경보 ①: 무엇을 맞히고, 어떻게 재나 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed series-post quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#한-쪽-요약" id="toc-한-쪽-요약" class="nav-link active" data-scroll-target="#한-쪽-요약">한 쪽 요약</a></li>
+  <li><a href="#무엇을-맞히나" id="toc-무엇을-맞히나" class="nav-link" data-scroll-target="#무엇을-맞히나">1. 무엇을 맞히나</a></li>
+  <li><a href="#보고를-성분에-잇는-방법" id="toc-보고를-성분에-잇는-방법" class="nav-link" data-scroll-target="#보고를-성분에-잇는-방법">2. 보고를 성분에 잇는 방법</a></li>
+  <li><a href="#모델에-준-정보" id="toc-모델에-준-정보" class="nav-link" data-scroll-target="#모델에-준-정보">3. 모델에 준 정보</a></li>
+  <li><a href="#비교한-모델" id="toc-비교한-모델" class="nav-link" data-scroll-target="#비교한-모델">4. 비교한 모델</a>
+  <ul class="collapse">
+  <li><a href="#로지스틱-회귀-정보마다-가중치를-곱해-더한다" id="toc-로지스틱-회귀-정보마다-가중치를-곱해-더한다" class="nav-link" data-scroll-target="#로지스틱-회귀-정보마다-가중치를-곱해-더한다">로지스틱 회귀: 정보마다 가중치를 곱해 더한다</a></li>
+  <li><a href="#lightgbm-결정-나무로-굽은-관계까지" id="toc-lightgbm-결정-나무로-굽은-관계까지" class="nav-link" data-scroll-target="#lightgbm-결정-나무로-굽은-관계까지">LightGBM: 결정 나무로 굽은 관계까지</a></li>
+  <li><a href="#학습과-시험" id="toc-학습과-시험" class="nav-link" data-scroll-target="#학습과-시험">학습과 시험</a></li>
+  </ul></li>
+  <li><a href="#어떻게-판정하나" id="toc-어떻게-판정하나" class="nav-link" data-scroll-target="#어떻게-판정하나">5. 어떻게 판정하나</a>
+  <ul class="collapse">
+  <li><a href="#경보는-순위로-낸다" id="toc-경보는-순위로-낸다" class="nav-link" data-scroll-target="#경보는-순위로-낸다">경보는 순위로 낸다</a></li>
+  <li><a href="#주-지표-pr-auc와-무작위-대비-배수" id="toc-주-지표-pr-auc와-무작위-대비-배수" class="nav-link" data-scroll-target="#주-지표-pr-auc와-무작위-대비-배수">주 지표: PR-AUC와 무작위 대비 배수</a></li>
+  <li><a href="#신뢰구간-성분-단위로-다시-뽑는다" id="toc-신뢰구간-성분-단위로-다시-뽑는다" class="nav-link" data-scroll-target="#신뢰구간-성분-단위로-다시-뽑는다">신뢰구간: 성분 단위로 다시 뽑는다</a></li>
+  <li><a href="#판정-규칙-실행-전에-정함" id="toc-판정-규칙-실행-전에-정함" class="nav-link" data-scroll-target="#판정-규칙-실행-전에-정함">판정 규칙 (실행 전에 정함)</a></li>
+  </ul></li>
+  <li><a href="#잡는-비율의-분모를-어디까지로-잡나" id="toc-잡는-비율의-분모를-어디까지로-잡나" class="nav-link" data-scroll-target="#잡는-비율의-분모를-어디까지로-잡나">6. 잡는 비율의 분모를 어디까지로 잡나</a></li>
+  <li><a href="#이-글의-한계" id="toc-이-글의-한계" class="nav-link" data-scroll-target="#이-글의-한계">7. 이 글의 한계</a></li>
+  <li><a href="#appendix-variables" id="toc-appendix-variables" class="nav-link" data-scroll-target="#appendix-variables">부록. 모델에 넣은 정보 전체: 아지트로마이신으로 보기</a>
+  <ul class="collapse">
+  <li><a href="#상한금액이-들어가는-과정" id="toc-상한금액이-들어가는-과정" class="nav-link" data-scroll-target="#상한금액이-들어가는-과정">상한금액이 들어가는 과정</a></li>
+  <li><a href="#개-정보와-예시-값" id="toc-개-정보와-예시-값" class="nav-link" data-scroll-target="#개-정보와-예시-값">50개 정보와 예시 값</a></li>
+  <li><a href="#모델에-넣기-전에-거친-처리" id="toc-모델에-넣기-전에-거친-처리" class="nav-link" data-scroll-target="#모델에-넣기-전에-거친-처리">모델에 넣기 전에 거친 처리</a></li>
+  <li><a href="#사후에-더해-본-정보-주-모델-밖" id="toc-사후에-더해-본-정보-주-모델-밖" class="nav-link" data-scroll-target="#사후에-더해-본-정보-주-모델-밖">사후에 더해 본 정보 (주 모델 밖)</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">공급부족 경보 ①: 무엇을 맞히고, 어떻게 재나</h1>
+<p class="subtitle lead">공개 데이터로 의약품 수급 예측하기 6-1부</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">공개 데이터로 의약품 수급 예측하기</div>
+    <div class="quarto-category">약국: 들여오기</div>
+    <div class="quarto-category">공급부족</div>
+    <div class="quarto-category">평가 지표</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    공급부족 경보를 만들기 전에 정한 것들을 정리한다. 식약처 보고를 성분에 잇는 방법, 모델에 준 정보, 로지스틱 회귀와 LightGBM이 위험 점수를 매기는 방식, 그리고 ’잡은 비율’의 분모를 어디까지로 잡느냐에 따라 숫자가 어떻게 달라지는지다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 28일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>시리즈 안내
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>「공개 데이터로 의약품 수급 예측하기」는 누구나 내려받을 수 있는 공공 자료만으로 의약품 수요와 공급부족을 얼마나 미리 알 수 있는지 확인한 기록이다. 모두 9부이고, 3부와 6부는 방법편과 결과편 두 편으로 나눴다. 용어는 <a href="../../../ko/series/supply-forecast/glossary.html">용어집</a>에 모았다.</p>
+<ul>
+<li>1부. <a href="../../../ko/series/supply-forecast/part-1.html">약국은 왜 약을 못 구할까: 공개 데이터로 볼 수 있는 것과 없는 것</a></li>
+<li>2부. <a href="../../../ko/series/supply-forecast/part-2.html">데이터부터 의심하기: 성분과 약효군은 깔끔하게 연결될까</a></li>
+<li>3-1부. <a href="../../../ko/series/supply-forecast/part-3-1.html">처방량 예측 ①: 어떤 모델로, 어떻게 평가했나</a></li>
+<li>3-2부. <a href="../../../ko/series/supply-forecast/part-3-2.html">처방량 예측 ②: 오차를 줄인 건 복잡한 모델이 아니라 달력이었다</a></li>
+<li>4부. <a href="../../../ko/series/supply-forecast/part-4.html">어디서 빗나가나: 호흡기·감염 계열과 먼 달 예측</a></li>
+<li>5부. <a href="../../../ko/series/supply-forecast/part-5.html">성분과 약효군의 합을 맞추면 더 정확해질까</a></li>
+<li>6-1부. <strong>공급부족 경보 ①: 무엇을 맞히고, 어떻게 재나 (이 글)</strong></li>
+<li>6-2부. <a href="../../../ko/series/supply-forecast/part-6-2.html">공급부족 경보 ②: 공급부족을 미리 알 수 있을까</a></li>
+<li>7부. <a href="../../../ko/series/supply-forecast/part-7.html">결과가 약했던 이유와 다음 설계</a></li>
+<li>8부. <a href="../../../ko/series/supply-forecast/part-8.html">약을 9자리 코드로 나눠 보면 경보가 나아질까</a></li>
+<li>9부. <a href="../../../ko/series/supply-forecast/part-9.html">빗나간 예상과 근거가 남지 않은 선택</a></li>
+</ul>
+</div>
+</div>
+</div>
+<section id="한-쪽-요약" class="level2">
+<h2 class="anchored" data-anchor-id="한-쪽-요약">한 쪽 요약</h2>
+<ul>
+<li><strong>맞히는 것은 “다음 3개월 안에 성분에 새 공급부족 보고가 있을까”다.</strong> 공개 자료에 공급량이 없어서, 업체가 식약처에 낸 보고를 공급부족의 대리 지표로 쓴다.</li>
+<li><strong>보고에는 성분코드가 없다.</strong> 보고에 적힌 허가 번호와 바코드 번호에서 출발해 급여목록의 성분까지 찾아간다. 2018년 이후 유효 공급부족 보고 652건 중 640건을 이었다.</li>
+<li><strong>경보는 위험 점수 순위다.</strong> 매달 모든 성분에 점수를 매기고, 위험 상위 10%에 경보를 낸다고 본다.</li>
+<li><strong>주 지표는 PR-AUC, 운영 지표는 상위 10% 경보가 “잡는 비율”과 “맞는 비율”이다.</strong> 맞힐 대상이 200개 중 1개꼴로 드물어, 흔히 쓰는 ROC-AUC는 쓰지 않았다.</li>
+<li><strong>잡는 비율은 분모에 따라 크게 달라진다.</strong> 모델이 맞히도록 정한 대상만 분모로 하면 숫자가 높게 나온다. 그래서 결과편에서는 현실의 보고 전체를 분모로 한 값을 함께 적는다.</li>
+</ul>
+</section>
+<section id="무엇을-맞히나" class="level2">
+<h2 class="anchored" data-anchor-id="무엇을-맞히나">1. 무엇을 맞히나</h2>
+<p>1부에서 본 것처럼 공개 자료에는 공급량이 없다. 공급 쪽에서 셀 수 있는 것은 업체가 식약처에 낸 보고뿐이다. 보고는 두 종류다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>보고</th>
+<th>뜻</th>
+<th>성격</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>공급부족 보고</td>
+<td>공급이 수요에 못 미치거나 그럴 우려가 있다</td>
+<td>일시적인 차질</td>
+</tr>
+<tr class="even">
+<td>공급중단 보고</td>
+<td>생산·수입·공급을 멈춘다</td>
+<td>시장 철수에 가깝다</td>
+</tr>
+</tbody>
+</table>
+<p>질문은 이렇게 정했다.</p>
+<blockquote class="blockquote">
+<p>매달 말, 성분마다 “다음 달부터 3개월 안에 새 공급부족 보고가 있을까”를 예측한다.</p>
+</blockquote>
+<p>몇 가지를 미리 정했다.</p>
+<ul>
+<li><strong>공급부족 보고만 맞힌다.</strong> 공급중단은 시장 철수 성격이 강하고, 단종된 약이 많아 성분에 잇기 어렵다(2절). 이 선택이 결과 숫자에 주는 영향은 6절과 6-2부에서 따로 잰다.</li>
+<li><strong>새 보고만 센다.</strong> 같은 성분의 직전 보고와 6개월 넘게 떨어진 보고만 “새 공급부족”으로 본다. 6개월 안의 재보고는 같은 사건의 연장으로 본다. 보고에 해소 시점이 없어 정한 기준이다.</li>
+<li><strong>이미 진행 중인 성분은 뺀다.</strong> 최근 6개월 안에 보고가 있었던 성분-월은 이미 아는 사건이라, 맞힐 대상에서 뺐다.</li>
+<li><strong>단위는 성분(주성분코드 앞 4자리)이다.</strong> 매달 급여목록에 제품이 있는 성분이 대상이다. 한 달에 2,158~2,304개다. 사용량이 공개되지 않은 성분도 포함한다.</li>
+</ul>
+<p><strong>맞힐 대상은 매우 드물다.</strong> 시험 기간에 새 공급부족이 보고된 성분-월은 0.52%, 200개 중 1개다. 이 비율을 <strong>기저율</strong>이라고 부른다. 아무렇게나 경보를 내면 200개 중 1개가 맞는다.</p>
+</section>
+<section id="보고를-성분에-잇는-방법" class="level2">
+<h2 class="anchored" data-anchor-id="보고를-성분에-잇는-방법">2. 보고를 성분에 잇는 방법</h2>
+<p>보고에는 성분코드가 없다. 업체가 적는 것은 허가 번호(품목기준코드)와 “EDI 코드” 칸 하나다. 이 칸에는 바코드 번호(표준코드)나 청구용 제품코드가 손으로 적히고, 자리가 빠지거나 여러 규격이 한꺼번에 적히기도 한다. 번호마다 누가 무엇을 구분하려고 매기는지는 <a href="../../../ko/series/supply-forecast/part-1.html">1부</a> 5절의 표에 정리했다.</p>
+<p><strong>원칙: 코드가 그대로 일치하는 길로 먼저 잇고, 비슷한 것으로 찾은 답은 따로 적는다.</strong></p>
+<ol type="1">
+<li><strong>정확한 길.</strong> 보고의 바코드 번호나 제품코드를 심평원 약가마스터에서 찾으면 그 제품의 주성분코드가 나온다. 허가 번호로도 같은 길을 간다. 두 길의 답이 겹치면 확정이다.</li>
+<li><strong>단종된 약.</strong> 약가마스터는 지금(2026년) 자료라 단종된 약은 주성분코드 칸이 비어 있다. 이때는 바코드 번호의 업체·품목 자리(앞 8자리)가 같은 제품을 보고한 달의 급여목록에서 찾는다. 9자리가 확정된 보고에 같은 방법을 써 보니 성분 4자리가 99.3~100% 맞았다.</li>
+<li><strong>끝내 못 잇는 약.</strong> 백신, 일반의약품, 비급여 약은 심평원 주성분코드가 원래 없다. 급여목록 밖이라 이 시리즈의 대상도 아니다.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>어디까지 아나 (보고일 2018~2025)</th>
+<th>공급부족</th>
+<th>공급중단</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>함량·제형까지(9자리) 정확한 길로 확정</td>
+<td>90%</td>
+<td>49%</td>
+</tr>
+<tr class="even">
+<td>성분(4자리)까지, 비슷한 것으로 찾은 답 포함</td>
+<td>98%</td>
+<td>95%</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 공급부족은 대부분 지금도 급여 중인 약이라 정확히 이어진다. 공급중단은 단종된 약이 많아 절반만 정확한 길로 이어진다.</p>
+<p>결과적으로 2018년 이후 유효 공급부족 보고 652건 중 640건을 성분에 이었다. 남은 12건은 모두 급여목록 밖의 약이다.</p>
+</section>
+<section id="모델에-준-정보" class="level2">
+<h2 class="anchored" data-anchor-id="모델에-준-정보">3. 모델에 준 정보</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>자료</th>
+<th>정보</th>
+<th>언제 것을 쓰나</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>급여목록</td>
+<td>시장 구조: 업체 수, 제품 수, 업체 수 변화, 업체 진입·이탈</td>
+<td>그달</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>가격: 상한금액 수준, 12개월 변화, 최근 인하</td>
+<td>그달</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>제형·제품 구성: 투여 경로·제형별 제품 비율, 업체 집중도</td>
+<td>그달</td>
+</tr>
+<tr class="even">
+<td>공급부족 보고</td>
+<td>과거 이력: 그 성분이 전에 보고된 달의 수, 마지막 보고 후 지난 개월 수, 같은 약효군 <strong>다른</strong> 성분의 최근 12개월 보고 수</td>
+<td>그달까지</td>
+</tr>
+<tr class="odd">
+<td>사용량 통계</td>
+<td>공개 상태: 사용량 공개 여부, 최근 12개월 공개 상태 변화</td>
+<td>3개월 전</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>수요: 약효군과 성분의 사용량 증가율, 약효군 수요 급증 신호</td>
+<td>3개월 전</td>
+</tr>
+<tr class="odd">
+<td>고정 분류</td>
+<td>투여 경로, 국제 약효 분류(ATC), 약효군 대분류</td>
+<td>2025년 기준</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>사용량은 3개월 늦게 안다고 가정했다.</strong> 공공 사용량 통계는 실제로 8개월 이상 늦게 나온다. 이 경보를 쓸 곳은 자기 주문 자료를 지난달까지 가진 유통사나 약국 지원 서비스라고 보고, 3개월 늦은 사용량으로 그 자료를 대신했다.</li>
+<li><strong>사용량이 가려진 성분은 수요 정보가 빈칸이다.</strong> 업체가 2개 이하인 성분은 성분 사용량이 공개되지 않는다(2부). 이런 성분도 대상에서 빼지 않고, 수요 정보만 비워 둔 채 다른 정보로 점수를 매긴다.</li>
+<li>정보 50개 전체와 실제 값 예시는 <a href="#appendix-variables">부록</a>에 있다.</li>
+<li><strong>약효군 수요 급증 신호</strong>는 3-2부의 ARIMAX로 만든 1개월 뒤 예측을 이용했다. 실제 사용량이 그 달 80% 예측구간의 위쪽을 넘었는지다.</li>
+</ul>
+</section>
+<section id="비교한-모델" class="level2">
+<h2 class="anchored" data-anchor-id="비교한-모델">4. 비교한 모델</h2>
+<p>다섯 개를 미리 정했다. 모두 성분-월마다 “다음 3개월 안에 새 공급부족이 있을” 위험 점수를 낸다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>모델</th>
+<th>점수를 매기는 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>무작위</td>
+<td>모든 성분에 같은 점수. 비교 기준</td>
+</tr>
+<tr class="even">
+<td>규칙</td>
+<td>업체가 2개 이하면 1, 아니면 0</td>
+</tr>
+<tr class="odd">
+<td>로지스틱 회귀 (시장 구조만)</td>
+<td>업체 수 등 시장 구조 정보만 넣은 로지스틱 회귀</td>
+</tr>
+<tr class="even">
+<td>로지스틱 회귀 (정보 전체)</td>
+<td>3절의 정보 전체</td>
+</tr>
+<tr class="odd">
+<td>LightGBM (정보 전체)</td>
+<td>3절의 정보 전체. 미리 정한 주 모델</td>
+</tr>
+</tbody>
+</table>
+<section id="로지스틱-회귀-정보마다-가중치를-곱해-더한다" class="level3">
+<h3 class="anchored" data-anchor-id="로지스틱-회귀-정보마다-가중치를-곱해-더한다">로지스틱 회귀: 정보마다 가중치를 곱해 더한다</h3>
+<blockquote class="blockquote">
+<p>위험 점수 = 로지스틱 함수(가중치₁ × 정보₁ + 가중치₂ × 정보₂ + … )</p>
+</blockquote>
+<p>가중치를 곱해 더한 값은 음수부터 양수까지 아무 값이나 나오는데, 로지스틱 함수가 이를 0~1 사이 확률로 바꾼다. 가중치는 학습 기간에 실제로 공급부족이 있었던 성분-월에는 높은 점수, 없었던 곳에는 낮은 점수가 나오도록 정한다.</p>
+<ul>
+<li>정보마다 단위가 달라(원, 개, 개월) 평균 0, 표준편차 1로 맞춘 뒤 넣었다. 그래야 가중치끼리 크기를 비교할 수 있다.</li>
+<li>빈칸은 학습 기간의 중앙값으로 채우고, “빈칸이었다”는 표시를 따로 넣었다. 사용량이 가려졌다는 사실 자체가 정보가 될 수 있어서다.</li>
+<li>각 정보는 한 방향으로만 작용한다. “업체 수가 늘수록 위험이 준다”는 표현할 수 있지만, “업체 2~3개에서 가장 위험하다” 같은 굽은 관계는 표현하지 못한다.</li>
+</ul>
+</section>
+<section id="lightgbm-결정-나무로-굽은-관계까지" class="level3">
+<h3 class="anchored" data-anchor-id="lightgbm-결정-나무로-굽은-관계까지">LightGBM: 결정 나무로 굽은 관계까지</h3>
+<p>3-1부의 LightGBM과 같은 방식이다. 결정 나무 500개를 이어 붙여, 앞 나무가 틀린 만큼을 다음 나무가 고친다. 이번에는 사용량 대신 “공급부족이 있었나(예/아니오)”를 맞힌다.</p>
+<ul>
+<li>“업체 수가 2~3개이고 최근 가격이 깎였으면” 같은 조건 조합과 굽은 관계를 잡을 수 있다.</li>
+<li>빈칸을 따로 채우지 않아도 나무가 “빈칸인 경우”를 한 갈래로 다룬다.</li>
+<li>설정은 조정하지 않았다. 난수 시드 5개로 학습해 점수를 평균했다.</li>
+</ul>
+<p>복잡한 모델이 확실히 낫지 않으면 단순한 쪽을 쓴다. 로지스틱과 LightGBM을 가를 수 없으면 로지스틱을 고른다.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>구현
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>로지스틱 회귀는 scikit-learn 파이프라인(중앙값 채우기와 빈칸 표시, 표준화, 범주형 원-핫 인코딩, LogisticRegression)으로, LightGBM은 lightgbm 패키지로 학습했다. 신뢰구간은 성분 단위로 10,000번 다시 뽑아 구했다.</p>
+</div>
+</div>
+</section>
+<section id="학습과-시험" class="level3">
+<h3 class="anchored" data-anchor-id="학습과-시험">학습과 시험</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>구간</th>
+<th>예측 시점</th>
+<th>새 공급부족 성분-월</th>
+<th>성분</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>학습</td>
+<td>2022.01~2023.10</td>
+<td>299</td>
+<td>99</td>
+</tr>
+<tr class="even">
+<td>시험</td>
+<td>2024.01~2025.12</td>
+<td>281</td>
+<td>99</td>
+</tr>
+</tbody>
+</table>
+<p>수요 예측과 달리 학습을 2022년부터 둔 데는 이유가 있다. 2018~2021년은 같은 약인데도 공급부족 보고 비율이 0.26%로, 2022년 이후(0.50~0.65%)의 절반 이하였다. 보고 관행이 달랐을 가능성이 크다. 2018년부터 학습해도 성능은 달라지지 않았다(6-2부).</p>
+</section>
+</section>
+<section id="어떻게-판정하나" class="level2">
+<h2 class="anchored" data-anchor-id="어떻게-판정하나">5. 어떻게 판정하나</h2>
+<section id="경보는-순위로-낸다" class="level3">
+<h3 class="anchored" data-anchor-id="경보는-순위로-낸다">경보는 순위로 낸다</h3>
+<p>매달 모든 성분을 위험 점수 순으로 줄 세우고, 위쪽부터 경보를 낸다고 본다. 그러면 두 숫자가 나온다.</p>
+<ul>
+<li><strong>잡는 비율 (재현율)</strong>: 실제 공급부족 100건 중 경보로 미리 잡은 건수</li>
+<li><strong>맞는 비율 (정밀도)</strong>: 경보 100개 중 실제 공급부족으로 이어진 개수</li>
+</ul>
+<p>경보를 많이 낼수록 잡는 비율은 오르고 맞는 비율은 떨어진다. 현장에서는 “몇 개를 점검하면 몇 건을 잡나”를 묻기 때문에, <strong>매달 위험 상위 10%(약 220개 성분)에 경보를 낸다</strong>는 기준을 운영 지표로 정했다. 무작위로 10%를 고르면 공급부족 100건 중 10건을 잡는다.</p>
+</section>
+<section id="주-지표-pr-auc와-무작위-대비-배수" class="level3">
+<h3 class="anchored" data-anchor-id="주-지표-pr-auc와-무작위-대비-배수">주 지표: PR-AUC와 무작위 대비 배수</h3>
+<p><strong>PR-AUC</strong>는 경보를 위험 순서대로 하나씩 늘려 갈 때 “맞는 비율”의 평균이다. 특정 경보 수(10%)에 묶이지 않고 순위 전체의 품질을 본다.</p>
+<ul>
+<li>무작위로 줄 세우면 PR-AUC는 기저율(0.52%)과 같다. 그래서 PR-AUC ÷ 기저율을 <strong>무작위 대비 배수</strong>로 적는다. 1배면 무작위와 같다.</li>
+<li><strong>이 배수의 최댓값은 1 ÷ 기저율이다.</strong> 기저율 0.52%면 최대 약 190배, 4.58%면 약 22배다. 기저율이 다른 연구끼리 배수를 직접 비교하면 안 된다(7부).</li>
+</ul>
+<p><strong>ROC-AUC를 쓰지 않은 이유.</strong> 흔히 쓰는 ROC-AUC는 “공급부족이 없는 성분을 없다고 맞힌 것”도 점수에 넣는다. 성분-월 200개 중 199개가 “없음”이라 그쪽을 잘 맞히는 것만으로 성능이 좋아 보이기 쉽다. PR-AUC는 “있음”을 얼마나 잘 골라내는지만 본다.</p>
+</section>
+<section id="신뢰구간-성분-단위로-다시-뽑는다" class="level3">
+<h3 class="anchored" data-anchor-id="신뢰구간-성분-단위로-다시-뽑는다">신뢰구간: 성분 단위로 다시 뽑는다</h3>
+<p>같은 성분의 여러 달은 서로 닮았다. 성분-월을 하나씩 다시 뽑으면 신뢰구간이 실제보다 좁아진다. 그래서 성분을 단위로 중복을 허락해 다시 뽑고 지표를 구하는 일을 10,000번 되풀이했다.</p>
+</section>
+<section id="판정-규칙-실행-전에-정함" class="level3">
+<h3 class="anchored" data-anchor-id="판정-규칙-실행-전에-정함">판정 규칙 (실행 전에 정함)</h3>
+<ul>
+<li>(가) 무작위보다 확실히 낫다: 무작위 대비 배수의 신뢰구간 하한이 1배를 넘는다.</li>
+<li>(나) 위험 상위 10% 경보가 공급부족 100건 중 10건(무작위 기댓값)보다 확실히 많이 잡는다: 잡는 비율의 신뢰구간 하한이 10%를 넘는다.</li>
+<li>둘 다 넘으면 “경보로 쓸 수 있다”, 하나만 넘으면 “약한 신호”, 둘 다 못 넘으면 “공개 자료로는 한계”다.</li>
+</ul>
+</section>
+</section>
+<section id="잡는-비율의-분모를-어디까지로-잡나" class="level2">
+<h2 class="anchored" data-anchor-id="잡는-비율의-분모를-어디까지로-잡나">6. 잡는 비율의 분모를 어디까지로 잡나</h2>
+<p>5절의 “잡는 비율”은 <strong>모델이 맞히도록 정한 대상</strong>을 분모로 한다. 곧 급여목록에 있는 성분의, 새로 생긴, 이미 진행 중이 아닌 공급부족이다. 1절에서 대상을 이렇게 좁힌 데는 이유가 있지만, 좁힌 만큼 현실의 보고가 분모에서 빠진다. 그대로 읽으면 “공급 차질 보고의 3분의 1을 미리 잡는다”처럼 실제보다 좋게 들린다.</p>
+<p>그래서 결과편에서는 분모를 다섯 단계로 나눠 함께 적는다(사후 분석, 실행 전 판정 기준에는 없던 지표). 각 단계를 공급부족, 공급중단, 둘을 합친 것으로 따로 센다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>분모</th>
+<th>무엇이 빠지나</th>
+<th>빠지는 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>① 유효 보고 전체</td>
+<td>—</td>
+<td>현실 그대로</td>
+</tr>
+<tr class="even">
+<td>② ① 중 급여목록 성분에 이어진 보고</td>
+<td>성분을 찾지 못한 보고, 백신·일반의약품·비급여 약</td>
+<td>공개 자료로 볼 수 없는 약이다</td>
+</tr>
+<tr class="odd">
+<td>③ ② 중 새 보고</td>
+<td>6개월 안의 재보고</td>
+<td>이미 아는 사건이다</td>
+</tr>
+<tr class="even">
+<td>④ ③ 중 예측 시점에 점수가 있는 보고 (<strong>모델 대상</strong>)</td>
+<td>예측 시점에 이미 공급부족이 진행 중이던 성분</td>
+<td>진행 중인 성분은 맞힐 대상에서 뺐다</td>
+</tr>
+<tr class="odd">
+<td>⑤ ④ 중 사용량이 공개된 성분 (<strong>수요 자료가 있는 범위</strong>)</td>
+<td>업체 2개 이하 등 사용량이 가려진 성분</td>
+<td>수요 정보까지 갖춘 성분으로 한정한다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>①은 “현실에서 얼마나 미리 알 수 있나”</strong>, ②~⑤는 <strong>“공개 자료라는 제약 안에서 얼마나 잘하나”</strong>다. 둘은 다른 질문이라 둘 다 적는다.</li>
+<li><strong>모델의 대상은 ④다.</strong> 경보 모델은 사용량이 가려진 성분에도 점수를 매긴다. ⑤는 그 부분집합으로, 수요 자료의 제약을 반영한 값이다. 사용량은 업체 3개 이상인 성분만 공개되므로 ⑤는 사실상 경쟁 성분이다. 결과편은 ④를 주 값으로 두고 ⑤를 함께 적는다.</li>
+<li><strong>단위는 보고 1건이다.</strong> 결과편 2절의 표(성분-월 단위)와 달리, 보고 하나를 한 건으로 센다. 보고한 달의 3개월 전 경보 목록(위험 상위 10%)에 그 성분이 있었으면 “미리 잡았다”로 본다. 무작위로 10%를 고르면 점수가 있는 성분의 10%를 잡으므로, 점수가 없는 보고(급여목록 밖 약 등)가 섞인 ①~③에서는 무작위 기댓값이 10%보다 낮다.</li>
+<li><strong>공급중단은 모델이 맞히도록 학습하지 않았다.</strong> 공급중단 값은 “공급부족 경보가 공급중단도 미리 짚었나”를 보는 참고값이다.</li>
+</ul>
+</section>
+<section id="이-글의-한계" class="level2">
+<h2 class="anchored" data-anchor-id="이-글의-한계">7. 이 글의 한계</h2>
+<ul>
+<li><strong>업체가 보고한 공급부족만 맞힌다.</strong> 1부에서 본 것처럼 현장 품절의 일부만 보고된다. 짧고 사소한 부족과 큰 부족도 똑같이 센다.</li>
+<li><strong>“같은 사건” 기준 6개월은 보고에 해소 시점이 없어 정한 값이다.</strong> 12개월로 바꾼 민감도는 다음 실험(7부)에 넣었다.</li>
+<li><strong>LightGBM은 설정을 조정하지 않았다.</strong> 학습 공급부족이 성분 99개뿐이라 나무 500개는 과하게 맞춰질 수 있다.</li>
+<li><strong>6절의 분모 구분은 사후에 더한 것이다.</strong> 판정 규칙에는 들어 있지 않고, 결과의 읽는 법을 바로잡는 용도로만 쓴다.</li>
+</ul>
+<p>다음 편에서는 이 방법으로 낸 결과를 본다.</p>
+</section>
+<section id="appendix-variables" class="level2">
+<h2 class="anchored" data-anchor-id="appendix-variables">부록. 모델에 넣은 정보 전체: 아지트로마이신으로 보기</h2>
+<p>3절의 표는 정보를 묶음으로만 적었다. 실제로 모델에 들어간 정보는 9묶음 50개다. 한 성분-월이 모델에 어떻게 들어가는지 실제 값으로 본다.</p>
+<p>예시는 항생제 <strong>아지트로마이신(성분코드 앞 4자리 1127)의 2024년 7월 예측 시점</strong>이다. 이 성분은 다음 3개월 안에 새 공급부족이 보고됐다. 모델이 맞혀야 했던 사례다.</p>
+<section id="상한금액이-들어가는-과정" class="level3">
+<h3 class="anchored" data-anchor-id="상한금액이-들어가는-과정">상한금액이 들어가는 과정</h3>
+<p>그달 급여목록에는 아지트로마이신 제품이 18개 있었다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>제형</th>
+<th>제품 수</th>
+<th>상한금액 (원)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>시럽</td>
+<td>10</td>
+<td>194, 195 ×7, 226 ×2</td>
+</tr>
+<tr class="even">
+<td>정제</td>
+<td>6</td>
+<td>932 ×2, 1,077, 1,084, 1,091, 1,097</td>
+</tr>
+<tr class="odd">
+<td>주사</td>
+<td>2</td>
+<td>11,363, 11,377</td>
+</tr>
+</tbody>
+</table>
+<p>상한금액은 시럽 1mL, 정제 1정, 주사 1병 같은 <strong>1단위의 값</strong>이다. 그래서 같은 성분 안에서도 제형에 따라 수십 배 차이 난다. 이 18개 값을 성분 하나의 값 6개로 요약해 넣었다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>정보</th>
+<th>만드는 법</th>
+<th>아지트로마이신 값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>최저 상한금액</td>
+<td>18개 중 최솟값(로그)</td>
+<td>194원</td>
+</tr>
+<tr class="even">
+<td>중앙 상한금액</td>
+<td>18개의 중앙값(로그)</td>
+<td>226원</td>
+</tr>
+<tr class="odd">
+<td>평균 상한금액</td>
+<td>로그값의 평균</td>
+<td>약 543원</td>
+</tr>
+<tr class="even">
+<td>12개월 가격 변화율</td>
+<td>제품마다 1년 전 자기 값과 비교한 뒤 중앙값</td>
+<td>−8.7% (시럽이 229원 → 195원)</td>
+</tr>
+<tr class="odd">
+<td>최근 12개월 인하 여부</td>
+<td>지난 12개월 안에 어느 제품이든 전달보다 0.1% 넘게 내렸으면 1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>마지막 인하 후 지난 개월 수</td>
+<td>인하가 있었던 마지막 달부터 센 개월 수</td>
+<td>0 (이번 달)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>이번 달 인하로 잡힌 제품은 정제 1개(1,079원 → 1,077원)와 주사 2개(11,646원 → 11,363원, 11,377원)다. 1,085원 → 1,084원처럼 0.1% 미만으로 내린 것은 인하로 세지 않았다.</li>
+<li><strong>수준 세 개는 제형이 섞인 값이다.</strong> 평균 543원은 어느 제품의 값도 아니다. 최저값은 시럽이, 평균은 주사가 끌어올린다. 그래서 이 세 값은 “약이 싸다”보다 “어떤 제형으로 구성됐나”를 더 많이 담는다. 다음 실험(9자리 코드 단위)에서 고친다.</li>
+<li>변화율과 인하는 제품마다 자기 과거와 비교했으므로 제형이 섞여도 뜻이 유지된다.</li>
+</ul>
+</section>
+<section id="개-정보와-예시-값" class="level3">
+<h3 class="anchored" data-anchor-id="개-정보와-예시-값">50개 정보와 예시 값</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>묶음</th>
+<th>정보</th>
+<th>아지트로마이신 값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>시장 구조 (8)</td>
+<td>업체 수 / 제품 수 / 업체 1개뿐인가</td>
+<td>12 / 18 / 아니오</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>업체 수의 3·6·12개월 전 대비 변화</td>
+<td>0 / 0 / 0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>최근 12개월에 빠진 업체 수 / 새로 들어온 업체 수</td>
+<td>0 / 0</td>
+</tr>
+<tr class="even">
+<td>공개 상태, 3개월 전 (4)</td>
+<td>사용량 공개 상태</td>
+<td>공개</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>최근 12개월 공개 상태가 바뀐 횟수 / 공개 → 가려짐 / 가려짐 → 공개</td>
+<td>0 / 0 / 0</td>
+</tr>
+<tr class="even">
+<td>가격 (6)</td>
+<td>위 표</td>
+<td>위 표</td>
+</tr>
+<tr class="odd">
+<td>약효군 수요, 3개월 전 (2)</td>
+<td>대표 약효군 사용량의 전년 같은 달 대비 증가율</td>
+<td>+0.6%</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>최근 3개월 합의 직전 3개월 합 대비 증가율</td>
+<td>−19.1%</td>
+</tr>
+<tr class="odd">
+<td>수요 급증 신호, 3개월 전 (3)</td>
+<td>약효군 실제 사용량 ÷ ARIMAX 80% 예측구간 위쪽 − 1</td>
+<td>−0.12 (위쪽보다 12% 낮음)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>위쪽을 넘었나 / 최근 3개월 넘은 횟수</td>
+<td>아니오 / 0</td>
+</tr>
+<tr class="odd">
+<td>성분 수요, 3개월 전 (2)</td>
+<td>성분 사용량의 전년 같은 달 대비 증가율 / 3개월 증가율</td>
+<td>+0.6% / −27.9%</td>
+</tr>
+<tr class="even">
+<td>고정 분류 (5)</td>
+<td>대표 투여 경로 / ATC 2단계 / 약효군 대분류</td>
+<td>내복 / J01 (전신 항균제) / 6</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>약효군 배정이 불확실한가 / 여러 약효군에 걸친 성분인가</td>
+<td>아니오 / 아니오</td>
+</tr>
+<tr class="even">
+<td>과거 공급부족 이력 (3)</td>
+<td>그 성분의 과거 보고가 있었던 달 수</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>마지막 보고 후 지난 개월 수</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>같은 약효군 <strong>다른</strong> 성분의 최근 12개월 보고 수</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>제형·제품 구성 (17)</td>
+<td>함량 일련번호 01 / 02 / 03 이상인 제품 비율</td>
+<td>0.33 / 0 / 0.67</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>투여 경로 내복 / 주사 / 외용 / 기타 제품 비율</td>
+<td>0.89 / 0.11 / 0 / 0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>제형 그룹 일반 정제·캡슐 / 장용 / 서방 / 과립·산제 비율</td>
+<td>0.33 / 0 / 0 / 0 (시럽·주사는 어디에도 들지 않음)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>제형 수 / 9자리 주성분코드 수 / 한 업체만 내는 9자리 코드의 비율</td>
+<td>3 / 4 / 0</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>업체 집중도(업체별 제품 비율의 제곱합) / 1위 업체의 제품 비율 / 일반의약품 비율</td>
+<td>0.13 / 0.22 / 0</td>
+</tr>
+</tbody>
+</table>
+<p>이 표에서 볼 것: 아지트로마이신은 업체가 12개로 많고, 수요가 줄던 중이었으며, 급증 신호도 없었다. 그래도 공급부족이 왔다. 남은 단서는 과거 보고 6번과 최근 가격 인하였다.</p>
+</section>
+<section id="모델에-넣기-전에-거친-처리" class="level3">
+<h3 class="anchored" data-anchor-id="모델에-넣기-전에-거친-처리">모델에 넣기 전에 거친 처리</h3>
+<ul>
+<li><strong>시점.</strong> 급여목록과 공급부족 보고는 예측 시점 그달 것까지, 사용량은 3개월 전 것까지 쓴다(3절).</li>
+<li><strong>빈칸.</strong> 사용량이 가려진 성분은 수요 값이 없다(성분 수요는 성분-월의 68~69%가 빈칸). 인하 이력이 없는 성분은 “마지막 인하 후 개월 수”가 없다(46%). 로지스틱 회귀는 빈칸을 학습 기간 중앙값으로 채우고 “빈칸이었다” 표시를 따로 붙였다. LightGBM은 빈칸을 그대로 받는다.</li>
+<li><strong>단위 맞추기.</strong> 로지스틱 회귀에는 학습 기간 평균 0, 표준편차 1로 바꿔 넣었다. 그래서 가중치의 크기를 서로 비교할 수 있다. LightGBM은 원래 값을 쓴다.</li>
+<li><strong>범주.</strong> 투여 경로, ATC 2단계, 약효군 대분류, 공개 상태는 범주마다 0/1 칸으로 나눴다. 학습 자료에 20행이 안 되는 범주는 “기타”로 묶었다.</li>
+<li><strong>증가율 자르기.</strong> 분모가 0에 가까우면 증가율이 터지므로 −1 ~ 3으로 잘랐다.</li>
+</ul>
+</section>
+<section id="사후에-더해-본-정보-주-모델-밖" class="level3">
+<h3 class="anchored" data-anchor-id="사후에-더해-본-정보-주-모델-밖">사후에 더해 본 정보 (주 모델 밖)</h3>
+<p>두 묶음은 처음 계획에 없던 것으로, 주 모델에 더했을 때 나아지는지만 따로 봤다. 둘 다 나아짐을 확인하지 못해 주 모델에는 넣지 않았다.</p>
+<ul>
+<li><strong>함량 × 투여 경로·제형 조합 비율 (15개):</strong> 예를 들어 “함량 01이면서 내복인 제품의 비율”. 자료에 나타난 22칸 중 성분-월의 1% 이상에서 값이 있는 15칸만 썼다.</li>
+<li><strong>수입 의존 (2개):</strong> 수입 제품 비율, 수입 제품만 있는지 여부.</li>
+</ul>
+<hr>
+<p>자료 출처: 식품의약품안전처 의약품 공급부족·공급중단 보고(공공데이터포털, 2012.12~2026.11), 건강보험심사평가원 약제급여목록 및 급여상한금액표(2018~2025 월별)와 약가마스터(2026), 약효분류별 의약품 사용 현황, 국민건강보험공단 의약품 사용통계.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

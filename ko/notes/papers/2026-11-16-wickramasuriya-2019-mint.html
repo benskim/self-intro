@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 수축 추정(MinT Shrink)을 정리했다.">
+
+<title>Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#한눈에-요약" id="toc-한눈에-요약" class="nav-link active" data-scroll-target="#한눈에-요약">한눈에 요약</a></li>
+  <li><a href="#배경-왜-mint가-필요했나" id="toc-배경-왜-mint가-필요했나" class="nav-link" data-scroll-target="#배경-왜-mint가-필요했나">1. 배경: 왜 MinT가 필요했나</a></li>
+  <li><a href="#표기법과-mint-정리" id="toc-표기법과-mint-정리" class="nav-link" data-scroll-target="#표기법과-mint-정리">2. 표기법과 MinT 정리</a>
+  <ul class="collapse">
+  <li><a href="#기본-틀-y-sb" id="toc-기본-틀-y-sb" class="nav-link" data-scroll-target="#기본-틀-y-sb">2.1 기본 틀: y = S·b</a></li>
+  <li><a href="#불편성-조건" id="toc-불편성-조건" class="nav-link" data-scroll-target="#불편성-조건">2.2 불편성 조건</a></li>
+  <li><a href="#lemma-1-조정-예측-오차의-분산" id="toc-lemma-1-조정-예측-오차의-분산" class="nav-link" data-scroll-target="#lemma-1-조정-예측-오차의-분산">2.3 Lemma 1: 조정 예측 오차의 분산</a></li>
+  <li><a href="#theorem-1-mint-해" id="toc-theorem-1-mint-해" class="nav-link" data-scroll-target="#theorem-1-mint-해">2.4 Theorem 1: MinT 해</a></li>
+  <li><a href="#기본-예측보다-나빠지지-않는다" id="toc-기본-예측보다-나빠지지-않는다" class="nav-link" data-scroll-target="#기본-예측보다-나빠지지-않는다">2.5 “기본 예측보다 나빠지지 않는다”</a></li>
+  <li><a href="#ols와-bu는-mint의-특수한-경우" id="toc-ols와-bu는-mint의-특수한-경우" class="nav-link" data-scroll-target="#ols와-bu는-mint의-특수한-경우">2.6 OLS와 BU는 MinT의 특수한 경우</a></li>
+  </ul></li>
+  <li><a href="#w_h를-어떻게-추정할까-다섯-가지-선택지" id="toc-w_h를-어떻게-추정할까-다섯-가지-선택지" class="nav-link" data-scroll-target="#w_h를-어떻게-추정할까-다섯-가지-선택지">3. <span class="math inline">\(W_{h}\)</span>를 어떻게 추정할까: 다섯 가지 선택지</a></li>
+  <li><a href="#몬테카를로-실험-언제-mint가-이기는가" id="toc-몬테카를로-실험-언제-mint가-이기는가" class="nav-link" data-scroll-target="#몬테카를로-실험-언제-mint가-이기는가">4. 몬테카를로 실험: 언제 MinT가 이기는가</a>
+  <ul class="collapse">
+  <li><a href="#가장-단순한-계층-상관의-효과" id="toc-가장-단순한-계층-상관의-효과" class="nav-link" data-scroll-target="#가장-단순한-계층-상관의-효과">4.1 (3.1) 가장 단순한 계층: 상관의 효과</a></li>
+  <li><a href="#개-계열-계층-상관-구조" id="toc-개-계열-계층-상관-구조" class="nav-link" data-scroll-target="#개-계열-계층-상관-구조">4.2 (3.2) 7개 계열 계층: 상관 구조</a></li>
+  <li><a href="#집계의-평활-효과" id="toc-집계의-평활-효과" class="nav-link" data-scroll-target="#집계의-평활-효과">4.3 (3.3) 집계의 평활 효과</a></li>
+  <li><a href="#계절-데이터" id="toc-계절-데이터" class="nav-link" data-scroll-target="#계절-데이터">4.4 (3.4) 계절 데이터</a></li>
+  <li><a href="#대규모-계층-2047계열" id="toc-대규모-계층-2047계열" class="nav-link" data-scroll-target="#대규모-계층-2047계열">4.5 (3.5) 대규모 계층 (2,047계열)</a></li>
+  </ul></li>
+  <li><a href="#실증-호주-국내관광-555계열" id="toc-실증-호주-국내관광-555계열" class="nav-link" data-scroll-target="#실증-호주-국내관광-555계열">5. 실증: 호주 국내관광 555계열</a>
+  <ul class="collapse">
+  <li><a href="#데이터와-구조" id="toc-데이터와-구조" class="nav-link" data-scroll-target="#데이터와-구조">5.1 데이터와 구조</a></li>
+  <li><a href="#평가-설계" id="toc-평가-설계" class="nav-link" data-scroll-target="#평가-설계">5.2 평가 설계</a></li>
+  <li><a href="#결과-표-8-발췌-112-평균-기본-대비-rmse-변화" id="toc-결과-표-8-발췌-112-평균-기본-대비-rmse-변화" class="nav-link" data-scroll-target="#결과-표-8-발췌-112-평균-기본-대비-rmse-변화">5.3 결과 (표 8 발췌, 1–12 평균, 기본 대비 RMSE 변화 %)</a></li>
+  <li><a href="#왜-bu가-지는가-표-9" id="toc-왜-bu가-지는가-표-9" class="nav-link" data-scroll-target="#왜-bu가-지는가-표-9">5.4 왜 BU가 지는가: 표 9</a></li>
+  </ul></li>
+  <li><a href="#결론과-저자가-밝힌-한계" id="toc-결론과-저자가-밝힌-한계" class="nav-link" data-scroll-target="#결론과-저자가-밝힌-한계">6. 결론과 저자가 밝힌 한계</a></li>
+  <li><a href="#비판적으로-읽기" id="toc-비판적으로-읽기" class="nav-link" data-scroll-target="#비판적으로-읽기">7. 비판적으로 읽기</a></li>
+  <li><a href="#이-연재에-적용한-것" id="toc-이-연재에-적용한-것" class="nav-link" data-scroll-target="#이-연재에-적용한-것">이 연재에 적용한 것</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
+  <div class="quarto-categories">
+    <div class="quarto-category">계층 정합</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 수축 추정(MinT Shrink)을 정리했다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 16일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>원문: Wickramasuriya, Athanasopoulos &amp; Hyndman, <em>Optimal forecast reconciliation for hierarchical and grouped time series through trace minimization</em>, JASA 114(526), 2019. <a href="https://doi.org/10.1080/01621459.2018.1448825">doi.org/10.1080/01621459.2018.1448825</a> — 읽은 판본은 Monash 워킹페이퍼(2018-01-23판, 45쪽)이다.</p>
+<section id="한눈에-요약" class="level2">
+<h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
+<ul>
+<li><strong>문제</strong>: 계층·그룹 시계열(전체 → 지역 → 품목처럼 합산 관계가 있는 계열 묶음)에서 계열마다 따로 예측하면 합이 맞지 않는다(incoherent). 이를 맞추는 기존 방법(상향식 BU, 하향식 TD, OLS 조정)은 계열 사이의 <strong>오차 상관</strong>을 쓰지 못했다.</li>
+<li><strong>핵심 아이디어</strong>: 조정된 예측 오차의 분산 합(=공분산행렬의 trace)을 <strong>불편성 조건 아래에서 최소화</strong>하는 조정행렬 P를 구한다. 이것이 <strong>MinT</strong>(minimum trace)다.</li>
+<li><strong>해</strong>: <span class="math inline">\(P = (S'W_h^{-1}S)^{-1} S'W_h^{-1}\)</span>. 여기서 <span class="math inline">\(W_{h}\)</span>는 <em>기본(base) 예측 오차</em>의 공분산행렬이다. 기존 GLS 해와 모양은 같지만, GLS가 요구하던 식별 불가능한 행렬 대신 <strong>추정 가능한 <span class="math inline">\(W_{h}\)</span></strong>를 쓴다는 점이 핵심이다.</li>
+<li><strong><span class="math inline">\(W_{h}\)</span> 추정</strong>: OLS(항등행렬), WLS_v(잔차 분산 대각), WLS_s(구조 기반 대각), MinT(Sample)(표본공분산), <strong>MinT(Shrink)</strong>(표본공분산을 대각 쪽으로 수축) 다섯 가지를 비교한다.</li>
+<li><strong>결과</strong>: 5종의 시뮬레이션과 호주 국내관광 555계열 실증에서 <strong>MinT(Shrink)가 대체로 가장 정확</strong>했다. BU는 집계 수준에서 크게 손해를 봤고, 계열 길이가 계열 수보다 짧으면 MinT(Sample)는 아예 계산이 안 된다.</li>
+</ul>
+</section>
+<section id="배경-왜-mint가-필요했나" class="level2">
+<h2 class="anchored" data-anchor-id="배경-왜-mint가-필요했나">1. 배경: 왜 MinT가 필요했나</h2>
+<p>관광청, 소매 체인, 제약 유통처럼 <strong>여러 수준에서 동시에 예측이 필요한 조직</strong>은 “전체 합 = 하위 합”이 맞는 예측(coherent forecast)을 원한다. 국가 수준 계획과 지역 수준 계획이 서로 모순되면 의사결정이 어긋나기 때문이다.</p>
+<p>기존 접근은 크게 셋이었다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>방식</th>
+<th>약점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>상향식(BU)</td>
+<td>최하위 계열만 예측해서 더한다</td>
+<td>최하위는 잡음이 커서 계절성·추세를 놓친다</td>
+</tr>
+<tr class="even">
+<td>하향식(TD)</td>
+<td>최상위만 예측하고 비율로 나눈다</td>
+<td>기본 예측이 불편이어도 각 수준에 <strong>편향</strong>이 생긴다</td>
+</tr>
+<tr class="odd">
+<td>최적결합(OLS)</td>
+<td>모든 수준을 예측한 뒤 회귀로 조정한다 (Hyndman 외 2011)</td>
+<td>오차가 서로 독립이고 분산이 같다고 가정한다</td>
+</tr>
+</tbody>
+</table>
+<p>Hyndman 외(2011)는 원래 <strong>GLS</strong>(일반화 최소제곱) 해를 제안했지만, 그 안의 공분산행렬 <span class="math inline">\(\Sigma _{h}\)</span>를 실제로는 알 수 없어서 OLS로 대체했다. 이 논문은 바로 그 지점을 파고든다.</p>
+<ul>
+<li><span class="math inline">\(\Sigma _{h}\)</span>는 “기본 예측과 조정 예측의 차이(coherency error)”의 공분산인데, 이 행렬은 <strong>원리적으로 식별 불가능</strong>하다. 저자들은 (I − SP)가 멱등행렬이고 계수(rank)가 m − n이라 역행렬이 없으므로 <span class="math inline">\(\Sigma _{h}\)</span>를 복원할 수 없다는 것을 보인다.</li>
+<li>그리고 Hyndman 외(2011)가 <strong>두 종류의 오차를 혼동했다</strong>고 지적한다. 조정 예측의 <em>예측 오차</em> ẽ = y − ỹ와, 기본 예측의 <em>비정합 오차</em> ε̃ = ŷ − ỹ는 개념이 다르다.</li>
+</ul>
+<p>저자들의 접근은 문제를 “조정된 예측 오차의 분산 합을 최소로 하는 불편 추정량 찾기”로 다시 세우는 것이다. 이렇게 하면 해에 들어가는 행렬이 <strong>기본 예측 오차의 공분산 <span class="math inline">\(W_{h}\)</span></strong>가 되고, 이것은 잔차로 추정할 수 있다. 시간 방향의 계층(월→분기→연)을 다루는 temporal hierarchy 연구(Athanasopoulos 외 2017)도 관련 흐름으로 소개한다.</p>
+</section>
+<section id="표기법과-mint-정리" class="level2">
+<h2 class="anchored" data-anchor-id="표기법과-mint-정리">2. 표기법과 MinT 정리</h2>
+<section id="기본-틀-y-sb" class="level3">
+<h3 class="anchored" data-anchor-id="기본-틀-y-sb">2.1 기본 틀: y = S·b</h3>
+<ul>
+<li><span class="math inline">\(y_{t}\)</span>: 시점 t의 <strong>모든 계열</strong>(m개)을 쌓은 벡터. <span class="math inline">\(b_{t}\)</span>: <strong>최하위 계열</strong>(n개)만 쌓은 벡터.</li>
+<li>S: m × n <strong>합산행렬</strong>(summing matrix). 행 하나가 “어떤 최하위 계열들을 더하면 이 계열이 되는가”를 나타낸다.</li>
+<li>예: 전체 1개 → A, B 2개 → AA, AB, AC, BA, BB 5개인 트리라면 n = 5, m = 8이고, S는 맨 위 행 [1 1 1 1 1], 다음 두 행 [1 1 1 0 0]과 [0 0 0 1 1], 그 아래 5×5 항등행렬로 이루어진다.</li>
+</ul>
+<p>어떤 방법으로 만든 기본 예측 <span class="math inline">\(\hat y _{T}\)</span>(h)든, <strong>모든 선형 조정 방법</strong>은 다음 한 줄로 쓸 수 있다.</p>
+<p><span class="math display">\[
+\tilde y_T(h) = S P \hat y_T(h)
+\]</span></p>
+<p>P(n × m)는 기본 예측을 최하위 예측으로 “투영”하고, S가 그걸 다시 위로 더한다. 그래서 결과는 <strong>구조상 반드시 합이 맞는다</strong>.</p>
+<ul>
+<li>BU: P = [0 | <span class="math inline">\(I_{n}\)</span>] — 최하위 기본 예측만 골라낸다.</li>
+<li>TD: P = [p | 0] — 최상위 예측을 비율 p로 나눠 준다.</li>
+</ul>
+</section>
+<section id="불편성-조건" class="level3">
+<h3 class="anchored" data-anchor-id="불편성-조건">2.2 불편성 조건</h3>
+<p>기본 예측이 불편(조건부 기댓값이 같음)하다고 하자. 이때 조정 예측도 불편하려면 <strong>SPS = S</strong>(동치로 PS = <span class="math inline">\(I_{n}\)</span>)이어야 한다. TD는 이 조건을 만족하지 못하므로 편향이 생긴다.</p>
+</section>
+<section id="lemma-1-조정-예측-오차의-분산" class="level3">
+<h3 class="anchored" data-anchor-id="lemma-1-조정-예측-오차의-분산">2.3 Lemma 1: 조정 예측 오차의 분산</h3>
+<p>SPS = S인 어떤 P에 대해서도</p>
+<p><span class="math display">\[
+\operatorname{Var}[y_{t+h} - \tilde y_t(h)] = S P W_h P' S'
+\]</span></p>
+<p>이다. <span class="math inline">\(W_{h}\)</span>는 h단계 <strong>기본 예측 오차의 공분산</strong>이다. 증명은 간단하다: ẽ = ê + (I − SP)ŷ = SPê + (I − SP)y이고, y = Sb이므로 (I − SP)S = 0이 되어 ẽ = SPê가 남는다.</p>
+<p>이 식은 정규성을 가정하면 <strong>어떤 조정 방법이든 예측구간</strong>을 만드는 데 쓸 수 있다(단 <span class="math inline">\(W_{h}\)</span>의 좋은 추정이 필요하다).</p>
+</section>
+<section id="theorem-1-mint-해" class="level3">
+<h3 class="anchored" data-anchor-id="theorem-1-mint-해">2.4 Theorem 1: MinT 해</h3>
+<p>목표: SPS = S 조건에서 tr(S P <span class="math inline">\(W_{h}\)</span> P’ S’)를 최소화하는 P 찾기. 즉 <strong>모든 계열의 오차 분산 합이 가장 작은 선형 불편 조정</strong>이다. 해는</p>
+<p><span class="math display">\[
+P = (S' W_h^{-1} S)^{-1} S' W_h^{-1}
+\]</span></p>
+<p>이고, 계산이 더 싼 동치식이 있다.</p>
+<p><span class="math display">\[
+P = J - J W_h U (U' W_h U)^{-1} U'
+\]</span></p>
+<p>여기서 S’ = [C’ <span class="math inline">\(I_{n}\)</span>], J = [0 | <span class="math inline">\(I_{n}\)</span>], U’ = [<span class="math inline">\(I_{q}\)</span> −C], q = m − n(집계 계열 수, 논문 표기로는 m 위에 별표). 원식은 n×n, m×m 역행렬이 필요하지만 동치식은 <strong>q×q 행렬 하나</strong>만 뒤집으면 된다. 대부분의 응용에서 q &lt; n이라 대규모 계층에서 훨씬 빠르다.</p>
+<p>증명의 뼈대: tr(S’S P W P’) ≥ <span class="math inline">\(\lambda _{min}\)</span>(S’S)·tr(P W P’) ≥ tr(P W P’)(S’S = C’C + I의 최소 고유값이 1 이상이므로)를 이용해 문제를 “PS = I에서 tr(P W P’) 최소화”로 바꾸고, 이는 무어–펜로즈 역행렬로 유일하게 풀린다.</p>
+</section>
+<section id="기본-예측보다-나빠지지-않는다" class="level3">
+<h3 class="anchored" data-anchor-id="기본-예측보다-나빠지지-않는다">2.5 “기본 예측보다 나빠지지 않는다”</h3>
+<p>MinT 조정 예측은 다음 문제의 해이기도 하다: 합이 맞는 벡터들의 집합(U’y̌ = 0인 볼록집합) 안에서, 기본 예측과의 <span class="math inline">\(W_{h}\)</span>⁻¹-가중 거리가 가장 가까운 점. 이것은 <strong>사영(projection)</strong>이므로 일반화 피타고라스 부등식(van Erven &amp; Cugliari 2014의 논리)에 의해, 실제값이 합 제약을 만족하는 한</p>
+<blockquote class="blockquote">
+<p>(y − ŷ)’ W⁻¹ (y − ŷ) ≥ (y − ỹ)’ W⁻¹ (y − ỹ)</p>
+</blockquote>
+<p>가 늘 성립한다. 즉 <strong>W⁻¹ 가중 오차 기준으로는 조정 예측이 기본 예측보다 나쁠 수 없다</strong>.</p>
+</section>
+<section id="ols와-bu는-mint의-특수한-경우" class="level3">
+<h3 class="anchored" data-anchor-id="ols와-bu는-mint의-특수한-경우">2.6 OLS와 BU는 MinT의 특수한 경우</h3>
+<p>Hyndman 외(2011)는 OLS를 정당화하려고 “최하위 오차가 데이터처럼 더해진다”(오차 가법성, ê = S·â)고 가정했다. 이 경우 <span class="math inline">\(W_{h}\)</span> = S <span class="math inline">\(V_{h}\)</span> S’가 특이(singular)하고, 조정 오차 분산이 P와 무관해져 SPS = S인 <strong>모든 P가 최소분산 해</strong>가 된다. 무어–펜로즈 역행렬을 원식에 넣으면 OLS, 동치식에 넣으면 BU가 나온다. 즉 OLS와 BU는 같은 가정에서 나온 두 해일 뿐이다.</p>
+</section>
+</section>
+<section id="w_h를-어떻게-추정할까-다섯-가지-선택지" class="level2">
+<h2 class="anchored" data-anchor-id="w_h를-어떻게-추정할까-다섯-가지-선택지">3. <span class="math inline">\(W_{h}\)</span>를 어떻게 추정할까: 다섯 가지 선택지</h2>
+<p>MinT와 GLS의 차이는 <strong>가운데 들어가는 공분산행렬 하나</strong>다. GLS의 <span class="math inline">\(\Sigma _{h}\)</span>는 식별이 안 되지만 MinT의 <span class="math inline">\(W_{h}\)</span>는 식별은 된다. 다만 추정이 어렵다(특히 h &gt; 1). 논문은 다섯 가지를 비교한다. 모두 <span class="math inline">\(W_{h}\)</span> = <span class="math inline">\(k_{h}\)</span> × (무언가) 꼴이고, 상수 <span class="math inline">\(k_{h}\)</span>는 점예측 계산에서는 약분되어 사라진다(예측구간에서는 중요).</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>이름</th>
+<th><span class="math inline">\(W_{h}\)</span></th>
+<th>가정·특징</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>OLS</strong></td>
+<td><span class="math inline">\(k_{h}\)</span> · I</td>
+<td>모든 계열 오차가 무상관·등분산. 현실에서는 성립 불가</td>
+</tr>
+<tr class="even">
+<td><strong>WLS_v</strong> (분산 스케일링)</td>
+<td><span class="math inline">\(k_{h}\)</span> · diag(Ŵ₁)</td>
+<td>1단계 표본내 잔차 분산만 대각에 쓴다. Hyndman, Lee &amp; Wang(2016)에서 이론적 근거 없이 쓰던 것</td>
+</tr>
+<tr class="odd">
+<td><strong>WLS_s</strong> (구조 스케일링)</td>
+<td><span class="math inline">\(k_{h}\)</span> · Λ, Λ = diag(S·1)</td>
+<td>각 계열 아래 최하위 계열의 <strong>개수</strong>를 대각에 둔다. 최하위만 등분산·무상관이라 가정. <strong>잔차가 없어도 쓸 수 있다</strong>(예: 판단 예측)</td>
+</tr>
+<tr class="even">
+<td><strong>MinT(Sample)</strong></td>
+<td><span class="math inline">\(k_{h}\)</span> · Ŵ₁</td>
+<td>1단계 잔차의 표본공분산 전체. m &gt; T이거나 m이 T와 비슷하면 나쁘다</td>
+</tr>
+<tr class="odd">
+<td><strong>MinT(Shrink)</strong></td>
+<td><span class="math inline">\(k_{h}\)</span> · Ŵ*₁,D</td>
+<td>Ŵ*₁,D = λ·Ŵ₁,D + (1 − λ)·Ŵ₁. 비대각(공분산)을 0 쪽으로 수축하고 대각(분산)은 그대로 둔다</td>
+</tr>
+</tbody>
+</table>
+<p>MinT(Shrink)의 수축 강도 λ는 Schäfer &amp; Strimmer(2005) 방식으로 데이터에서 정한다.</p>
+<p><span class="math display">\[
+\hat\lambda_D = \frac{\sum_{i \ne j} \widehat{\operatorname{Var}}(\hat r_{ij})}{\sum_{i \ne j} \hat r_{ij}^2}
+\]</span></p>
+<p><span class="math inline">\(\hat r _{ij}\)</span>는 1단계 잔차의 표본 <strong>상관</strong>행렬 원소다. 상관 추정이 불안정할수록(분자가 클수록) 더 강하게 대각 쪽으로 당긴다.</p>
+<p>중요한 실무 가정 하나: 모든 추정량은 <strong>1단계 표본내 잔차</strong>로 만들고, h &gt; 1에서도 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁이라고 둔다. 이 가정의 영향은 아래 실험 해석에서 다시 나온다.</p>
+</section>
+<section id="몬테카를로-실험-언제-mint가-이기는가" class="level2">
+<h2 class="anchored" data-anchor-id="몬테카를로-실험-언제-mint가-이기는가">4. 몬테카를로 실험: 언제 MinT가 이기는가</h2>
+<p>다섯 가지 설계로 “상관 구조”, “집계의 평활 효과”, “계절성”, “대규모 계층”을 각각 따로 시험한다. 표의 숫자는 모두 <strong>기본 예측 대비 평균 RMSE 변화율(%)</strong>이다. 음수면 조정이 개선했다는 뜻이다.</p>
+<section id="가장-단순한-계층-상관의-효과" class="level3">
+<h3 class="anchored" data-anchor-id="가장-단순한-계층-상관의-효과">4.1 (3.1) 가장 단순한 계층: 상관의 효과</h3>
+<ul>
+<li>구조: 최하위 2개(A, B) → 전체 1개.</li>
+<li>생성: 이변량 VAR(1). 동시점 오차 상관 ρ를 −0.8~0.8로 조절. 파라미터 {α=0.8, β=0.4}와 {α=0.4, β=0.8}, <span class="math inline">\(\sigma^2 _{A}\)</span> = 2, <span class="math inline">\(\sigma^2 _{B}\)</span> = 4. 192개 관측 중 180개 학습, 12개 검증. 기본 예측은 자동 ARIMA.</li>
+<li>관찰:
+<ul>
+<li>최하위 두 계열의 오차 상관이 <strong>음수일수록 전체 계열이 예측하기 쉬워진다</strong>(서로 상쇄되어 평활). 상관이 −0.8에서 0.8로 갈수록 전체 RMSE가 거의 단조 증가한다.</li>
+<li>최하위 RMSE는 상관의 절댓값이 커질수록 나빠지는 U자형이다. 단변량 모형이 다변량 동학을 못 잡기 때문으로 해석한다.</li>
+<li>h=1, ρ=−0.8에서 MinT(Shrink)는 전체 수준 RMSE를 기본 예측보다 <strong>약 30%</strong> 낮췄다. 거의 모든 상관 범위에서 MinT가 상위권이었다.</li>
+</ul></li>
+</ul>
+</section>
+<section id="개-계열-계층-상관-구조" class="level3">
+<h3 class="anchored" data-anchor-id="개-계열-계층-상관-구조">4.2 (3.2) 7개 계열 계층: 상관 구조</h3>
+<ul>
+<li>구조: 전체 → A, B → AA, AB, BA, BB (m = 7).</li>
+<li>생성: 최하위를 ARIMA(p,d,q)로 무작위 생성(p,q ∈ {0,1,2}, d ∈ {0,1}). 오차 공분산은 같은 부모끼리 강한 양의 상관, 다른 부모끼리 중간 양의 상관이 되도록 고정했다.</li>
+<li>기본 예측은 일부러 <strong>ETS</strong>로 만든다(실제처럼 모형을 잘못 지정한 상황을 흉내). T = 60, 180, 300, 1000회 반복.</li>
+</ul>
+</section>
+<section id="집계의-평활-효과" class="level3">
+<h3 class="anchored" data-anchor-id="집계의-평활-효과">4.3 (3.3) 집계의 평활 효과</h3>
+<ul>
+<li>같은 7계열 구조에 잡음항(ν, ω)을 더해 <strong>최하위가 상위보다 훨씬 시끄럽게</strong> 만든다(van Erven &amp; Cugliari 2014 설계). σ²₀=1, σ²₁=10, σ²₂=6.</li>
+</ul>
+<p><strong>표 2 발췌 (Average 행, 기본 대비 RMSE 변화 %)</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>3.2 T=60 h=1</th>
+<th>3.2 T=300 h=1</th>
+<th>3.2 T=300 1–24</th>
+<th>3.3 T=60 h=1</th>
+<th>3.3 T=300 h=1</th>
+<th>3.3 T=300 1–24</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BU</td>
+<td>−4.1</td>
+<td>−2.3</td>
+<td>0.1</td>
+<td><strong>+7.5</strong></td>
+<td><strong>+7.1</strong></td>
+<td>+1.0</td>
+</tr>
+<tr class="even">
+<td>OLS</td>
+<td>−0.9</td>
+<td>−0.6</td>
+<td>−0.8</td>
+<td>−2.7</td>
+<td>−2.3</td>
+<td>−1.6</td>
+</tr>
+<tr class="odd">
+<td>WLS_v</td>
+<td>−3.5</td>
+<td>−2.2</td>
+<td>−1.1</td>
+<td>−3.4</td>
+<td>−3.0</td>
+<td>−1.5</td>
+</tr>
+<tr class="even">
+<td>WLS_s</td>
+<td>−2.8</td>
+<td>−1.7</td>
+<td>−1.1</td>
+<td>−1.2</td>
+<td>−1.0</td>
+<td>−1.5</td>
+</tr>
+<tr class="odd">
+<td>MinT(Sample)</td>
+<td>−2.4</td>
+<td>−3.4</td>
+<td>−0.8</td>
+<td>−3.1</td>
+<td>−3.8</td>
+<td>−1.6</td>
+</tr>
+<tr class="even">
+<td>MinT(Shrink)</td>
+<td><strong>−4.2</strong></td>
+<td><strong>−3.5</strong></td>
+<td><strong>−1.2</strong></td>
+<td><strong>−4.3</strong></td>
+<td><strong>−3.9</strong></td>
+<td><strong>−1.8</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>3.2: MinT(Shrink)가 전반적으로 최고. MinT(Sample)는 표본이 커질수록 Shrink에 접근한다. 대각만 쓰는 방법 중에서는 WLS_v가 h=1에서 가장 좋고 h&gt;1에서는 Shrink와 비슷하다. 저자들은 h=1만 비교하면(<span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정의 영향이 없음) <strong>비대각 공분산을 수축 추정하는 것이 뚜렷한 이득</strong>이라고 본다.</li>
+<li><strong>BU는 표본이 작을 때(T=60) 강하다.</strong> 공분산 추정이 불안정하기 때문이다. 최하위에서는 BU가 개선 여지가 없어 0.0이다.</li>
+<li>3.3: 최하위가 시끄러우면 <strong>BU는 크게 손해</strong>(전체 수준 h=1에서 +42.8~+51.4%). MinT(Shrink)가 최고, WLS_v가 둘째.</li>
+</ul>
+</section>
+<section id="계절-데이터" class="level3">
+<h3 class="anchored" data-anchor-id="계절-데이터">4.4 (3.4) 계절 데이터</h3>
+<ul>
+<li>기본 구조시계열 모형(추세 + 분기 계절 s=4 + ARIMA 오차)으로 최하위 생성, 500회 반복. 기본 예측은 ARIMA와 ETS 두 가지.</li>
+<li>모든 조정 방법이 두 기본 예측 모두를 개선했다. <strong>MinT(Shrink)가 일관되게 가장 큰 개선</strong>. MinT(Sample)는 T=300에서 좋다.</li>
+<li>ETS 기본 예측이 ARIMA보다 원래 더 정확했다. 그런데 ARIMA처럼 <strong>모형 오지정이 심할 때 MinT 계열의 보정 효과가 특히 크다</strong>. 예: ARIMA, T=300, 1–24 평균에서 MinT(Shrink) −53.0%, MinT(Sample) −52.6%, BU −5.5%. ETS에서는 MinT(Shrink) −4.7%, WLS_v −4.6%.</li>
+<li>이 설계에서 BU는 기본 예측을 개선하지 못했다(ARIMA T=60 평균 +4.9%).</li>
+</ul>
+</section>
+<section id="대규모-계층-2047계열" class="level3">
+<h3 class="anchored" data-anchor-id="대규모-계층-2047계열">4.5 (3.5) 대규모 계층 (2,047계열)</h3>
+<ul>
+<li>5단계, 최하위 1,536개를 4개씩 묶어 384 → 96 → 24 → 6 → 1. 상관 구조와 “상위일수록 신호 대 잡음비가 높음”을 함께 반영(부록 B: 같은 부모 자식끼리 블록 상관 0.3~0.8, 상쇄형 잡음항).</li>
+<li>T = 180, 마지막 18개 검증, 200회 반복. T &lt; m이라 표본공분산이 양정치가 아니어서 <strong>MinT(Sample)는 제외</strong>했다.</li>
+</ul>
+<p><strong>표 5 발췌 (Average 행, %)</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>ARIMA h=1</th>
+<th>ARIMA 1–16</th>
+<th>ETS h=1</th>
+<th>ETS 1–16</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BU</td>
+<td>+5.4</td>
+<td>−5.1</td>
+<td>+5.1</td>
+<td>−3.1</td>
+</tr>
+<tr class="even">
+<td>OLS</td>
+<td>−0.7</td>
+<td>+2.1</td>
+<td>−0.5</td>
+<td>+2.2</td>
+</tr>
+<tr class="odd">
+<td>WLS_v</td>
+<td>−1.8</td>
+<td><strong>−6.0</strong></td>
+<td>−1.1</td>
+<td><strong>−4.6</strong></td>
+</tr>
+<tr class="even">
+<td>WLS_s</td>
+<td>−1.8</td>
+<td>−5.3</td>
+<td>−1.1</td>
+<td>−3.9</td>
+</tr>
+<tr class="odd">
+<td>MinT(Shrink)</td>
+<td><strong>−2.9</strong></td>
+<td>−4.0</td>
+<td><strong>−2.3</strong></td>
+<td>−3.0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>짧은 지평(h=1, 1–4)은 <strong>MinT(Shrink)</strong>, 긴 지평(1–8, 1–16)은 <strong>WLS_v</strong>가 최고. BU는 h=1~4에서 큰 손해(최상위 h=1 +63.3%).</li>
+<li>긴 지평에서 Shrink가 밀리는 것은 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정의 한계로 읽을 수 있다(이 해석은 해설자의 것이다).</li>
+</ul>
+</section>
+</section>
+<section id="실증-호주-국내관광-555계열" class="level2">
+<h2 class="anchored" data-anchor-id="실증-호주-국내관광-555계열">5. 실증: 호주 국내관광 555계열</h2>
+<section id="데이터와-구조" class="level3">
+<h3 class="anchored" data-anchor-id="데이터와-구조">5.1 데이터와 구조</h3>
+<ul>
+<li>측정치: <strong>방문객 숙박일수</strong>(visitor nights). National Visitor Survey(15세 이상 약 12만 명 전화조사). 월별, 1998-01 ~ 2016-12.</li>
+<li>지리 계층: 호주 1 → 주 7 → 존 27 → 지역 76 = 111계열.</li>
+<li>여행 목적 4종(휴가, 친지 방문 VFR, 업무, 기타)으로 교차 그룹화하면 <strong>총 555계열</strong>(지리 111 + 지리×목적 444)이 된다. 이것은 트리 하나가 아니라 <strong>그룹 구조</strong>(지리와 목적 두 축이 교차)다.</li>
+<li>특징: 주도 주변에 숙박이 몰리고, 휴가·VFR은 같은 계절성을 보이지만 업무·기타는 다르다. 추세도 계열마다 제각각이다.</li>
+</ul>
+</section>
+<section id="평가-설계" class="level3">
+<h3 class="anchored" data-anchor-id="평가-설계">5.2 평가 설계</h3>
+<ul>
+<li>학습 창 96개월로 1~12단계 기본 예측(자동 ARIMA, 자동 ETS)을 만들고 조정한다.</li>
+<li>창을 한 달씩 굴려 2016-11까지 반복: 1단계 예측 132개, 12단계 예측 121개.</li>
+<li>계열당 관측 수(96)가 계열 수(555)보다 적어 <strong>MinT(Sample)는 쓸 수 없었다</strong>.</li>
+</ul>
+</section>
+<section id="결과-표-8-발췌-112-평균-기본-대비-rmse-변화" class="level3">
+<h3 class="anchored" data-anchor-id="결과-표-8-발췌-112-평균-기본-대비-rmse-변화">5.3 결과 (표 8 발췌, 1–12 평균, 기본 대비 RMSE 변화 %)</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>수준</th>
+<th>ARIMA BU</th>
+<th>ARIMA MinT(Shrink)</th>
+<th>ETS BU</th>
+<th>ETS MinT(Shrink)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>호주 전체</td>
+<td>+22.2</td>
+<td>+0.5 (OLS −1.3이 최고)</td>
+<td>+6.0</td>
+<td><strong>−1.0</strong></td>
+</tr>
+<tr class="even">
+<td>주</td>
+<td>+7.0</td>
+<td><strong>−6.4</strong></td>
+<td>+2.9</td>
+<td><strong>−1.6</strong></td>
+</tr>
+<tr class="odd">
+<td>존</td>
+<td>+1.8</td>
+<td><strong>−7.0</strong></td>
+<td>+0.9</td>
+<td><strong>−2.2</strong></td>
+</tr>
+<tr class="even">
+<td>지역</td>
+<td>+0.5</td>
+<td><strong>−5.6</strong></td>
+<td>−0.3</td>
+<td><strong>−2.7</strong></td>
+</tr>
+<tr class="odd">
+<td>전체 × 목적</td>
+<td>+7.2</td>
+<td><strong>−12.4</strong></td>
+<td>+5.1</td>
+<td><strong>−0.2</strong></td>
+</tr>
+<tr class="even">
+<td>지역 × 목적(최하위)</td>
+<td>0.0</td>
+<td><strong>−3.7</strong></td>
+<td>0.0</td>
+<td><strong>−1.2</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>MinT(Shrink)가 모든 수준에서 기본 예측을 개선</strong>했고, 대부분 가장 정확했다. 예외는 ARIMA 기본 예측의 최상위 수준뿐(OLS가 최고).</li>
+<li>개선 폭은 <strong>기본 예측이 덜 정확할수록 크다</strong>(ARIMA &gt; ETS).</li>
+<li><strong>BU가 가장 나빴다.</strong> 거의 모든 수준·지평에서 기본 예측보다 RMSE가 늘었고, 상위 수준일수록 손해가 컸다.</li>
+</ul>
+</section>
+<section id="왜-bu가-지는가-표-9" class="level3">
+<h3 class="anchored" data-anchor-id="왜-bu가-지는가-표-9">5.4 왜 BU가 지는가: 표 9</h3>
+<p>마지막 학습 창에서 자동 선택된 모형의 구성을 보면 이유가 보인다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>호주</th>
+<th>주</th>
+<th>존</th>
+<th>지역</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ARIMA 계절항 포함 비율</td>
+<td>0.80</td>
+<td>0.91</td>
+<td>0.73</td>
+<td>0.47</td>
+</tr>
+<tr class="even">
+<td>ARIMA 드리프트+계절</td>
+<td>0.80</td>
+<td>0.29</td>
+<td>0.16</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<td>ETS 계절항 포함 비율</td>
+<td>1.00</td>
+<td>1.00</td>
+<td>0.84</td>
+<td>0.48</td>
+</tr>
+<tr class="even">
+<td>ETS 추세+계절</td>
+<td>0.80</td>
+<td>0.32</td>
+<td>0.14</td>
+<td>0.05</td>
+</tr>
+</tbody>
+</table>
+<p>최하위로 갈수록 계열이 시끄러워 <strong>계절성·추세를 식별하지 못한다</strong>(계절 포함 50% 미만, 추세+계절 5%). BU는 이 신호를 위에서 가져올 길이 없다. MinT·WLS·OLS는 <strong>상위의 신호를 하위로, 하위의 정보를 상위로</strong> 옮겨 준다. 그래서 가장 시끄러운 최하위에서도 개선이 나온다. 저자들은 조정이 계열 간 <strong>공간 자기상관을 암묵적으로 모형화</strong>하는 효과가 있다고도 설명한다.</p>
+<p>마지막으로 ETS + MinT(Shrink)로 2017년 지역별 성장률 지도를 그려, 관광 당국이 성장·감소 지역을 한눈에 볼 수 있음을 보인다(그림 6).</p>
+</section>
+</section>
+<section id="결론과-저자가-밝힌-한계" class="level2">
+<h2 class="anchored" data-anchor-id="결론과-저자가-밝힌-한계">6. 결론과 저자가 밝힌 한계</h2>
+<ul>
+<li>Hyndman 외(2011)의 GLS 해는 <strong>식별 문제 때문에 실제로는 계산할 수 없다</strong>. MinT는 같은 모양의 해를 주되 추정 가능한 <span class="math inline">\(W_{h}\)</span>를 쓰므로 <strong>실행 가능한 GLS</strong>가 된다.</li>
+<li>조정은 <strong>기본 예측보다 나쁘지 않음이 보장</strong>되므로(W⁻¹ 가중 기준), 저자들은 조정을 항상 쓰고 BU·TD처럼 정보 일부만 쓰는 방법은 피하라고 권한다.</li>
+<li>동치식(q×q 역행렬 하나) 덕분에 대규모 계층에도 쓸 수 있다.</li>
+<li>표본공분산은 대규모에서 양정치가 아니거나 잘 추정되지 않으므로 <strong>수축 추정량이 실용적 기본값</strong>이다.</li>
+<li>한계·향후 과제:
+<ul>
+<li>예측구간(Lemma 1)에 수축 추정량이 적절한지는 다음 논문으로 미뤘다. 상수 <span class="math inline">\(k_{h}\)</span>도 구간에서는 중요하다.</li>
+<li>계층·그룹 구조 자체를 이용하는 더 나은 공분산 추정량이 있는지도 열린 문제다.</li>
+</ul></li>
+<li>구현: R <code>hts</code> 패키지(현재는 후속 패키지 <code>fable</code>의 <code>reconcile(min_trace(method = "mint_shrink"))</code>로 쓰는 경우가 많다).</li>
+</ul>
+</section>
+<section id="비판적으로-읽기" class="level2">
+<h2 class="anchored" data-anchor-id="비판적으로-읽기">7. 비판적으로 읽기</h2>
+<p>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</p>
+<ul>
+<li><strong>“기본 예측보다 나쁘지 않다”는 조건부 보장이다.</strong> 기준이 W⁻¹ 가중 제곱오차 <em>합</em>이고, 실제 <span class="math inline">\(W_{h}\)</span>를 안다고 놓은 결과다. 추정한 <span class="math inline">\(W_{h}\)</span>를 쓰거나, 특정 계열 하나의 RMSE·MASE로 보면 개선이 보장되지 않는다. 실제로 표 8의 ARIMA 최상위(+0.5%)처럼 소폭 나빠지는 칸이 있다.</li>
+<li><strong>h &gt; 1에서 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정.</strong> 2,047계열 실험에서 긴 지평은 WLS_v가 이겼다. 다단계 오차 공분산을 1단계로 대신하는 단순화가 지평이 길수록 불리할 수 있다는 신호로 읽힌다.</li>
+<li><strong>오차 측도가 RMSE 하나다.</strong> 척도가 다른 계열의 RMSE를 평균하면 큰 계열이 결과를 좌우한다. 간헐 수요처럼 0이 많은 계열, 척도 독립 측도(MASE 등)에서의 성능은 이 논문만으로는 알 수 없다.</li>
+<li><strong>기본 예측이 불편하다는 가정.</strong> 간헐 수요에 Croston류를 쓰면 기본 예측이 ’수요율’이라 이 가정과 해석이 어긋날 수 있다. 음수 예측이 생기는 문제도 다루지 않는다(비음수 조정은 후속 연구 주제).</li>
+<li><strong>실증이 관광 한 영역이다.</strong> 계열 수(555)가 크고 신호가 뚜렷한 데이터다. 수천~수만 개의 희소한 품목 수준 계층에서도 같은 순위가 나온다는 근거는 아니다. 이후 문헌(Athanasopoulos 외 2024 리뷰, M5)이 이 일반화를 더 다룬다.</li>
+<li><strong>표본 크기와 BU.</strong> 3.2에서 T=60일 때 BU가 거의 MinT(Shrink)만큼 좋았다. 짧은 이력에서는 공분산 추정 이득이 줄어든다는 점을 실험 설계에 반영해야 한다.</li>
+</ul>
+</section>
+<section id="이-연재에-적용한-것" class="level2">
+<h2 class="anchored" data-anchor-id="이-연재에-적용한-것">이 연재에 적용한 것</h2>
+<p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
+<ul>
+<li><strong>적용한 것:</strong> MinT(수축)를 기본 정합으로 쓴다.</li>
+<li><strong>계획과 달라진 점:</strong> 없다.</li>
+<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. 칸마다 예측한 뒤 MinT 수축으로 합을 맞췄다. 그 결과 시험 기간 오차가 약효군 5.1%, 성분 3.2% 줄었고 검증 기간에도 같은 방향이었다. .</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 수축 추정(MinT Shrink)을 정리했다."</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-16"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [계층 정합]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>원문: Wickramasuriya, Athanasopoulos &amp; Hyndman, *Optimal forecast reconciliation for hierarchical and grouped time series through trace minimization*, JASA 114(526), 2019. <span class="co">[</span><span class="ot">doi.org/10.1080/01621459.2018.1448825</span><span class="co">](https://doi.org/10.1080/01621459.2018.1448825)</span> — 읽은 판본은 Monash 워킹페이퍼(2018-01-23판, 45쪽)이다.</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**문제**: 계층·그룹 시계열(전체 → 지역 → 품목처럼 합산 관계가 있는 계열 묶음)에서 계열마다 따로 예측하면 합이 맞지 않는다(incoherent). 이를 맞추는 기존 방법(상향식 BU, 하향식 TD, OLS 조정)은 계열 사이의 **오차 상관**을 쓰지 못했다.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**핵심 아이디어**: 조정된 예측 오차의 분산 합(=공분산행렬의 trace)을 **불편성 조건 아래에서 최소화**하는 조정행렬 P를 구한다. 이것이 **MinT**(minimum trace)다.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**해**: $P = (S'W_h^{-1}S)^{-1} S'W_h^{-1}$. 여기서 $W_{h}$는 *기본(base) 예측 오차*의 공분산행렬이다. 기존 GLS 해와 모양은 같지만, GLS가 요구하던 식별 불가능한 행렬 대신 **추정 가능한 $W_{h}$**를 쓴다는 점이 핵심이다.</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$W_{h}$ 추정**: OLS(항등행렬), WLS\_v(잔차 분산 대각), WLS\_s(구조 기반 대각), MinT(Sample)(표본공분산), **MinT(Shrink)**(표본공분산을 대각 쪽으로 수축) 다섯 가지를 비교한다.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**결과**: 5종의 시뮬레이션과 호주 국내관광 555계열 실증에서 **MinT(Shrink)가 대체로 가장 정확**했다. BU는 집계 수준에서 크게 손해를 봤고, 계열 길이가 계열 수보다 짧으면 MinT(Sample)는 아예 계산이 안 된다.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. 배경: 왜 MinT가 필요했나</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>관광청, 소매 체인, 제약 유통처럼 **여러 수준에서 동시에 예측이 필요한 조직**은 "전체 합 = 하위 합"이 맞는 예측(coherent forecast)을 원한다. 국가 수준 계획과 지역 수준 계획이 서로 모순되면 의사결정이 어긋나기 때문이다.</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>기존 접근은 크게 셋이었다.</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 방법 <span class="pp">|</span> 방식 <span class="pp">|</span> 약점 <span class="pp">|</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 상향식(BU) <span class="pp">|</span> 최하위 계열만 예측해서 더한다 <span class="pp">|</span> 최하위는 잡음이 커서 계절성·추세를 놓친다 <span class="pp">|</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 하향식(TD) <span class="pp">|</span> 최상위만 예측하고 비율로 나눈다 <span class="pp">|</span> 기본 예측이 불편이어도 각 수준에 **편향**이 생긴다 <span class="pp">|</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 최적결합(OLS) <span class="pp">|</span> 모든 수준을 예측한 뒤 회귀로 조정한다 (Hyndman 외 2011) <span class="pp">|</span> 오차가 서로 독립이고 분산이 같다고 가정한다 <span class="pp">|</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>Hyndman 외(2011)는 원래 **GLS**(일반화 최소제곱) 해를 제안했지만, 그 안의 공분산행렬 $\Sigma _{h}$를 실제로는 알 수 없어서 OLS로 대체했다. 이 논문은 바로 그 지점을 파고든다.</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\Sigma _{h}$는 "기본 예측과 조정 예측의 차이(coherency error)"의 공분산인데, 이 행렬은 **원리적으로 식별 불가능**하다. 저자들은 (I − SP)가 멱등행렬이고 계수(rank)가 m − n이라 역행렬이 없으므로 $\Sigma _{h}$를 복원할 수 없다는 것을 보인다.</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그리고 Hyndman 외(2011)가 **두 종류의 오차를 혼동했다**고 지적한다. 조정 예측의 *예측 오차* ẽ = y − ỹ와, 기본 예측의 *비정합 오차* ε̃ = ŷ − ỹ는 개념이 다르다.</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>저자들의 접근은 문제를 "조정된 예측 오차의 분산 합을 최소로 하는 불편 추정량 찾기"로 다시 세우는 것이다. 이렇게 하면 해에 들어가는 행렬이 **기본 예측 오차의 공분산 $W_{h}$**가 되고, 이것은 잔차로 추정할 수 있다. 시간 방향의 계층(월→분기→연)을 다루는 temporal hierarchy 연구(Athanasopoulos 외 2017)도 관련 흐름으로 소개한다.</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. 표기법과 MinT 정리</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.1 기본 틀: y = S·b</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$y_{t}$: 시점 t의 **모든 계열**(m개)을 쌓은 벡터. $b_{t}$: **최하위 계열**(n개)만 쌓은 벡터.</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>S: m × n **합산행렬**(summing matrix). 행 하나가 "어떤 최하위 계열들을 더하면 이 계열이 되는가"를 나타낸다.</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>예: 전체 1개 → A, B 2개 → AA, AB, AC, BA, BB 5개인 트리라면 n = 5, m = 8이고, S는 맨 위 행 <span class="sc">\[</span>1 1 1 1 1<span class="sc">\]</span>, 다음 두 행 <span class="sc">\[</span>1 1 1 0 0<span class="sc">\]</span>과 <span class="sc">\[</span>0 0 0 1 1<span class="sc">\]</span>, 그 아래 5×5 항등행렬로 이루어진다.</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>어떤 방법으로 만든 기본 예측 $\hat y _{T}$(h)든, **모든 선형 조정 방법**은 다음 한 줄로 쓸 수 있다.</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>\tilde y_T(h) = S P \hat y_T(h)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>P(n × m)는 기본 예측을 최하위 예측으로 "투영"하고, S가 그걸 다시 위로 더한다. 그래서 결과는 **구조상 반드시 합이 맞는다**.</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>BU: P = <span class="sc">\[</span>0 | $I_{n}$<span class="sc">\]</span> — 최하위 기본 예측만 골라낸다.</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>TD: P = <span class="sc">\[</span>p | 0<span class="sc">\]</span> — 최상위 예측을 비율 p로 나눠 준다.</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.2 불편성 조건</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>기본 예측이 불편(조건부 기댓값이 같음)하다고 하자. 이때 조정 예측도 불편하려면 **SPS = S**(동치로 PS = $I_{n}$)이어야 한다. TD는 이 조건을 만족하지 못하므로 편향이 생긴다.</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.3 Lemma 1: 조정 예측 오차의 분산</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>SPS = S인 어떤 P에 대해서도</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}<span class="co">[</span><span class="ot">y_{t+h} - \tilde y_t(h)</span><span class="co">]</span> = S P W_h P' S'</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>이다. $W_{h}$는 h단계 **기본 예측 오차의 공분산**이다. 증명은 간단하다: ẽ = ê + (I − SP)ŷ = SPê + (I − SP)y이고, y = Sb이므로 (I − SP)S = 0이 되어 ẽ = SPê가 남는다.</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>이 식은 정규성을 가정하면 **어떤 조정 방법이든 예측구간**을 만드는 데 쓸 수 있다(단 $W_{h}$의 좋은 추정이 필요하다).</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.4 Theorem 1: MinT 해</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>목표: SPS = S 조건에서 tr(S P $W_{h}$ P' S')를 최소화하는 P 찾기. 즉 **모든 계열의 오차 분산 합이 가장 작은 선형 불편 조정**이다. 해는</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>P = (S' W_h^{-1} S)^{-1} S' W_h^{-1}</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>이고, 계산이 더 싼 동치식이 있다.</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>P = J - J W_h U (U' W_h U)^{-1} U'</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>여기서 S' = <span class="sc">\[</span>C' $I_{n}$<span class="sc">\]</span>, J = <span class="sc">\[</span>0 | $I_{n}$<span class="sc">\]</span>, U' = <span class="sc">\[</span>$I_{q}$ −C<span class="sc">\]</span>, q = m − n(집계 계열 수, 논문 표기로는 m 위에 별표). 원식은 n×n, m×m 역행렬이 필요하지만 동치식은 **q×q 행렬 하나**만 뒤집으면 된다. 대부분의 응용에서 q &lt; n이라 대규모 계층에서 훨씬 빠르다.</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>증명의 뼈대: tr(S'S P W P') ≥ $\lambda _{min}$(S'S)·tr(P W P') ≥ tr(P W P')(S'S = C'C + I의 최소 고유값이 1 이상이므로)를 이용해 문제를 "PS = I에서 tr(P W P') 최소화"로 바꾸고, 이는 무어–펜로즈 역행렬로 유일하게 풀린다.</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.5 "기본 예측보다 나빠지지 않는다"</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>MinT 조정 예측은 다음 문제의 해이기도 하다: 합이 맞는 벡터들의 집합(U'y̌ = 0인 볼록집합) 안에서, 기본 예측과의 $W_{h}$⁻¹-가중 거리가 가장 가까운 점. 이것은 **사영(projection)**이므로 일반화 피타고라스 부등식(van Erven &amp; Cugliari 2014의 논리)에 의해, 실제값이 합 제약을 만족하는 한</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; (y − ŷ)' W⁻¹ (y − ŷ) ≥ (y − ỹ)' W⁻¹ (y − ỹ)</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>가 늘 성립한다. 즉 **W⁻¹ 가중 오차 기준으로는 조정 예측이 기본 예측보다 나쁠 수 없다**.</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.6 OLS와 BU는 MinT의 특수한 경우</span></span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>Hyndman 외(2011)는 OLS를 정당화하려고 "최하위 오차가 데이터처럼 더해진다"(오차 가법성, ê = S·â)고 가정했다. 이 경우 $W_{h}$ = S $V_{h}$ S'가 특이(singular)하고, 조정 오차 분산이 P와 무관해져 SPS = S인 **모든 P가 최소분산 해**가 된다. 무어–펜로즈 역행렬을 원식에 넣으면 OLS, 동치식에 넣으면 BU가 나온다. 즉 OLS와 BU는 같은 가정에서 나온 두 해일 뿐이다.</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. $W_{h}$를 어떻게 추정할까: 다섯 가지 선택지</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>MinT와 GLS의 차이는 **가운데 들어가는 공분산행렬 하나**다. GLS의 $\Sigma _{h}$는 식별이 안 되지만 MinT의 $W_{h}$는 식별은 된다. 다만 추정이 어렵다(특히 h &gt; 1). 논문은 다섯 가지를 비교한다. 모두 $W_{h}$ = $k_{h}$ × (무언가) 꼴이고, 상수 $k_{h}$는 점예측 계산에서는 약분되어 사라진다(예측구간에서는 중요).</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 이름 <span class="pp">|</span> $W_{h}$ <span class="pp">|</span> 가정·특징 <span class="pp">|</span></span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **OLS** <span class="pp">|</span> $k_{h}$ · I <span class="pp">|</span> 모든 계열 오차가 무상관·등분산. 현실에서는 성립 불가 <span class="pp">|</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **WLS\_v** (분산 스케일링) <span class="pp">|</span> $k_{h}$ · diag(Ŵ₁) <span class="pp">|</span> 1단계 표본내 잔차 분산만 대각에 쓴다. Hyndman, Lee &amp; Wang(2016)에서 이론적 근거 없이 쓰던 것 <span class="pp">|</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **WLS\_s** (구조 스케일링) | $k_{h}$ · Λ, Λ = diag(S·1) | 각 계열 아래 최하위 계열의 **개수**를 대각에 둔다. 최하위만 등분산·무상관이라 가정. **잔차가 없어도 쓸 수 있다**(예: 판단 예측) <span class="pp">|</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **MinT(Sample)** <span class="pp">|</span> $k_{h}$ · Ŵ₁ <span class="pp">|</span> 1단계 잔차의 표본공분산 전체. m &gt; T이거나 m이 T와 비슷하면 나쁘다 <span class="pp">|</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **MinT(Shrink)** <span class="pp">|</span> $k_{h}$ · Ŵ<span class="sc">\*</span>₁,D <span class="pp">|</span> Ŵ<span class="sc">\*</span>₁,D = λ·Ŵ₁,D + (1 − λ)·Ŵ₁. 비대각(공분산)을 0 쪽으로 수축하고 대각(분산)은 그대로 둔다 <span class="pp">|</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>MinT(Shrink)의 수축 강도 λ는 Schäfer &amp; Strimmer(2005) 방식으로 데이터에서 정한다.</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>\hat\lambda_D = \frac{\sum_{i \ne j} \widehat{\operatorname{Var}}(\hat r_{ij})}{\sum_{i \ne j} \hat r_{ij}^2}</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>$\hat r _{ij}$는 1단계 잔차의 표본 **상관**행렬 원소다. 상관 추정이 불안정할수록(분자가 클수록) 더 강하게 대각 쪽으로 당긴다.</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>중요한 실무 가정 하나: 모든 추정량은 **1단계 표본내 잔차**로 만들고, h &gt; 1에서도 $W_{h}$ ∝ Ŵ₁이라고 둔다. 이 가정의 영향은 아래 실험 해석에서 다시 나온다.</span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. 몬테카를로 실험: 언제 MinT가 이기는가</span></span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>다섯 가지 설계로 "상관 구조", "집계의 평활 효과", "계절성", "대규모 계층"을 각각 따로 시험한다. 표의 숫자는 모두 **기본 예측 대비 평균 RMSE 변화율(%)**이다. 음수면 조정이 개선했다는 뜻이다.</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.1 (3.1) 가장 단순한 계층: 상관의 효과</span></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>구조: 최하위 2개(A, B) → 전체 1개.</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>생성: 이변량 VAR(1). 동시점 오차 상관 ρ를 −0.8\~0.8로 조절. 파라미터 {α=0.8, β=0.4}와 {α=0.4, β=0.8}, $\sigma^2 _{A}$ = 2, $\sigma^2 _{B}$ = 4. 192개 관측 중 180개 학습, 12개 검증. 기본 예측은 자동 ARIMA.</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>관찰:</span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>최하위 두 계열의 오차 상관이 **음수일수록 전체 계열이 예측하기 쉬워진다**(서로 상쇄되어 평활). 상관이 −0.8에서 0.8로 갈수록 전체 RMSE가 거의 단조 증가한다.</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>최하위 RMSE는 상관의 절댓값이 커질수록 나빠지는 U자형이다. 단변량 모형이 다변량 동학을 못 잡기 때문으로 해석한다.</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>h=1, ρ=−0.8에서 MinT(Shrink)는 전체 수준 RMSE를 기본 예측보다 **약 30%** 낮췄다. 거의 모든 상관 범위에서 MinT가 상위권이었다.</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.2 (3.2) 7개 계열 계층: 상관 구조</span></span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>구조: 전체 → A, B → AA, AB, BA, BB (m = 7).</span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>생성: 최하위를 ARIMA(p,d,q)로 무작위 생성(p,q ∈ {0,1,2}, d ∈ {0,1}). 오차 공분산은 같은 부모끼리 강한 양의 상관, 다른 부모끼리 중간 양의 상관이 되도록 고정했다.</span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기본 예측은 일부러 **ETS**로 만든다(실제처럼 모형을 잘못 지정한 상황을 흉내). T = 60, 180, 300, 1000회 반복.</span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.3 (3.3) 집계의 평활 효과</span></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>같은 7계열 구조에 잡음항(ν, ω)을 더해 **최하위가 상위보다 훨씬 시끄럽게** 만든다(van Erven &amp; Cugliari 2014 설계). σ²₀=1, σ²₁=10, σ²₂=6.</span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>**표 2 발췌 (Average 행, 기본 대비 RMSE 변화 %)**</span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 방법 <span class="pp">|</span> 3.2 T=60 h=1 <span class="pp">|</span> 3.2 T=300 h=1 <span class="pp">|</span> 3.2 T=300 1–24 <span class="pp">|</span> 3.3 T=60 h=1 <span class="pp">|</span> 3.3 T=300 h=1 <span class="pp">|</span> 3.3 T=300 1–24 <span class="pp">|</span></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> BU <span class="pp">|</span> −4.1 <span class="pp">|</span> −2.3 <span class="pp">|</span> 0.1 <span class="pp">|</span> **+7.5** | **+7.1** <span class="pp">|</span> +1.0 <span class="pp">|</span></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OLS <span class="pp">|</span> −0.9 <span class="pp">|</span> −0.6 <span class="pp">|</span> −0.8 <span class="pp">|</span> −2.7 <span class="pp">|</span> −2.3 <span class="pp">|</span> −1.6 <span class="pp">|</span></span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WLS<span class="sc">\_</span>v <span class="pp">|</span> −3.5 <span class="pp">|</span> −2.2 <span class="pp">|</span> −1.1 <span class="pp">|</span> −3.4 <span class="pp">|</span> −3.0 <span class="pp">|</span> −1.5 <span class="pp">|</span></span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WLS<span class="sc">\_</span>s <span class="pp">|</span> −2.8 <span class="pp">|</span> −1.7 <span class="pp">|</span> −1.1 <span class="pp">|</span> −1.2 <span class="pp">|</span> −1.0 <span class="pp">|</span> −1.5 <span class="pp">|</span></span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MinT(Sample) <span class="pp">|</span> −2.4 <span class="pp">|</span> −3.4 <span class="pp">|</span> −0.8 <span class="pp">|</span> −3.1 <span class="pp">|</span> −3.8 <span class="pp">|</span> −1.6 <span class="pp">|</span></span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MinT(Shrink) <span class="pp">|</span> **−4.2** | **−3.5** | **−1.2** | **−4.3** | **−3.9** | **−1.8** <span class="pp">|</span></span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>3.2: MinT(Shrink)가 전반적으로 최고. MinT(Sample)는 표본이 커질수록 Shrink에 접근한다. 대각만 쓰는 방법 중에서는 WLS<span class="sc">\_</span>v가 h=1에서 가장 좋고 h&gt;1에서는 Shrink와 비슷하다. 저자들은 h=1만 비교하면($W_{h}$ ∝ Ŵ₁ 가정의 영향이 없음) **비대각 공분산을 수축 추정하는 것이 뚜렷한 이득**이라고 본다.</span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**BU는 표본이 작을 때(T=60) 강하다.** 공분산 추정이 불안정하기 때문이다. 최하위에서는 BU가 개선 여지가 없어 0.0이다.</span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>3.3: 최하위가 시끄러우면 **BU는 크게 손해**(전체 수준 h=1에서 +42.8\~+51.4%). MinT(Shrink)가 최고, WLS<span class="sc">\_</span>v가 둘째.</span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.4 (3.4) 계절 데이터</span></span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기본 구조시계열 모형(추세 + 분기 계절 s=4 + ARIMA 오차)으로 최하위 생성, 500회 반복. 기본 예측은 ARIMA와 ETS 두 가지.</span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>모든 조정 방법이 두 기본 예측 모두를 개선했다. **MinT(Shrink)가 일관되게 가장 큰 개선**. MinT(Sample)는 T=300에서 좋다.</span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ETS 기본 예측이 ARIMA보다 원래 더 정확했다. 그런데 ARIMA처럼 **모형 오지정이 심할 때 MinT 계열의 보정 효과가 특히 크다**. 예: ARIMA, T=300, 1–24 평균에서 MinT(Shrink) −53.0%, MinT(Sample) −52.6%, BU −5.5%. ETS에서는 MinT(Shrink) −4.7%, WLS<span class="sc">\_</span>v −4.6%.</span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>이 설계에서 BU는 기본 예측을 개선하지 못했다(ARIMA T=60 평균 +4.9%).</span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.5 (3.5) 대규모 계층 (2,047계열)</span></span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>5단계, 최하위 1,536개를 4개씩 묶어 384 → 96 → 24 → 6 → 1. 상관 구조와 "상위일수록 신호 대 잡음비가 높음"을 함께 반영(부록 B: 같은 부모 자식끼리 블록 상관 0.3\~0.8, 상쇄형 잡음항).</span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>T = 180, 마지막 18개 검증, 200회 반복. T &lt; m이라 표본공분산이 양정치가 아니어서 **MinT(Sample)는 제외**했다.</span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a>**표 5 발췌 (Average 행, %)**</span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 방법 <span class="pp">|</span> ARIMA h=1 <span class="pp">|</span> ARIMA 1–16 <span class="pp">|</span> ETS h=1 <span class="pp">|</span> ETS 1–16 <span class="pp">|</span></span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> BU <span class="pp">|</span> +5.4 <span class="pp">|</span> −5.1 <span class="pp">|</span> +5.1 <span class="pp">|</span> −3.1 <span class="pp">|</span></span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OLS <span class="pp">|</span> −0.7 <span class="pp">|</span> +2.1 <span class="pp">|</span> −0.5 <span class="pp">|</span> +2.2 <span class="pp">|</span></span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WLS<span class="sc">\_</span>v <span class="pp">|</span> −1.8 <span class="pp">|</span> **−6.0** | −1.1 | **−4.6** <span class="pp">|</span></span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WLS<span class="sc">\_</span>s <span class="pp">|</span> −1.8 <span class="pp">|</span> −5.3 <span class="pp">|</span> −1.1 <span class="pp">|</span> −3.9 <span class="pp">|</span></span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MinT(Shrink) <span class="pp">|</span> **−2.9** | −4.0 | **−2.3** <span class="pp">|</span> −3.0 <span class="pp">|</span></span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>짧은 지평(h=1, 1–4)은 **MinT(Shrink)**, 긴 지평(1–8, 1–16)은 **WLS\_v**가 최고. BU는 h=1\~4에서 큰 손해(최상위 h=1 +63.3%).</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>긴 지평에서 Shrink가 밀리는 것은 $W_{h}$ ∝ Ŵ₁ 가정의 한계로 읽을 수 있다(이 해석은 해설자의 것이다).</span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. 실증: 호주 국내관광 555계열</span></span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.1 데이터와 구조</span></span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>측정치: **방문객 숙박일수**(visitor nights). National Visitor Survey(15세 이상 약 12만 명 전화조사). 월별, 1998-01 \~ 2016-12.</span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>지리 계층: 호주 1 → 주 7 → 존 27 → 지역 76 = 111계열.</span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>여행 목적 4종(휴가, 친지 방문 VFR, 업무, 기타)으로 교차 그룹화하면 **총 555계열**(지리 111 + 지리×목적 444)이 된다. 이것은 트리 하나가 아니라 **그룹 구조**(지리와 목적 두 축이 교차)다.</span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>특징: 주도 주변에 숙박이 몰리고, 휴가·VFR은 같은 계절성을 보이지만 업무·기타는 다르다. 추세도 계열마다 제각각이다.</span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.2 평가 설계</span></span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>학습 창 96개월로 1\~12단계 기본 예측(자동 ARIMA, 자동 ETS)을 만들고 조정한다.</span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>창을 한 달씩 굴려 2016-11까지 반복: 1단계 예측 132개, 12단계 예측 121개.</span>
+<span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>계열당 관측 수(96)가 계열 수(555)보다 적어 **MinT(Sample)는 쓸 수 없었다**.</span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.3 결과 (표 8 발췌, 1–12 평균, 기본 대비 RMSE 변화 %)</span></span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 수준 <span class="pp">|</span> ARIMA BU <span class="pp">|</span> ARIMA MinT(Shrink) <span class="pp">|</span> ETS BU <span class="pp">|</span> ETS MinT(Shrink) <span class="pp">|</span></span>
+<span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 호주 전체 <span class="pp">|</span> +22.2 <span class="pp">|</span> +0.5 (OLS −1.3이 최고) <span class="pp">|</span> +6.0 <span class="pp">|</span> **−1.0** <span class="pp">|</span></span>
+<span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 주 <span class="pp">|</span> +7.0 <span class="pp">|</span> **−6.4** | +2.9 | **−1.6** <span class="pp">|</span></span>
+<span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 존 <span class="pp">|</span> +1.8 <span class="pp">|</span> **−7.0** | +0.9 | **−2.2** <span class="pp">|</span></span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 지역 <span class="pp">|</span> +0.5 <span class="pp">|</span> **−5.6** | −0.3 | **−2.7** <span class="pp">|</span></span>
+<span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 전체 × 목적 <span class="pp">|</span> +7.2 <span class="pp">|</span> **−12.4** | +5.1 | **−0.2** <span class="pp">|</span></span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 지역 × 목적(최하위) <span class="pp">|</span> 0.0 <span class="pp">|</span> **−3.7** | 0.0 | **−1.2** <span class="pp">|</span></span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MinT(Shrink)가 모든 수준에서 기본 예측을 개선**했고, 대부분 가장 정확했다. 예외는 ARIMA 기본 예측의 최상위 수준뿐(OLS가 최고).</span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>개선 폭은 **기본 예측이 덜 정확할수록 크다**(ARIMA &gt; ETS).</span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**BU가 가장 나빴다.** 거의 모든 수준·지평에서 기본 예측보다 RMSE가 늘었고, 상위 수준일수록 손해가 컸다.</span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.4 왜 BU가 지는가: 표 9</span></span>
+<span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a>마지막 학습 창에서 자동 선택된 모형의 구성을 보면 이유가 보인다.</span>
+<span id="cb1-221"><a href="#cb1-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-222"><a href="#cb1-222" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>  <span class="pp">|</span> 호주 <span class="pp">|</span> 주 <span class="pp">|</span> 존 <span class="pp">|</span> 지역 <span class="pp">|</span></span>
+<span id="cb1-223"><a href="#cb1-223" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-224"><a href="#cb1-224" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ARIMA 계절항 포함 비율 <span class="pp">|</span> 0.80 <span class="pp">|</span> 0.91 <span class="pp">|</span> 0.73 <span class="pp">|</span> 0.47 <span class="pp">|</span></span>
+<span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ARIMA 드리프트+계절 <span class="pp">|</span> 0.80 <span class="pp">|</span> 0.29 <span class="pp">|</span> 0.16 <span class="pp">|</span> 0.05 <span class="pp">|</span></span>
+<span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ETS 계절항 포함 비율 <span class="pp">|</span> 1.00 <span class="pp">|</span> 1.00 <span class="pp">|</span> 0.84 <span class="pp">|</span> 0.48 <span class="pp">|</span></span>
+<span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ETS 추세+계절 <span class="pp">|</span> 0.80 <span class="pp">|</span> 0.32 <span class="pp">|</span> 0.14 <span class="pp">|</span> 0.05 <span class="pp">|</span></span>
+<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a>최하위로 갈수록 계열이 시끄러워 **계절성·추세를 식별하지 못한다**(계절 포함 50% 미만, 추세+계절 5%). BU는 이 신호를 위에서 가져올 길이 없다. MinT·WLS·OLS는 **상위의 신호를 하위로, 하위의 정보를 상위로** 옮겨 준다. 그래서 가장 시끄러운 최하위에서도 개선이 나온다. 저자들은 조정이 계열 간 **공간 자기상관을 암묵적으로 모형화**하는 효과가 있다고도 설명한다.</span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a>마지막으로 ETS + MinT(Shrink)로 2017년 지역별 성장률 지도를 그려, 관광 당국이 성장·감소 지역을 한눈에 볼 수 있음을 보인다(그림 6).</span>
+<span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. 결론과 저자가 밝힌 한계</span></span>
+<span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Hyndman 외(2011)의 GLS 해는 **식별 문제 때문에 실제로는 계산할 수 없다**. MinT는 같은 모양의 해를 주되 추정 가능한 $W_{h}$를 쓰므로 **실행 가능한 GLS**가 된다.</span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>조정은 **기본 예측보다 나쁘지 않음이 보장**되므로(W⁻¹ 가중 기준), 저자들은 조정을 항상 쓰고 BU·TD처럼 정보 일부만 쓰는 방법은 피하라고 권한다.</span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>동치식(q×q 역행렬 하나) 덕분에 대규모 계층에도 쓸 수 있다.</span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>표본공분산은 대규모에서 양정치가 아니거나 잘 추정되지 않으므로 **수축 추정량이 실용적 기본값**이다.</span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>한계·향후 과제:</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>예측구간(Lemma 1)에 수축 추정량이 적절한지는 다음 논문으로 미뤘다. 상수 $k_{h}$도 구간에서는 중요하다.</span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>계층·그룹 구조 자체를 이용하는 더 나은 공분산 추정량이 있는지도 열린 문제다.</span>
+<span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>구현: R <span class="in">`hts`</span> 패키지(현재는 후속 패키지 <span class="in">`fable`</span>의 <span class="in">`reconcile(min_trace(method = "mint_shrink"))`</span>로 쓰는 경우가 많다).</span>
+<span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. 비판적으로 읽기</span></span>
+<span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</span>
+<span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**"기본 예측보다 나쁘지 않다"는 조건부 보장이다.** 기준이 W⁻¹ 가중 제곱오차 *합*이고, 실제 $W_{h}$를 안다고 놓은 결과다. 추정한 $W_{h}$를 쓰거나, 특정 계열 하나의 RMSE·MASE로 보면 개선이 보장되지 않는다. 실제로 표 8의 ARIMA 최상위(+0.5%)처럼 소폭 나빠지는 칸이 있다.</span>
+<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**h &gt; 1에서 $W_{h}$ ∝ Ŵ₁ 가정.** 2,047계열 실험에서 긴 지평은 WLS<span class="sc">\_</span>v가 이겼다. 다단계 오차 공분산을 1단계로 대신하는 단순화가 지평이 길수록 불리할 수 있다는 신호로 읽힌다.</span>
+<span id="cb1-250"><a href="#cb1-250" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**오차 측도가 RMSE 하나다.** 척도가 다른 계열의 RMSE를 평균하면 큰 계열이 결과를 좌우한다. 간헐 수요처럼 0이 많은 계열, 척도 독립 측도(MASE 등)에서의 성능은 이 논문만으로는 알 수 없다.</span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**기본 예측이 불편하다는 가정.** 간헐 수요에 Croston류를 쓰면 기본 예측이 '수요율'이라 이 가정과 해석이 어긋날 수 있다. 음수 예측이 생기는 문제도 다루지 않는다(비음수 조정은 후속 연구 주제).</span>
+<span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**실증이 관광 한 영역이다.** 계열 수(555)가 크고 신호가 뚜렷한 데이터다. 수천\~수만 개의 희소한 품목 수준 계층에서도 같은 순위가 나온다는 근거는 아니다. 이후 문헌(Athanasopoulos 외 2024 리뷰, M5)이 이 일반화를 더 다룬다.</span>
+<span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**표본 크기와 BU.** 3.2에서 T=60일 때 BU가 거의 MinT(Shrink)만큼 좋았다. 짧은 이력에서는 공분산 추정 이득이 줄어든다는 점을 실험 설계에 반영해야 한다.</span>
+<span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-255"><a href="#cb1-255" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
+<span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
+<span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** MinT(수축)를 기본 정합으로 쓴다.</span>
+<span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. 칸마다 예측한 뒤 MinT 수축으로 합을 맞췄다. 그 결과 시험 기간 오차가 약효군 5.1%, 성분 3.2% 줄었고 검증 기간에도 같은 방향이었다.</span>
+<span id="cb1-262"><a href="#cb1-262" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

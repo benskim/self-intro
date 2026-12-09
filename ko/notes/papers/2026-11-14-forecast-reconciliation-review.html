@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="합계 구조가 있는 시계열의 예측을 서로 맞추는 방법(상향식, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다.">
+
+<title>Athanasopoulos 외 2024: 예측 정합(Forecast Reconciliation) 리뷰 – Ben’s Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+<script>
+/* Keep navigation and language switching at the repository root.
+   - 왼쪽 메뉴는 지금 언어(ko/en)의 같은 페이지로 연결한다.
+   - KO/EN 전환은 같은 상대 경로의 반대 언어 페이지로 보낸다.
+     대응 페이지가 없는 경로(NO_COUNTERPART)는 그 언어의 목록 페이지로 보낸다.
+     그 밖의 경우에도 대상 페이지가 없으면(HEAD 404) 그 언어의 홈으로 보낸다. */
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    var meta = document.querySelector('meta[name="quarto:offset"]');
+    var root = new URL(meta ? meta.content : "./", location.href).pathname;
+    if (root.slice(-1) !== "/") root += "/";
+    var rel = location.pathname.slice(root.length);
+    if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+    var isKo = rel.indexOf("ko/") === 0;
+    var isEn = rel.indexOf("en/") === 0;
+    var page = (isKo || isEn) ? rel.slice(3) : rel;
+    if (!isKo && !isEn) page = "index.html";
+
+    // 한쪽 언어에만 있는 경로 접두어 → 반대 언어에서 보낼 페이지
+    var NO_COUNTERPART = {
+      en: { "subjects/": "subjects.html" },
+      ko: {}
+    };
+    function target(lang) {
+      var map = NO_COUNTERPART[lang];
+      for (var prefix in map) {
+        if (Object.prototype.hasOwnProperty.call(map, prefix) && page.indexOf(prefix) === 0) {
+          return root + lang + "/" + map[prefix];
+        }
+      }
+      return root + lang + "/" + page;
+    }
+
+    var leftNav = {
+      "Home": "index",
+      "Subjects": "subjects",
+      "Reports": "report",
+      "Projects": "projects",
+      "About": "experience"
+    };
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var label = a.textContent.trim();
+      if (label === "KO" || label === "EN") {
+        var lang = label === "KO" ? "ko" : "en";
+        a.href = target(lang) + location.hash;
+        if ((lang === "ko" && isKo) || (lang === "en" && isEn)) a.classList.add("active");
+        a.addEventListener("click", function (ev) {
+          if (!window.fetch) return;
+          ev.preventDefault();
+          var href = a.href;
+          fetch(href, { method: "HEAD" }).then(function (r) {
+            location.href = r.ok ? href : root + lang + "/index.html";
+          }).catch(function () { location.href = href; });
+        });
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(leftNav, label)) {
+        a.href = root + (isEn ? "en/" : "ko/") + leftNav[label] + ".html";
+      }
+    });
+  } catch (e) {}
+});
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Ben’s Notes</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/subjects.html"> 
+<span class="menu-text">Subjects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../ko/experience.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/benskim"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#한눈에-요약" id="toc-한눈에-요약" class="nav-link active" data-scroll-target="#한눈에-요약">한눈에 요약</a></li>
+  <li><a href="#왜-계층-예측인가" id="toc-왜-계층-예측인가" class="nav-link" data-scroll-target="#왜-계층-예측인가">왜 계층 예측인가</a></li>
+  <li><a href="#기본-설정-계층을-행렬로-쓰기" id="toc-기본-설정-계층을-행렬로-쓰기" class="nav-link" data-scroll-target="#기본-설정-계층을-행렬로-쓰기">기본 설정: 계층을 행렬로 쓰기</a>
+  <ul class="collapse">
+  <li><a href="#계층-구조와-그룹-구조" id="toc-계층-구조와-그룹-구조" class="nav-link" data-scroll-target="#계층-구조와-그룹-구조">계층 구조와 그룹 구조</a></li>
+  <li><a href="#합산-행렬-s" id="toc-합산-행렬-s" class="nav-link" data-scroll-target="#합산-행렬-s">합산 행렬 S</a></li>
+  <li><a href="#다른-표현-제약-행렬-c" id="toc-다른-표현-제약-행렬-c" class="nav-link" data-scroll-target="#다른-표현-제약-행렬-c">다른 표현: 제약 행렬 C</a></li>
+  <li><a href="#일관된coherent-예측" id="toc-일관된coherent-예측" class="nav-link" data-scroll-target="#일관된coherent-예측">일관된(coherent) 예측</a></li>
+  </ul></li>
+  <li><a href="#단일-수준-방법-정합-이전의-세계" id="toc-단일-수준-방법-정합-이전의-세계" class="nav-link" data-scroll-target="#단일-수준-방법-정합-이전의-세계">단일 수준 방법: 정합 이전의 세계</a>
+  <ul class="collapse">
+  <li><a href="#상향식-vs-하향식-논쟁" id="toc-상향식-vs-하향식-논쟁" class="nav-link" data-scroll-target="#상향식-vs-하향식-논쟁">상향식 vs 하향식 논쟁</a></li>
+  </ul></li>
+  <li><a href="#예측-정합-모든-수준을-함께-쓰는-방법" id="toc-예측-정합-모든-수준을-함께-쓰는-방법" class="nav-link" data-scroll-target="#예측-정합-모든-수준을-함께-쓰는-방법">예측 정합: 모든 수준을 함께 쓰는 방법</a>
+  <ul class="collapse">
+  <li><a href="#뿌리는-국민계정이다" id="toc-뿌리는-국민계정이다" class="nav-link" data-scroll-target="#뿌리는-국민계정이다">뿌리는 국민계정이다</a></li>
+  <li><a href="#첫-시도-모든-방법은-sg로-쓸-수-있다" id="toc-첫-시도-모든-방법은-sg로-쓸-수-있다" class="nav-link" data-scroll-target="#첫-시도-모든-방법은-sg로-쓸-수-있다">첫 시도: 모든 방법은 SG로 쓸 수 있다</a></li>
+  <li><a href="#가중을-주자-wls" id="toc-가중을-주자-wls" class="nav-link" data-scroll-target="#가중을-주자-wls">가중을 주자: WLS</a></li>
+  <li><a href="#mint-오차-분산의-합을-최소화" id="toc-mint-오차-분산의-합을-최소화" class="nav-link" data-scroll-target="#mint-오차-분산의-합을-최소화">MinT: 오차 분산의 합을 최소화</a></li>
+  <li><a href="#실전의-어려움-w를-어떻게-추정하나" id="toc-실전의-어려움-w를-어떻게-추정하나" class="nav-link" data-scroll-target="#실전의-어려움-w를-어떻게-추정하나">실전의 어려움: W를 어떻게 추정하나</a></li>
+  <li><a href="#다른-최적화-관점" id="toc-다른-최적화-관점" class="nav-link" data-scroll-target="#다른-최적화-관점">다른 최적화 관점</a></li>
+  <li><a href="#제약을-더하기" id="toc-제약을-더하기" class="nav-link" data-scroll-target="#제약을-더하기">제약을 더하기</a></li>
+  </ul></li>
+  <li><a href="#ml베이지안내장형-접근" id="toc-ml베이지안내장형-접근" class="nav-link" data-scroll-target="#ml베이지안내장형-접근">ML·베이지안·내장형 접근</a>
+  <ul class="collapse">
+  <li><a href="#머신러닝과-정규화" id="toc-머신러닝과-정규화" class="nav-link" data-scroll-target="#머신러닝과-정규화">머신러닝과 정규화</a></li>
+  <li><a href="#베이지안-접근" id="toc-베이지안-접근" class="nav-link" data-scroll-target="#베이지안-접근">베이지안 접근</a></li>
+  <li><a href="#처음부터-일관된-예측-만들기" id="toc-처음부터-일관된-예측-만들기" class="nav-link" data-scroll-target="#처음부터-일관된-예측-만들기">처음부터 일관된 예측 만들기</a></li>
+  </ul></li>
+  <li><a href="#시간-계층과-교차시간-정합" id="toc-시간-계층과-교차시간-정합" class="nav-link" data-scroll-target="#시간-계층과-교차시간-정합">시간 계층과 교차시간 정합</a>
+  <ul class="collapse">
+  <li><a href="#시간-집계의-역사" id="toc-시간-집계의-역사" class="nav-link" data-scroll-target="#시간-집계의-역사">시간 집계의 역사</a></li>
+  <li><a href="#시간-정합" id="toc-시간-정합" class="nav-link" data-scroll-target="#시간-정합">시간 정합</a></li>
+  <li><a href="#교차시간-정합" id="toc-교차시간-정합" class="nav-link" data-scroll-target="#교차시간-정합">교차시간 정합</a></li>
+  </ul></li>
+  <li><a href="#확률적-정합-구간과-분포까지-맞추기" id="toc-확률적-정합-구간과-분포까지-맞추기" class="nav-link" data-scroll-target="#확률적-정합-구간과-분포까지-맞추기">확률적 정합: 구간과 분포까지 맞추기</a></li>
+  <li><a href="#적용-분야와-소프트웨어" id="toc-적용-분야와-소프트웨어" class="nav-link" data-scroll-target="#적용-분야와-소프트웨어">적용 분야와 소프트웨어</a>
+  <ul class="collapse">
+  <li><a href="#주요-적용-분야" id="toc-주요-적용-분야" class="nav-link" data-scroll-target="#주요-적용-분야">주요 적용 분야</a></li>
+  <li><a href="#소프트웨어" id="toc-소프트웨어" class="nav-link" data-scroll-target="#소프트웨어">소프트웨어</a></li>
+  </ul></li>
+  <li><a href="#남은-과제" id="toc-남은-과제" class="nav-link" data-scroll-target="#남은-과제">남은 과제</a></li>
+  <li><a href="#이-연재에-적용한-것" id="toc-이-연재에-적용한-것" class="nav-link" data-scroll-target="#이-연재에-적용한-것">이 연재에 적용한 것</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Athanasopoulos 외 2024: 예측 정합(Forecast Reconciliation) 리뷰</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
+  <div class="quarto-categories">
+    <div class="quarto-category">계층 정합</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    합계 구조가 있는 시계열의 예측을 서로 맞추는 방법(상향식, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 11월 14일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>원문: Athanasopoulos, Hyndman, Kourentzes, Panagiotelis (2024). Forecast reconciliation: A review. International Journal of Forecasting 40(2), 430–456. <a href="https://doi.org/10.1016/j.ijforecast.2023.10.010">doi.org/10.1016/j.ijforecast.2023.10.010</a> (CC BY 오픈액세스)</p>
+<section id="한눈에-요약" class="level2">
+<h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
+<p>합계 구조가 있는 시계열을 따로따로 예측하면 숫자가 서로 맞지 않는다. 예측 정합은 모든 수준의 예측을 먼저 만든 뒤, 합계 제약을 지키도록 한꺼번에 조정하는 방법이다. 이 논문은 지난 15년간 이 분야의 흐름을 정리한 리뷰다.</p>
+<ol type="1">
+<li><strong>핵심 수식은 하나다.</strong> 정합된 예측 = S × G × (기본 예측). 상향식·하향식·OLS·MinT는 모두 G를 어떻게 고르느냐의 차이다.</li>
+<li><strong>MinT가 이론적 표준이다.</strong> 정합 예측 오차 분산의 합을 최소화하며, OLS·WLS는 그 특수한 경우다.</li>
+<li><strong>이론과 현실의 차이는 공분산 추정에서 생긴다.</strong> 시계열이 짧으면 공분산 추정 오차 때문에 MinT가 흔들리고, 추정이 필요 없는 구조 가중(structural scaling)이 의외로 잘 작동한다.</li>
+<li><strong>제약을 더할 수 있다.</strong> 음수 금지, 특정 예측 고정(예: 최상위 예측 유지) 같은 조건을 넣는 방법이 있다.</li>
+<li><strong>시간 축으로도 확장된다.</strong> 월→분기→연 같은 시간 계층, 그리고 품목과 시간을 함께 묶는 교차시간 계층이 있다. 정확도 개선은 주로 시간 쪽에서 나왔다.</li>
+<li><strong>확률 예측과 ML로 넓어지는 중이다.</strong> 다만 확률적 정합의 이론(구간 커버리지 등)은 아직 열려 있다.</li>
+<li><strong>평가가 숙제다.</strong> RMSE·MAE 같은 범용 지표는 정합의 가치를 제대로 반영하지 못하고, 정합이 모든 수준을 동시에 개선하지도 않는다.</li>
+</ol>
+</section>
+<section id="왜-계층-예측인가" class="level2">
+<h2 class="anchored" data-anchor-id="왜-계층-예측인가">왜 계층 예측인가</h2>
+<p>합산 구조는 어디에나 있다. 지역별 관광 수요를 더하면 전국 수요가 되고, 품목(SKU)별 매출을 더하면 총매출이 된다. GDP는 구성 항목의 합이고, 분기 데이터를 더하면 연간 데이터가 된다.</p>
+<p>가장 단순한 예는 X, Y, 그리고 Z = X + Y다. 세 계열을 따로 예측하면, 다른 모델을 쓰거나 다른 부서가 예측했기 때문에 X 예측 + Y 예측 ≠ Z 예측이 되기 쉽다. 함께 예측해도 합이 맞는 경우는 드물다. 그래서 두 질문이 생긴다.</p>
+<ul>
+<li><strong>질문 1</strong>: 예측을 알려진 합계 구조에 맞게 조정하는 가장 좋은 방법은 무엇인가?</li>
+<li><strong>질문 2</strong>: 그렇게 조정하면 예측이 더 정확해지는가?</li>
+</ul>
+<p>이 분야는 최근 10년간 빠르게 성장했다. Google Scholar 검색 건수와 국제예측학회(ISF) 초록 집계 모두 증가세다. 산업계에서도 Amazon, IMF, BNY Mellon, IBM, Huawei, H&amp;M, Volkswagen 등이 쓰고 있고, SAP·SAS·ForecastPro 같은 상용 소프트웨어와 R·Python 패키지에도 구현돼 있다. M5 대회와 GEFCom(에너지 예측 대회)도 계층 데이터를 다뤘다.</p>
+<p>이 리뷰는 기본 예측을 만드는 모델 자체는 다루지 않는다. 기본 예측이 주어졌을 때 그것을 어떻게 일관되게 만드는지에 집중한다.</p>
+</section>
+<section id="기본-설정-계층을-행렬로-쓰기" class="level2">
+<h2 class="anchored" data-anchor-id="기본-설정-계층을-행렬로-쓰기">기본 설정: 계층을 행렬로 쓰기</h2>
+<section id="계층-구조와-그룹-구조" class="level3">
+<h3 class="anchored" data-anchor-id="계층-구조와-그룹-구조">계층 구조와 그룹 구조</h3>
+<p>계층 시계열은 알려진 선형 제약을 지키는 다변량 시계열이다. 논문의 예시는 2단 계층이다. 전체(Total) 아래에 A·B·C가 있고, 각각 아래에 AA·AB, BA·BB, CA·CB가 있다. 시계열은 모두 10개(n = 10)이고, 그중 가장 잘게 쪼갠 최하위 계열이 6개(nb = 6), 합산 계열이 4개(na = 4)다.</p>
+<ul>
+<li><strong>계층(hierarchical) 구조</strong>: 가지가 한 방향으로만 나뉜다. 지역 → 시·도 → 시·군·구처럼 중첩된다.</li>
+<li><strong>그룹(grouped) 구조</strong>: 속성이 교차한다. 최하위 계열 AX, AY, BX, BY, CX, CY를 A·B·C로도, X·Y로도 묶을 수 있다. 합산 경로가 하나로 정해지지 않으며, 두 계층 나무를 합친 것으로 볼 수 있다.</li>
+</ul>
+<p>논문은 편의상 둘을 모두 ’계층 시계열’이라 부르고, 차이가 중요할 때만 구분한다.</p>
+</section>
+<section id="합산-행렬-s" class="level3">
+<h3 class="anchored" data-anchor-id="합산-행렬-s">합산 행렬 S</h3>
+<p>시점 t의 최하위 계열을 벡터 b, 합산 계열을 a라 하면 a = A b다. A는 어떤 최하위 계열이 어느 합산 계열에 더해지는지 적은 0/1 행렬이다. 전체 계열 y는 다음처럼 쓴다.</p>
+<p><span class="math display">\[
+y_t = S b_t, \qquad S = \begin{bmatrix} A \\ I_{n_b} \end{bmatrix}
+\]</span></p>
+<p>예시 계층에서 A는 4×6 행렬이다. 첫 행(전체)은 모두 1이고, 둘째 행(A)은 앞 두 칸만 1이다.</p>
+<p><span class="math display">\[
+A = \begin{bmatrix} 1&amp;1&amp;1&amp;1&amp;1&amp;1 \\ 1&amp;1&amp;0&amp;0&amp;0&amp;0 \\ 0&amp;0&amp;1&amp;1&amp;0&amp;0 \\ 0&amp;0&amp;0&amp;0&amp;1&amp;1 \end{bmatrix}
+\]</span></p>
+</section>
+<section id="다른-표현-제약-행렬-c" class="level3">
+<h3 class="anchored" data-anchor-id="다른-표현-제약-행렬-c">다른 표현: 제약 행렬 C</h3>
+<p>같은 구조를 ’0이 되어야 하는 식’으로도 쓸 수 있다. C = [I −A]로 두면 C y = 0이다. 이 표현이 계산에 더 편할 때가 많다. 계열 순서는 자유롭게 바꿔도 되고, S·A·C의 원소가 0과 ±1일 필요도 없다. 비율 같은 임의의 실수를 넣어도 된다. 그래서 이 방법들은 ’계층’도 ’시계열’도 아닌 일반적인 선형 제약 문제에도 쓸 수 있다.</p>
+</section>
+<section id="일관된coherent-예측" class="level3">
+<h3 class="anchored" data-anchor-id="일관된coherent-예측">일관된(coherent) 예측</h3>
+<p>S의 열들이 펼치는 공간을 <strong>정합 공간(coherent subspace)</strong> 이라 한다. 데이터가 이 제약을 지키는 성질을 <strong>일관성(coherence)</strong> 이라 부른다. 예측이 이 공간 안에 있으면 일관된 예측이다. 가장 단순한 계층(전체 = A + B)에서는 3차원 공간 안의 2차원 평면이 정합 공간이다.</p>
+<p>현실 데이터는 측정 오차나 집계 방식 차이로 합이 정확히 맞지 않을 수 있다. Pritularga 등(2021)은 이를 위해 통계적 불일치 항 δ를 더하자고 제안했다(y = S b + δ). 데이터가 완벽하면 δ는 0이다. 이 불일치를 별도 시계열로 계층에 넣은 사례도 있다.</p>
+</section>
+</section>
+<section id="단일-수준-방법-정합-이전의-세계" class="level2">
+<h2 class="anchored" data-anchor-id="단일-수준-방법-정합-이전의-세계">단일 수준 방법: 정합 이전의 세계</h2>
+<p>전통적으로는 한 수준만 골라 예측하고, 나머지 수준은 그 예측을 더하거나 나눠서 채웠다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>하는 일</th>
+<th>장점</th>
+<th>약점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>상향식(bottom-up)</td>
+<td>최하위를 예측해 위로 더함</td>
+<td>집계로 인한 정보 손실이 없음</td>
+<td>최하위 데이터는 잡음이 많고 간헐적일 수 있음</td>
+</tr>
+<tr class="even">
+<td>하향식(top-down)</td>
+<td>최상위 하나만 예측해 비율로 나눔</td>
+<td>예측할 계열이 하나</td>
+<td>정보 손실이 크고, 그룹 구조에서는 나누는 경로가 여럿. 최상위 예측이 불편향이어도 편향이 생길 수 있음</td>
+</tr>
+<tr class="odd">
+<td>중간식(middle-out)</td>
+<td>중간 수준을 예측해 위로 더하고 아래로 나눔</td>
+<td>두 방식의 절충</td>
+<td>여전히 한 수준의 정보만 씀</td>
+</tr>
+</tbody>
+</table>
+<p>공통 한계는 두 가지다. 첫째, 한 수준의 정보만 쓰고 다른 수준의 유용한 정보는 버린다. 둘째, 계층 전체가 소수의 예측 모델에 묶여 있어 그 모델이 나쁘면 전체가 나빠진다. Kourentzes 등(2017)은 데이터 생성 과정을 완전히 알아도 추정 오차 때문에 다른 수준의 예측 품질이 크게 떨어질 수 있음을 보였다.</p>
+<section id="상향식-vs-하향식-논쟁" class="level3">
+<h3 class="anchored" data-anchor-id="상향식-vs-하향식-논쟁">상향식 vs 하향식 논쟁</h3>
+<p>정합 개념이 나오기 전 문헌은 대부분 둘 중 무엇이 나은지를 비교했다.</p>
+<ul>
+<li><strong>상향식 지지</strong>: 1960~70년대 경제학 연구들은 집계로 잃는 정보가 크다고 보았다. 기업 부문별 실적으로 예측하면 기업 전체 데이터보다 정확했다는 결과, 전화 수요, 18개국 GDP 성장률, 홍콩 입국자 수 등에서 상향식이 나았다는 연구가 이어졌다. 1만 5천 개 인공 계층 실험에서는 최하위 두 계열의 상관이 높을수록 상향식이 더 정확했다.</li>
+<li><strong>하향식 지지</strong>: 최하위 데이터가 오류가 많으면 하향식이 나을 수 있다는 주장, 잡음이 많은 지리 시계열 사례, 과거 비율 대신 ’예측 비율’로 나누는 새 하향식 방법(Athanasopoulos 등 2009) 등이 있다.</li>
+<li><strong>조건부 결론</strong>: 최하위 계열 간 상관 구조, 예측 기간, 판매시점(POS) 데이터 공유 여부, 데이터 생성 과정에 따라 우열이 바뀐다는 연구가 많다. 어느 쪽도 미리 정답으로 정할 수 없다는 결론이 우세했다.</li>
+</ul>
+<p>두 방식의 장점을 합친 방법이 필요하다는 요구가 커졌다. 처음에는 두 예측을 단순 평균하자는 제안이 나왔고, 이 요구를 본격적으로 해결한 것이 Hyndman 등(2011)과 Athanasopoulos 등(2009)의 <strong>예측 정합</strong> 개념이다.</p>
+</section>
+</section>
+<section id="예측-정합-모든-수준을-함께-쓰는-방법" class="level2">
+<h2 class="anchored" data-anchor-id="예측-정합-모든-수준을-함께-쓰는-방법">예측 정합: 모든 수준을 함께 쓰는 방법</h2>
+<section id="뿌리는-국민계정이다" class="level3">
+<h3 class="anchored" data-anchor-id="뿌리는-국민계정이다">뿌리는 국민계정이다</h3>
+<p>최소제곱 정합은 예측보다 훨씬 먼저 국민계정에서 쓰였다. 1940년대 Stone 등은 생산·소득·자본 거래로 나뉜 국민계정을 모든 수준에서 앞뒤가 맞게 추정하는 문제를 연립방정식으로 세웠다. 이 작업은 Richard Stone의 1984년 노벨경제학상의 토대가 됐다. Byron(1978, 1979)은 이를 제약이 있는 일반화 최소제곱(GLS) 문제로 정리했다. 원래 추정치를 ŷ라 하면, 제약 C y = 0을 지키면서 ŷ에 가장 가까운 y를 찾는다.</p>
+<p><span class="math display">\[
+\tilde{y} = \arg\min_y (y-\hat{y})' W^{-1} (y-\hat{y}) \quad \text{s.t. } C y = 0
+\]</span></p>
+<p><span class="math display">\[
+\tilde{y} = M \hat{y}, \qquad M = I - W C' (C W C')^{-1} C
+\]</span></p>
+<p>같은 아이디어는 통계청의 계절조정 시계열(조정 후 합이 깨지는 문제), 월·분기 추정치를 연간에 맞추는 시간 정합, 화학 공정 측정값 보정, 도로 제약을 받는 차량 위치 추적에도 쓰였다.</p>
+</section>
+<section id="첫-시도-모든-방법은-sg로-쓸-수-있다" class="level3">
+<h3 class="anchored" data-anchor-id="첫-시도-모든-방법은-sg로-쓸-수-있다">첫 시도: 모든 방법은 SG로 쓸 수 있다</h3>
+<p>예측 분야에서 처음 최소제곱 정합을 쓴 것은 Roman Ahmed의 2009년 박사논문이고, 그 핵심이 Hyndman 등(2011)으로 출간됐다. 첫 번째 통찰은 기존의 상향식·중간식·하향식이 모두 아래 한 식으로 표현된다는 것이다.</p>
+<p><span class="math display">\[
+\tilde{y}_h = S G_h \hat{y}_h
+\]</span></p>
+<ul>
+<li>ŷ는 모든 계열의 <strong>기본 예측</strong>(서로 맞지 않을 수 있음), ỹ는 <strong>정합된 예측</strong>이다.</li>
+<li>G는 기본 예측을 최하위 수준으로 옮기는 행렬이다. 즉 모든 기본 예측을 조합해 최하위 예측을 만드는 ‘예측 결합’ 장치다.</li>
+<li>S는 그 최하위 예측을 다시 위로 더해 전체를 일관되게 만든다.</li>
+<li>상향식이면 G = [0 I], 즉 최하위 기본 예측만 고른다. 하향식이면 G의 첫 열에 비율이 들어가고 나머지는 0이다.</li>
+</ul>
+<p>기본 예측이 불편(unbiased)이고 SGS = S이면 정합 예측도 불편이다. 하향식은 일반적으로 이 조건을 만족하지 못한다.</p>
+<p>최적의 G를 찾기 위해 Hyndman 등(2011)은 문제를 회귀로 세웠다(ŷ = Sβ + ε). 오차 공분산 V를 알면 GLS 해가 나오지만 V는 알 수 없다(나중에 식별 불가능함이 증명됨). 특정 조건에서는 V를 단위행렬로 바꾼 <strong>OLS 정합</strong>, G = (S′S)⁻¹S′가 된다. 대규모 계층을 위한 희소 행렬 계산도 함께 제안했다. 첫 적용은 호주 국내 관광 데이터였고(Athanasopoulos 등 2009), 이 데이터는 이후 정합 연구의 표준 벤치마크가 됐다. R 패키지 hts가 2010년 공개되면서 방법론 논문 출간 전부터 산업계에 퍼졌다.</p>
+</section>
+<section id="가중을-주자-wls" class="level3">
+<h3 class="anchored" data-anchor-id="가중을-주자-wls">가중을 주자: WLS</h3>
+<p>OLS는 합산 계열과 최하위 계열, 좋은 예측과 나쁜 예측을 모두 똑같이 취급한다는 약점이 있다. Hyndman 등(2016)은 각 계열을 기본 예측 오차 분산의 역수로 가중하는 <strong>WLS(분산 가중, variance scaling)</strong> 를 제안했다. 이 논문은 정합이 그룹 구조에도 그대로 적용됨을 처음 명시하기도 했다.</p>
+</section>
+<section id="mint-오차-분산의-합을-최소화" class="level3">
+<h3 class="anchored" data-anchor-id="mint-오차-분산의-합을-최소화">MinT: 오차 분산의 합을 최소화</h3>
+<p>Wickramasuriya 등(2019)은 회귀가 아닌 최적화 관점을 취했다. 정합 예측 오차의 공분산 행렬 대각합, 즉 <strong>모든 정합 예측 오차 분산의 합</strong>을 최소화하는 G를 구했고, 이를 MinT(Minimum Trace)라 불렀다.</p>
+<p><span class="math display">\[
+G_h = (S' W_h^{-1} S)^{-1} S' W_h^{-1}, \qquad W_h = \mathrm{Var}(y_{T+h} - \hat{y}_h)
+\]</span></p>
+<p>W는 기본 예측 오차의 공분산이다. MinT는 GLS와 같고, OLS와 WLS는 그 특수한 경우다. 계산이 더 빠른 동치 표현은 M = I − WC′(CWC′)⁻¹C이며, n×n 대신 na×na 행렬만 역행렬을 구하면 된다. 이 식은 Byron의 국민계정 해법과 같다.</p>
+</section>
+<section id="실전의-어려움-w를-어떻게-추정하나" class="level3">
+<h3 class="anchored" data-anchor-id="실전의-어려움-w를-어떻게-추정하나">실전의 어려움: W를 어떻게 추정하나</h3>
+<p>MinT의 난관은 W 추정이다. 기본 모델 잔차의 표본 공분산으로 1단계 앞 W₁을 추정할 수 있지만, 계열 수가 관측 길이보다 많으면(n &gt; T, 실제 계층에서 흔함) 추정이 매우 부정확하거나 역행렬이 없다. 대안은 다음과 같다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>W 선택</th>
+<th>방법</th>
+<th>추정 필요</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>단위행렬</td>
+<td>OLS</td>
+<td>없음</td>
+<td>모든 계열 동일 가중</td>
+</tr>
+<tr class="even">
+<td>구조 가중(structural scaling)</td>
+<td>대각 원소를 각 행이 포함하는 최하위 계열 수에 비례</td>
+<td>없음</td>
+<td>최하위 계열이 서로 독립이고 분산이 같다고 가정. 구조만 보고 정함</td>
+</tr>
+<tr class="odd">
+<td>분산 가중</td>
+<td>WLS, W의 대각만 사용</td>
+<td>분산만</td>
+<td>계열별 예측 품질 반영</td>
+</tr>
+<tr class="even">
+<td>축소(shrinkage)</td>
+<td>MinT-shrink, 비대각을 0 쪽으로 축소</td>
+<td>공분산</td>
+<td>표준 권장. <span class="math inline">\(W_{h}\)</span>는 W₁의 상수배로 근사(점예측에서는 상수가 상쇄됨)</td>
+</tr>
+<tr class="odd">
+<td>표본 공분산</td>
+<td>MinT-sample</td>
+<td>공분산 전체</td>
+<td>시계열이 길 때만 안정</td>
+</tr>
+</tbody>
+</table>
+<p>Pritularga 등(2021)은 이 선택이 왜 중요한지 설명했다. 정합 품질은 기본 예측 모델의 불확실성뿐 아니라 G의 추정 불확실성에도 영향을 받는다. 추정해야 할 원소 하나하나가 오차를 키울 수 있다. 그래서 G가 완전히 고정된 구조 가중이 의외로 잘 작동하고, 짧은 시계열에서는 MinT 성능이 들쭉날쭉하다. 공분산을 정확히 추정하지 못해 결합 예측이 기대만큼 안 나오는 ’예측 결합 퍼즐’과 같은 현상이다. 여러 근사 중에서는 축소 추정치의 블록 대각 구조만 남기는 방식이 다양한 상황에서 좋았다. 특히 예측 시점이 바뀌어도 성능이 일관된지가 예측 신뢰성의 핵심이라고 강조한다.</p>
+</section>
+<section id="다른-최적화-관점" class="level3">
+<h3 class="anchored" data-anchor-id="다른-최적화-관점">다른 최적화 관점</h3>
+<ul>
+<li><strong>게임이론(van Erven &amp; Cugliari 2015)</strong>: 최악의 경우 손실을 최소화하는 문제로 풀었다. 정합 예측의 손실이 기본 예측보다 결코 크지 않음을 보였고, 제곱 손실에서는 제약 최소제곱과 같은 해가 나온다.</li>
+<li><strong>기하학적 통합(Panagiotelis 등 2021)</strong>: 어떤 양정치 가중 Ψ로 정의한 손실에서도 정합 예측은 기본 예측보다 나쁘지 않고, 기본 예측이 일관되지 않으면 반드시 개선된다. 또 MinT는 어떤 Ψ에 대해서도 기대 손실을 최적화한다. 다만 W 추정 오차는 고려하지 않으므로, 짧은 시계열에서 이 결과가 깨지는 듯 보이는 사례가 있다.</li>
+<li><strong>불편성 조건 없애기(Ben Taieb &amp; Koo 2019)</strong>: 기본 예측과 정합 예측의 편향을 허용하고, 확장 창으로 과거 예측과 실제를 모아 정규화된 경험적 위험 최소화로 G를 직접 학습한다. 이에 영감을 받아 Wickramasuriya(2021)는 불편 제약 없는 MinT-U와 그 경험적 추정 EMinT-U를 제안했다.</li>
+</ul>
+</section>
+<section id="제약을-더하기" class="level3">
+<h3 class="anchored" data-anchor-id="제약을-더하기">제약을 더하기</h3>
+<ul>
+<li><strong>음수 금지</strong>: 기본 예측이 양수여도 OLS·MinT 정합 결과는 음수가 될 수 있다. 이차계획법으로 음수 금지 제약을 넣는 방법(Wickramasuriya 등 2020), 반복적으로 조정을 계층 전체에 분산하는 휴리스틱(Kourentzes &amp; Athanasopoulos 2021), 최하위의 음수를 0으로 바꾸고 다시 더하는 ‘set-negative-to-zero’ 휴리스틱(Di Fonzo &amp; Girolimetto 2023b)이 있다.</li>
+<li><strong>특정 예측 고정</strong>: Hollyman 등(2021)은 최상위 기본 예측을 그대로 유지하면서 불편성을 지키는 정합을 제안했다. 예를 들어 전체 = A + B에서 (전체, A, 전체−A) 또는 (전체, 전체−B, B)는 모두 일관되고 불편이며, 둘의 평균도 그렇다. Zhang 등(2023)은 이를 일부 계열을 ‘바꿀 수 없는(immutable)’ 예측으로 고정하는 일반적 설정으로 넓히고, 고정할 계열을 고르는 조건을 제시했다.</li>
+</ul>
+</section>
+</section>
+<section id="ml베이지안내장형-접근" class="level2">
+<h2 class="anchored" data-anchor-id="ml베이지안내장형-접근">ML·베이지안·내장형 접근</h2>
+<section id="머신러닝과-정규화" class="level3">
+<h3 class="anchored" data-anchor-id="머신러닝과-정규화">머신러닝과 정규화</h3>
+<p>ML 연구는 대부분 선형 회귀로 된 예측 결합 부분을 더 유연한 모델로 바꾼다. 일관성을 확보하는 방식에 따라 세 갈래로 나눌 수 있다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>갈래</th>
+<th>대표 연구</th>
+<th>일관성</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ML로 결합 후 상향식</td>
+<td>Spiliotis 등(2021): 랜덤포레스트·XGBoost로 결합, Burba &amp; Chen(2021): 인코더–디코더</td>
+<td>보장</td>
+<td>선형보다 나았지만 비선형성 덕인지 예측 기간별 결합 덕인지 불분명. 학습 목표는 정합 오차가 아닌 결합 오차</td>
+</tr>
+<tr class="even">
+<td>손실에 불일치 벌점</td>
+<td>Gleason(2020), Han 등(2021), Shiratori 등(2020), Paria 등(2021)</td>
+<td>근사(소프트 제약)</td>
+<td>일관성을 보장하지 않음. Gleason은 MinT와 함께 쓸 때 가장 정확하고 일관됐다고 보고</td>
+</tr>
+<tr class="odd">
+<td>종단 간(end-to-end) 학습</td>
+<td>Rangapuram 등(2021): 글로벌 신경망 + 샘플 정합, Wang 등(2022): 트랜스포머 + 정규화 흐름</td>
+<td>보장</td>
+<td>정합된 예측으로 손실을 계산해 모델과 정합을 함께 학습. Rangapuram은 정합 없는 글로벌 모델보다 평균적으로 나았음</td>
+</tr>
+</tbody>
+</table>
+<p>그 밖의 사례도 많다. Anderer &amp; Li(2022)는 M5에서 최상위는 N-BEATS, 최하위는 LightGBM으로 예측하고 최하위 손실을 조정해 합을 맞췄다. Abolghasemi 등(2022)은 시계열 특징으로 최적의 정합 방법을 고르는 메타러닝 분류기를 만들었다. Qiao &amp; Huang(2018)은 여러 계층 매핑에 걸쳐 예측을 결합하고 유전 알고리즘으로 계층 구조를 탐색했는데, 평소 고정된 계층을 다시 짜는 데 쓸 수도 있다. Sprangers 등(2021)의 확률적 부스팅은 M5에서 좋았지만 일관성은 보장하지 않는다.</p>
+</section>
+<section id="베이지안-접근" class="level3">
+<h3 class="anchored" data-anchor-id="베이지안-접근">베이지안 접근</h3>
+<p>베이지안의 장점은 세 가지다. 상태공간 모형 같은 잠재 상태 모델에 잘 맞고, 베이즈 규칙으로 불확실성이 자연스럽게 확률 예측으로 이어지며, 사전분포로 판단을 넣을 수 있다.</p>
+<ul>
+<li>Park &amp; Nassar(2014): 최하위를 최상위의 비율로 예측하는 베이지안 하향식. 최하위는 상향식·OLS보다 정확했지만 최상위는 뒤졌다.</li>
+<li>Roque 등(2021): 추세 + 가우시안 과정을 그룹별로 적합. 호주 교도소 인구에서는 MinT를 이겼지만 관광 데이터에서는 아니었다.</li>
+<li>Novak 등(2017), Eckert 등(2021): 정합 회귀식의 β에 사후분포를 두고, 사전분포로 판단(예: 분류 체계 변경)을 반영한다.</li>
+<li>Corani 등(2021): 최하위 예측을 사전분포로 두고 상위 예측으로 베이즈 갱신한다. 사후 평균이 MinT와 같아 MinT를 일반화하며, 칼만 필터와 구조가 같다. 이후 이산(count) 데이터로 확장됐다.</li>
+</ul>
+<p>저자들은 사전분포로 계층 정보를 넣는 방향과 비정규 확률 예측을 유망하다고 보면서도, 대규모 계층에서 MCMC의 계산 부담을 과제로 꼽는다. 변분 추론 같은 빠른 대안이 필요하다.</p>
+</section>
+<section id="처음부터-일관된-예측-만들기" class="level3">
+<h3 class="anchored" data-anchor-id="처음부터-일관된-예측-만들기">처음부터 일관된 예측 만들기</h3>
+<p>지금까지의 방법은 모두 ’기본 예측 → 정합’의 2단계다. 느린 쪽은 계열마다 모델을 따로 적합하는 기본 예측 단계다. Ashouri 등(2022)은 기본 예측을 선형회귀로 만들면 예측과 정합을 하나의 닫힌형 식으로 합칠 수 있고, 희소 행렬을 쓰면 매우 빠르다고 보였다. Pennings &amp; van Dalen(2017)은 y = Sμ + ε 형태의 상태공간 모형을 제안해 칼만 필터로 자연스럽게 일관된 예측을 얻었지만, 작은 계층이 아니면 공분산 추정이 어렵다. Villegas &amp; Pedregal(2018)의 상태공간 정식화는 상향식·하향식·일부 정합을 모두 포괄한다. ARIMA와 지수평활에서도 제약을 내장한 예측 연구가 있다.</p>
+</section>
+</section>
+<section id="시간-계층과-교차시간-정합" class="level2">
+<h2 class="anchored" data-anchor-id="시간-계층과-교차시간-정합">시간 계층과 교차시간 정합</h2>
+<section id="시간-집계의-역사" class="level3">
+<h3 class="anchored" data-anchor-id="시간-집계의-역사">시간 집계의 역사</h3>
+<p>시간 집계가 예측에 미치는 영향은 1970년대 계량경제학에서 연구됐다. 월·분기 ARIMA 과정을 연 단위로 모으면 동학이 단순해진다는 결과가 많았고, ’분기 데이터가 관측 빈도·측정 오차·집계 왜곡의 최선의 절충’이라는 평가도 나왔다.</p>
+<p>최근 10년에는 정확도 때문에 다시 주목받았다. 간헐수요를 위한 ADIDA(Nikolopoulos 등 2011)는 시계열을 덜 간헐적인 수준으로 모아 예측한 뒤 다시 나눈다. 집계 수준 선택은 휴리스틱에 가깝다. 겹치지 않는 집계는 이동평균 필터처럼 작동하지만 표본 수를 크게 줄이고, 겹치는(이동 창) 집계가 언제 나은지에 대한 조건도 연구됐다. 수요 예측에서는 조달 기간(lead time) 동안의 수요가 관심사라 시간 집계가 자연스럽다.</p>
+</section>
+<section id="시간-정합" class="level3">
+<h3 class="anchored" data-anchor-id="시간-정합">시간 정합</h3>
+<p>Kourentzes 등(2014)의 MAPA는 한 시계열을 여러 시간 집계 수준에서 따로 모델링하고 상태 단위로 결합했다. 집계는 고주파를 걸러 추세 같은 저주파 성분을 드러내므로 단기·장기 예측 모두 좋아진다. 판촉 변수, 간헐수요, 재고 관리에서도 이점이 확인됐고, 최적의 단일 집계 수준보다 여러 수준을 쓰는 쪽이 낫다는 결과도 있다. 여러 수준을 쓰면 예측 결합이 되어 모델 위험이 줄기 때문이다.</p>
+<p>Athanasopoulos 등(2017)은 이를 정합과 합쳐 <strong>시간 계층(temporal hierarchy)</strong> 을 만들었다. 월별 자료(m = 12)라면 12의 약수(1, 2, 3, 4, 6, 12개월)마다 겹치지 않게 합산한 계열을 만든다. 분기 자료(m = 4)라면 연간 1개, 반기 2개, 분기 4개가 하나의 계층을 이룬다. 각 수준을 따로 예측하고 앞서의 정합 방법으로 맞춘다.</p>
+<ul>
+<li><strong>장점</strong>: 수준마다 다른 모델을 쓸 수 있고, 추가 데이터 없이 어떤 시계열에도 만들 수 있다.</li>
+<li><strong>단점</strong>: 전체 계층의 관측은 연 단위 N = T/m개뿐이라 W 추정이 매우 어렵다. 그래서 추정이 필요 없는 구조 가중이 제안됐다. 데이터가 충분하면 예측 오차의 자기상관을 활용하는 근사나 고유분해 기반 추정치가 도움이 된다.</li>
+<li><strong>근거</strong>: 시뮬레이션과 실증에서 정확도가 개선됐고, 모델 불확실성이 클수록, 집계 수준이 높을수록 개선 폭이 커졌다.</li>
+</ul>
+</section>
+<section id="교차시간-정합" class="level3">
+<h3 class="anchored" data-anchor-id="교차시간-정합">교차시간 정합</h3>
+<p>실제 의사결정에는 품목과 시간을 함께 묶은 숫자가 필요하다. 특정 아이스크림의 일별 판매는 궁금해도 회사 전체의 일별 판매나 그 아이스크림의 여러 해 판매는 별 쓸모가 없다. 계층의 많은 노드는 직접 의사결정에 쓰이기보다 전체 예측 품질을 높이는 통계적 장치다.</p>
+<ul>
+<li>Kourentzes &amp; Athanasopoulos(2019)는 품목 축과 시간 축을 순서대로 정합하면 순서와 상관없이 일관성이 깨질 수 있음을 보였다. 그래서 시간 수준별 G를 모두 추정해 평균한 공통 G를 썼고, 완전히 일관되면서 가장 정확한 예측을 얻었다. 가장 큰 개선은 시간 정합에서 나왔다.</li>
+<li>Di Fonzo &amp; Girolimetto(2023a)는 두 축을 번갈아 반복 정합하는 방법, 그리고 하나의 교차시간 구조 행렬 <span class="math inline">\(S_{ct}\)</span> = <span class="math inline">\(S_{cs}\)</span> ⊗ <span class="math inline">\(S_{te}\)</span>로 한 번에 정합하는 최적 방법을 제안했다. 그런데 최적 방법이 휴리스틱에 뒤지는 경향이 있었고, 리뷰 저자들은 거대한 W를 추정해야 했던 것을 원인으로 본다.</li>
+<li>교차시간 정합의 정확도 이득은 한 축(주로 시간) 정합 대비 크지 않다. 큰 가치는 두 축 모두에서 일관된다는 질적 차이다. 조직의 정보 칸막이를 넘어 부서별 계획을 맞추는 ’하나의 숫자(one-number) 예측’으로 가는 길이다.</li>
+</ul>
+</section>
+</section>
+<section id="확률적-정합-구간과-분포까지-맞추기" class="level2">
+<h2 class="anchored" data-anchor-id="확률적-정합-구간과-분포까지-맞추기">확률적 정합: 구간과 분포까지 맞추기</h2>
+<p>점예측처럼 확률 예측도 상향식·하향식·정합으로 나눌 수 있다.</p>
+<ul>
+<li><strong>상향식(Ben Taieb 등 2017, 2021)</strong>: 최하위 계열마다 몬테카를로 표본을 뽑는다. 이 표본은 서로 독립이므로, 순위를 매긴 뒤 잔차의 경험적 코퓰라(상관 구조)와 같아지도록 재배열해 의존성을 주고, 더해서 상위 분포를 얻는다. 평균을 MinT 점예측에 맞추는 확장도 있다. 표본 크기가 학습 데이터 크기와 같아야 해서 데이터가 적으면 불리하다. 분위수 회귀로 이를 피한 연구도 있다.</li>
+<li><strong>하향식</strong>: 분위수 예측의 비율로 나누는 방법(Panamtash &amp; Zhou 2018), LSTM과 어텐션으로 미래 비율을 모델링하는 방법(Das 등 2023)뿐이다.</li>
+<li><strong>정합(2단계)</strong>: Jeon 등(2019)은 모든 계열에서 표본을 뽑아 추산기고 SG를 곱해 일관된 표본을 만든다. 표본을 정렬한 뒤 정합하는 ’ranked sample’은 분위수를 정합하는 것과 같다. 분위수는 계열이 완전히 의존적일 때만 선형결합에서 보존되지만, 의존성이 높으면 잘 작동한다.</li>
+<li><strong>이론 정리(Panagiotelis 등 2023)</strong>: 확률적 일관성과 정합을 엄밀히 정의해 몬테카를로 접근을 정당화했다. 타원분포(가우시안 포함)의 정합 분포를 구했고, 다변량 점수 규칙을 최적화해 정합 가중을 학습한다. 단변량·다변량 기본 예측을 모두 쓸 수 있다.</li>
+<li>Rangapuram 등(2021)은 점수 규칙으로 예측 모델과 정합을 종단 간 학습하고, Girolimetto 등(2023)은 교차시간 확률 정합(가우시안·부트스트랩)으로 넓혔다.</li>
+</ul>
+<p>점예측에서는 MinT의 최적성이 잘 알려져 있지만, 확률 예측에서는 가우시안 경우(Wickramasuriya 2023)를 빼면 아직 그런 결과가 없다. 어떤 방법이 잘 보정된(calibrated) 예측을 내는지, 구간이 제대로 커버하는지는 열린 문제다.</p>
+</section>
+<section id="적용-분야와-소프트웨어" class="level2">
+<h2 class="anchored" data-anchor-id="적용-분야와-소프트웨어">적용 분야와 소프트웨어</h2>
+<section id="주요-적용-분야" class="level3">
+<h3 class="anchored" data-anchor-id="주요-적용-분야">주요 적용 분야</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>분야</th>
+<th>계층 구조</th>
+<th>주요 발견</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>관광</td>
+<td>지역(주→구역→지역) × 여행 목적</td>
+<td>정합이 처음 적용된 분야. 월별 호주 데이터는 지리 계층 111개 × 목적 4개로 총 555개 계열(고유 525개). 코로나19 시기에도 강건한 예측에 쓰임</td>
+</tr>
+<tr class="even">
+<td>거시경제</td>
+<td>GDP(지출·소득 두 계층), CPI(시간에 따라 변하는 가중치)</td>
+<td>호주 GDP에서 MinT가 전반적으로 최고, 최상위만 보면 WLS가 더 정확. 합이 근사적으로만 맞으면 베이지안으로 제약 쪽으로 축소 권고</td>
+</tr>
+<tr class="odd">
+<td>에너지</td>
+<td>전력 부하·태양광·풍력의 지리 계층</td>
+<td>스마트미터 5,701개에 희소 MinT 적용, 교차시간·음수 금지 정합 등. GEFCom 참가자는 계층을 활용하지 않았음</td>
+</tr>
+<tr class="even">
+<td>사망률</td>
+<td>연령·성별·지역</td>
+<td>비율은 더해지지 않으므로 인구 비중을 원소로 한 시변 A 행렬 사용. 군집으로 중간 수준을 추가하면 정확도가 더 오름</td>
+</tr>
+<tr class="odd">
+<td>소매·공급망</td>
+<td>품목·매장·지역</td>
+<td>대체로 정합이 기본 예측·상향식·하향식보다 우수. 다만 최하위에서는 상향식이 나은 경우도 있음. M5(Walmart)가 그룹 구조 테스트베드</td>
+</tr>
+<tr class="even">
+<td>간헐수요</td>
+<td>부품·패션 품목, 시간 계층</td>
+<td>항공 부품에서 시간 계층으로 상위 빈도의 패턴(계절·추세)을 잡아 기본 예측을 앞섬. 평가는 절대오차 계열 지표보다 재고·예측 분포 지표가 바람직</td>
+</tr>
+<tr class="odd">
+<td>보건의료</td>
+<td>응급실 환자 수, 인력 배치, 독감 유사 질환</td>
+<td>시간 계층 예측이 모든 경우 기본 예측을 앞섬. 표본이 작으면 단순한 W 근사가, 길면 복잡한 근사가 유리. 독감에서 확률적 일관성을 강제하면 예측력이 올랐음</td>
+</tr>
+</tbody>
+</table>
+<p>국내 사례도 하나 있다. Moon 등(2012)은 한국 해군 예비 부품 수요를 하향식과 결합 예측으로 비교했고, 재고 비용 기준으로 하향식은 일부 조건에서만 유리하고 결합 방법에 뒤졌다.</p>
+</section>
+<section id="소프트웨어" class="level3">
+<h3 class="anchored" data-anchor-id="소프트웨어">소프트웨어</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>언어</th>
+<th>패키지</th>
+<th>다루는 범위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R</td>
+<td>hts</td>
+<td>횡단면 점예측 정합(OLS, MinT, 음수 금지 MinT)</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>thief</td>
+<td>시간 계층 점예측 정합</td>
+</tr>
+<tr class="odd">
+<td>R</td>
+<td>FoReco</td>
+<td>횡단면·시간·교차시간 점예측 정합, 음수 금지 옵션</td>
+</tr>
+<tr class="even">
+<td>R</td>
+<td>fabletools</td>
+<td>확률적 횡단면 정합, 복잡한 계층·그룹을 쉽게 지정</td>
+</tr>
+<tr class="odd">
+<td>R</td>
+<td>ProbReco, bayesRecon, gtop</td>
+<td>점수 최적화, 베이즈 조건부, 게임이론 정합</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td>hierarchicalforecast (Nixtla)</td>
+<td>점·확률 정합을 가장 폭넓게 구현(MinT, Ben Taieb, Panagiotelis 등)</td>
+</tr>
+<tr class="odd">
+<td>Python</td>
+<td>pyhts, Darts</td>
+<td>hts의 Python 번역, 유사 기능</td>
+</tr>
+<tr class="even">
+<td>Python</td>
+<td>GluonTS</td>
+<td>Rangapuram 등(2021)의 종단 간 방법</td>
+</tr>
+</tbody>
+</table>
+<p>공개 데이터로는 호주 월별 관광, 분기 GDP, 분기 교도소 인구, 일별 전력, M5 Walmart 매장 데이터(Kaggle)가 있다.</p>
+</section>
+</section>
+<section id="남은-과제" class="level2">
+<h2 class="anchored" data-anchor-id="남은-과제">남은 과제</h2>
+<p>저자들은 앞으로 10년의 연구 과제를 다섯 가지로 꼽는다.</p>
+<ol type="1">
+<li><strong>규모</strong>: 최하위 계열이 100만 개를 넘는 문제가 흔하고, 그룹 요인이 많으면 합산 계열은 더 많다. 희소 행렬과 Lanczos 알고리즘으로 많이 해결했지만 차원 축소가 더 필요하다. MinT의 축소 추정도 매우 큰 행렬로는 확장되지 않아, 희소·저계수 공분산 추정이 필요하다.</li>
+<li><strong>비표준 데이터</strong>: 음수가 될 수 없는 데이터, 이산(count) 데이터, 그리고 이산과 연속이 섞인 데이터다. 간헐적인 판매처럼 0이 많은 데이터나, 최하위는 이산이고 최상위는 연속으로 보는 게 맞는 계층이 여기에 해당한다.</li>
+<li><strong>확률적 정합의 성질</strong>: 정합된 예측 구간의 커버리지가 기본 예측의 커버리지에 어떻게 의존하는지, 정합이 커버리지를 개선하긴 하는지는 아직 모른다.</li>
+<li><strong>평가와 의사결정</strong>: 일관된 예측이 정렬된 의사결정으로 이어진다는 주장은 거의 정량화되지 않았다. RMSE·MAE 같은 범용 지표는 불일치를 벌하지 않고 계열을 하나씩 평가한다. 저자들은 이 단절이 M5 같은 대회에서 계층 방법이 인기 없던 이유일 수 있다고 보며, 다변량·계층 구조를 반영하는 새 평가 지표와 의사결정에 통합된 평가를 요구한다.</li>
+<li><strong>게임이론적 질문</strong>: 정합이 정확도를 올려도 모든 수준에서 오르지는 않는다. 최하위는 좋아지고 최상위는 기본 예측이 더 나을 수 있고, 그 반대도 있다. 수준마다 다른 담당자가 있는 조직에서 모두가 이득을 보는 파레토 개선이 가능한지, 협력·경쟁 상황에서 기본 예측을 공유하도록 유도하는 보상 장치는 무엇인지가 열린 질문이다.</li>
+</ol>
+</section>
+<section id="이-연재에-적용한-것" class="level2">
+<h2 class="anchored" data-anchor-id="이-연재에-적용한-것">이 연재에 적용한 것</h2>
+<p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
+<ul>
+<li><strong>적용한 것:</strong> 비교할 정합 방법을 고른다.</li>
+<li><strong>계획과 달라진 점:</strong> 없다.</li>
+<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. 이 리뷰에서 정합 없음, 그냥 더하기(하위 칸의 합을 위 칸으로), MinT 수축 세 가지를 비교 대상으로 골라 약효군·성분·잔차 칸에 적용했다. 오차 상관을 쓰지 않는 단순한 맞추기는 사후에 따로 비교했다. .</li>
+</ul>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/benskim\.github\.io\/self-intro\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Athanasopoulos 외 2024: 예측 정합(Forecast Reconciliation) 리뷰"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "합계 구조가 있는 시계열의 예측을 서로 맞추는 방법(상향식, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다."</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-14"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [계층 정합]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>원문: Athanasopoulos, Hyndman, Kourentzes, Panagiotelis (2024). Forecast reconciliation: A review. International Journal of Forecasting 40(2), 430–456. <span class="co">[</span><span class="ot">doi.org/10.1016/j.ijforecast.2023.10.010</span><span class="co">](https://doi.org/10.1016/j.ijforecast.2023.10.010)</span> (CC BY 오픈액세스)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>합계 구조가 있는 시계열을 따로따로 예측하면 숫자가 서로 맞지 않는다. 예측 정합은 모든 수준의 예측을 먼저 만든 뒤, 합계 제약을 지키도록 한꺼번에 조정하는 방법이다. 이 논문은 지난 15년간 이 분야의 흐름을 정리한 리뷰다.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**핵심 수식은 하나다.** 정합된 예측 = S × G × (기본 예측). 상향식·하향식·OLS·MinT는 모두 G를 어떻게 고르느냐의 차이다.</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**MinT가 이론적 표준이다.** 정합 예측 오차 분산의 합을 최소화하며, OLS·WLS는 그 특수한 경우다.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**이론과 현실의 차이는 공분산 추정에서 생긴다.** 시계열이 짧으면 공분산 추정 오차 때문에 MinT가 흔들리고, 추정이 필요 없는 구조 가중(structural scaling)이 의외로 잘 작동한다.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**제약을 더할 수 있다.** 음수 금지, 특정 예측 고정(예: 최상위 예측 유지) 같은 조건을 넣는 방법이 있다.</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**시간 축으로도 확장된다.** 월→분기→연 같은 시간 계층, 그리고 품목과 시간을 함께 묶는 교차시간 계층이 있다. 정확도 개선은 주로 시간 쪽에서 나왔다.</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**확률 예측과 ML로 넓어지는 중이다.** 다만 확률적 정합의 이론(구간 커버리지 등)은 아직 열려 있다.</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**평가가 숙제다.** RMSE·MAE 같은 범용 지표는 정합의 가치를 제대로 반영하지 못하고, 정합이 모든 수준을 동시에 개선하지도 않는다.</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## 왜 계층 예측인가</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>합산 구조는 어디에나 있다. 지역별 관광 수요를 더하면 전국 수요가 되고, 품목(SKU)별 매출을 더하면 총매출이 된다. GDP는 구성 항목의 합이고, 분기 데이터를 더하면 연간 데이터가 된다.</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>가장 단순한 예는 X, Y, 그리고 Z = X + Y다. 세 계열을 따로 예측하면, 다른 모델을 쓰거나 다른 부서가 예측했기 때문에 X 예측 + Y 예측 ≠ Z 예측이 되기 쉽다. 함께 예측해도 합이 맞는 경우는 드물다. 그래서 두 질문이 생긴다.</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**질문 1**: 예측을 알려진 합계 구조에 맞게 조정하는 가장 좋은 방법은 무엇인가?</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**질문 2**: 그렇게 조정하면 예측이 더 정확해지는가?</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>이 분야는 최근 10년간 빠르게 성장했다. Google Scholar 검색 건수와 국제예측학회(ISF) 초록 집계 모두 증가세다. 산업계에서도 Amazon, IMF, BNY Mellon, IBM, Huawei, H&amp;M, Volkswagen 등이 쓰고 있고, SAP·SAS·ForecastPro 같은 상용 소프트웨어와 R·Python 패키지에도 구현돼 있다. M5 대회와 GEFCom(에너지 예측 대회)도 계층 데이터를 다뤘다.</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>이 리뷰는 기본 예측을 만드는 모델 자체는 다루지 않는다. 기본 예측이 주어졌을 때 그것을 어떻게 일관되게 만드는지에 집중한다.</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="fu">## 기본 설정: 계층을 행렬로 쓰기</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">### 계층 구조와 그룹 구조</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>계층 시계열은 알려진 선형 제약을 지키는 다변량 시계열이다. 논문의 예시는 2단 계층이다. 전체(Total) 아래에 A·B·C가 있고, 각각 아래에 AA·AB, BA·BB, CA·CB가 있다. 시계열은 모두 10개(n = 10)이고, 그중 가장 잘게 쪼갠 최하위 계열이 6개(nb = 6), 합산 계열이 4개(na = 4)다.</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계층(hierarchical) 구조**: 가지가 한 방향으로만 나뉜다. 지역 → 시·도 → 시·군·구처럼 중첩된다.</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**그룹(grouped) 구조**: 속성이 교차한다. 최하위 계열 AX, AY, BX, BY, CX, CY를 A·B·C로도, X·Y로도 묶을 수 있다. 합산 경로가 하나로 정해지지 않으며, 두 계층 나무를 합친 것으로 볼 수 있다.</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>논문은 편의상 둘을 모두 '계층 시계열'이라 부르고, 차이가 중요할 때만 구분한다.</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">### 합산 행렬 S</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>시점 t의 최하위 계열을 벡터 b, 합산 계열을 a라 하면 a = A b다. A는 어떤 최하위 계열이 어느 합산 계열에 더해지는지 적은 0/1 행렬이다. 전체 계열 y는 다음처럼 쓴다.</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>y_t = S b_t, \qquad S = \begin{bmatrix} A <span class="sc">\\</span> I_{n_b} \end{bmatrix}</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>예시 계층에서 A는 4×6 행렬이다. 첫 행(전체)은 모두 1이고, 둘째 행(A)은 앞 두 칸만 1이다.</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>A = \begin{bmatrix} 1&amp;1&amp;1&amp;1&amp;1&amp;1 <span class="sc">\\</span> 1&amp;1&amp;0&amp;0&amp;0&amp;0 <span class="sc">\\</span> 0&amp;0&amp;1&amp;1&amp;0&amp;0 <span class="sc">\\</span> 0&amp;0&amp;0&amp;0&amp;1&amp;1 \end{bmatrix}</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">### 다른 표현: 제약 행렬 C</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>같은 구조를 '0이 되어야 하는 식'으로도 쓸 수 있다. C = <span class="sc">\[</span>I −A<span class="sc">\]</span>로 두면 C y = 0이다. 이 표현이 계산에 더 편할 때가 많다. 계열 순서는 자유롭게 바꿔도 되고, S·A·C의 원소가 0과 ±1일 필요도 없다. 비율 같은 임의의 실수를 넣어도 된다. 그래서 이 방법들은 '계층'도 '시계열'도 아닌 일반적인 선형 제약 문제에도 쓸 수 있다.</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="fu">### 일관된(coherent) 예측</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>S의 열들이 펼치는 공간을 **정합 공간(coherent subspace)** 이라 한다. 데이터가 이 제약을 지키는 성질을 **일관성(coherence)** 이라 부른다. 예측이 이 공간 안에 있으면 일관된 예측이다. 가장 단순한 계층(전체 = A + B)에서는 3차원 공간 안의 2차원 평면이 정합 공간이다.</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>현실 데이터는 측정 오차나 집계 방식 차이로 합이 정확히 맞지 않을 수 있다. Pritularga 등(2021)은 이를 위해 통계적 불일치 항 δ를 더하자고 제안했다(y = S b + δ). 데이터가 완벽하면 δ는 0이다. 이 불일치를 별도 시계열로 계층에 넣은 사례도 있다.</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="fu">## 단일 수준 방법: 정합 이전의 세계</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>전통적으로는 한 수준만 골라 예측하고, 나머지 수준은 그 예측을 더하거나 나눠서 채웠다.</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 방법 <span class="pp">|</span> 하는 일 <span class="pp">|</span> 장점 <span class="pp">|</span> 약점 <span class="pp">|</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 상향식(bottom-up) <span class="pp">|</span> 최하위를 예측해 위로 더함 <span class="pp">|</span> 집계로 인한 정보 손실이 없음 <span class="pp">|</span> 최하위 데이터는 잡음이 많고 간헐적일 수 있음 <span class="pp">|</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 하향식(top-down) <span class="pp">|</span> 최상위 하나만 예측해 비율로 나눔 <span class="pp">|</span> 예측할 계열이 하나 <span class="pp">|</span> 정보 손실이 크고, 그룹 구조에서는 나누는 경로가 여럿. 최상위 예측이 불편향이어도 편향이 생길 수 있음 <span class="pp">|</span></span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 중간식(middle-out) <span class="pp">|</span> 중간 수준을 예측해 위로 더하고 아래로 나눔 <span class="pp">|</span> 두 방식의 절충 <span class="pp">|</span> 여전히 한 수준의 정보만 씀 <span class="pp">|</span></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>공통 한계는 두 가지다. 첫째, 한 수준의 정보만 쓰고 다른 수준의 유용한 정보는 버린다. 둘째, 계층 전체가 소수의 예측 모델에 묶여 있어 그 모델이 나쁘면 전체가 나빠진다. Kourentzes 등(2017)은 데이터 생성 과정을 완전히 알아도 추정 오차 때문에 다른 수준의 예측 품질이 크게 떨어질 수 있음을 보였다.</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="fu">### 상향식 vs 하향식 논쟁</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>정합 개념이 나오기 전 문헌은 대부분 둘 중 무엇이 나은지를 비교했다.</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**상향식 지지**: 1960\~70년대 경제학 연구들은 집계로 잃는 정보가 크다고 보았다. 기업 부문별 실적으로 예측하면 기업 전체 데이터보다 정확했다는 결과, 전화 수요, 18개국 GDP 성장률, 홍콩 입국자 수 등에서 상향식이 나았다는 연구가 이어졌다. 1만 5천 개 인공 계층 실험에서는 최하위 두 계열의 상관이 높을수록 상향식이 더 정확했다.</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**하향식 지지**: 최하위 데이터가 오류가 많으면 하향식이 나을 수 있다는 주장, 잡음이 많은 지리 시계열 사례, 과거 비율 대신 '예측 비율'로 나누는 새 하향식 방법(Athanasopoulos 등 2009) 등이 있다.</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**조건부 결론**: 최하위 계열 간 상관 구조, 예측 기간, 판매시점(POS) 데이터 공유 여부, 데이터 생성 과정에 따라 우열이 바뀐다는 연구가 많다. 어느 쪽도 미리 정답으로 정할 수 없다는 결론이 우세했다.</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>두 방식의 장점을 합친 방법이 필요하다는 요구가 커졌다. 처음에는 두 예측을 단순 평균하자는 제안이 나왔고, 이 요구를 본격적으로 해결한 것이 Hyndman 등(2011)과 Athanasopoulos 등(2009)의 **예측 정합** 개념이다.</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="fu">## 예측 정합: 모든 수준을 함께 쓰는 방법</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="fu">### 뿌리는 국민계정이다</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>최소제곱 정합은 예측보다 훨씬 먼저 국민계정에서 쓰였다. 1940년대 Stone 등은 생산·소득·자본 거래로 나뉜 국민계정을 모든 수준에서 앞뒤가 맞게 추정하는 문제를 연립방정식으로 세웠다. 이 작업은 Richard Stone의 1984년 노벨경제학상의 토대가 됐다. Byron(1978, 1979)은 이를 제약이 있는 일반화 최소제곱(GLS) 문제로 정리했다. 원래 추정치를 ŷ라 하면, 제약 C y = 0을 지키면서 ŷ에 가장 가까운 y를 찾는다.</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>\tilde{y} = \arg\min_y (y-\hat{y})' W^{-1} (y-\hat{y}) \quad \text{s.t. } C y = 0</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>\tilde{y} = M \hat{y}, \qquad M = I - W C' (C W C')^{-1} C</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>같은 아이디어는 통계청의 계절조정 시계열(조정 후 합이 깨지는 문제), 월·분기 추정치를 연간에 맞추는 시간 정합, 화학 공정 측정값 보정, 도로 제약을 받는 차량 위치 추적에도 쓰였다.</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="fu">### 첫 시도: 모든 방법은 SG로 쓸 수 있다</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a>예측 분야에서 처음 최소제곱 정합을 쓴 것은 Roman Ahmed의 2009년 박사논문이고, 그 핵심이 Hyndman 등(2011)으로 출간됐다. 첫 번째 통찰은 기존의 상향식·중간식·하향식이 모두 아래 한 식으로 표현된다는 것이다.</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>\tilde{y}_h = S G_h \hat{y}_h</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ŷ는 모든 계열의 **기본 예측**(서로 맞지 않을 수 있음), ỹ는 **정합된 예측**이다.</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>G는 기본 예측을 최하위 수준으로 옮기는 행렬이다. 즉 모든 기본 예측을 조합해 최하위 예측을 만드는 '예측 결합' 장치다.</span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>S는 그 최하위 예측을 다시 위로 더해 전체를 일관되게 만든다.</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상향식이면 G = <span class="sc">\[</span>0 I<span class="sc">\]</span>, 즉 최하위 기본 예측만 고른다. 하향식이면 G의 첫 열에 비율이 들어가고 나머지는 0이다.</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>기본 예측이 불편(unbiased)이고 SGS = S이면 정합 예측도 불편이다. 하향식은 일반적으로 이 조건을 만족하지 못한다.</span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>최적의 G를 찾기 위해 Hyndman 등(2011)은 문제를 회귀로 세웠다(ŷ = Sβ + ε). 오차 공분산 V를 알면 GLS 해가 나오지만 V는 알 수 없다(나중에 식별 불가능함이 증명됨). 특정 조건에서는 V를 단위행렬로 바꾼 **OLS 정합**, G = (S′S)⁻¹S′가 된다. 대규모 계층을 위한 희소 행렬 계산도 함께 제안했다. 첫 적용은 호주 국내 관광 데이터였고(Athanasopoulos 등 2009), 이 데이터는 이후 정합 연구의 표준 벤치마크가 됐다. R 패키지 hts가 2010년 공개되면서 방법론 논문 출간 전부터 산업계에 퍼졌다.</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="fu">### 가중을 주자: WLS</span></span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>OLS는 합산 계열과 최하위 계열, 좋은 예측과 나쁜 예측을 모두 똑같이 취급한다는 약점이 있다. Hyndman 등(2016)은 각 계열을 기본 예측 오차 분산의 역수로 가중하는 **WLS(분산 가중, variance scaling)** 를 제안했다. 이 논문은 정합이 그룹 구조에도 그대로 적용됨을 처음 명시하기도 했다.</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="fu">### MinT: 오차 분산의 합을 최소화</span></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>Wickramasuriya 등(2019)은 회귀가 아닌 최적화 관점을 취했다. 정합 예측 오차의 공분산 행렬 대각합, 즉 **모든 정합 예측 오차 분산의 합**을 최소화하는 G를 구했고, 이를 MinT(Minimum Trace)라 불렀다.</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a>G_h = (S' W_h^{-1} S)^{-1} S' W_h^{-1}, \qquad W_h = \mathrm{Var}(y_{T+h} - \hat{y}_h)</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>W는 기본 예측 오차의 공분산이다. MinT는 GLS와 같고, OLS와 WLS는 그 특수한 경우다. 계산이 더 빠른 동치 표현은 M = I − WC′(CWC′)⁻¹C이며, n×n 대신 na×na 행렬만 역행렬을 구하면 된다. 이 식은 Byron의 국민계정 해법과 같다.</span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="fu">### 실전의 어려움: W를 어떻게 추정하나</span></span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a>MinT의 난관은 W 추정이다. 기본 모델 잔차의 표본 공분산으로 1단계 앞 W₁을 추정할 수 있지만, 계열 수가 관측 길이보다 많으면(n &gt; T, 실제 계층에서 흔함) 추정이 매우 부정확하거나 역행렬이 없다. 대안은 다음과 같다.</span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> W 선택 <span class="pp">|</span> 방법 <span class="pp">|</span> 추정 필요 <span class="pp">|</span> 특징 <span class="pp">|</span></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 단위행렬 <span class="pp">|</span> OLS <span class="pp">|</span> 없음 <span class="pp">|</span> 모든 계열 동일 가중 <span class="pp">|</span></span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 구조 가중(structural scaling) <span class="pp">|</span> 대각 원소를 각 행이 포함하는 최하위 계열 수에 비례 <span class="pp">|</span> 없음 <span class="pp">|</span> 최하위 계열이 서로 독립이고 분산이 같다고 가정. 구조만 보고 정함 <span class="pp">|</span></span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 분산 가중 <span class="pp">|</span> WLS, W의 대각만 사용 <span class="pp">|</span> 분산만 <span class="pp">|</span> 계열별 예측 품질 반영 <span class="pp">|</span></span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 축소(shrinkage) <span class="pp">|</span> MinT-shrink, 비대각을 0 쪽으로 축소 <span class="pp">|</span> 공분산 <span class="pp">|</span> 표준 권장. $W_{h}$는 W₁의 상수배로 근사(점예측에서는 상수가 상쇄됨) <span class="pp">|</span></span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 표본 공분산 <span class="pp">|</span> MinT-sample <span class="pp">|</span> 공분산 전체 <span class="pp">|</span> 시계열이 길 때만 안정 <span class="pp">|</span></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a>Pritularga 등(2021)은 이 선택이 왜 중요한지 설명했다. 정합 품질은 기본 예측 모델의 불확실성뿐 아니라 G의 추정 불확실성에도 영향을 받는다. 추정해야 할 원소 하나하나가 오차를 키울 수 있다. 그래서 G가 완전히 고정된 구조 가중이 의외로 잘 작동하고, 짧은 시계열에서는 MinT 성능이 들쭉날쭉하다. 공분산을 정확히 추정하지 못해 결합 예측이 기대만큼 안 나오는 '예측 결합 퍼즐'과 같은 현상이다. 여러 근사 중에서는 축소 추정치의 블록 대각 구조만 남기는 방식이 다양한 상황에서 좋았다. 특히 예측 시점이 바뀌어도 성능이 일관된지가 예측 신뢰성의 핵심이라고 강조한다.</span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a><span class="fu">### 다른 최적화 관점</span></span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**게임이론(van Erven &amp; Cugliari 2015)**: 최악의 경우 손실을 최소화하는 문제로 풀었다. 정합 예측의 손실이 기본 예측보다 결코 크지 않음을 보였고, 제곱 손실에서는 제약 최소제곱과 같은 해가 나온다.</span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**기하학적 통합(Panagiotelis 등 2021)**: 어떤 양정치 가중 Ψ로 정의한 손실에서도 정합 예측은 기본 예측보다 나쁘지 않고, 기본 예측이 일관되지 않으면 반드시 개선된다. 또 MinT는 어떤 Ψ에 대해서도 기대 손실을 최적화한다. 다만 W 추정 오차는 고려하지 않으므로, 짧은 시계열에서 이 결과가 깨지는 듯 보이는 사례가 있다.</span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**불편성 조건 없애기(Ben Taieb &amp; Koo 2019)**: 기본 예측과 정합 예측의 편향을 허용하고, 확장 창으로 과거 예측과 실제를 모아 정규화된 경험적 위험 최소화로 G를 직접 학습한다. 이에 영감을 받아 Wickramasuriya(2021)는 불편 제약 없는 MinT-U와 그 경험적 추정 EMinT-U를 제안했다.</span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="fu">### 제약을 더하기</span></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**음수 금지**: 기본 예측이 양수여도 OLS·MinT 정합 결과는 음수가 될 수 있다. 이차계획법으로 음수 금지 제약을 넣는 방법(Wickramasuriya 등 2020), 반복적으로 조정을 계층 전체에 분산하는 휴리스틱(Kourentzes &amp; Athanasopoulos 2021), 최하위의 음수를 0으로 바꾸고 다시 더하는 'set-negative-to-zero' 휴리스틱(Di Fonzo &amp; Girolimetto 2023b)이 있다.</span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**특정 예측 고정**: Hollyman 등(2021)은 최상위 기본 예측을 그대로 유지하면서 불편성을 지키는 정합을 제안했다. 예를 들어 전체 = A + B에서 (전체, A, 전체−A) 또는 (전체, 전체−B, B)는 모두 일관되고 불편이며, 둘의 평균도 그렇다. Zhang 등(2023)은 이를 일부 계열을 '바꿀 수 없는(immutable)' 예측으로 고정하는 일반적 설정으로 넓히고, 고정할 계열을 고르는 조건을 제시했다.</span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="fu">## ML·베이지안·내장형 접근</span></span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="fu">### 머신러닝과 정규화</span></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a>ML 연구는 대부분 선형 회귀로 된 예측 결합 부분을 더 유연한 모델로 바꾼다. 일관성을 확보하는 방식에 따라 세 갈래로 나눌 수 있다.</span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 갈래 <span class="pp">|</span> 대표 연구 <span class="pp">|</span> 일관성 <span class="pp">|</span> 핵심 <span class="pp">|</span></span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ML로 결합 후 상향식 <span class="pp">|</span> Spiliotis 등(2021): 랜덤포레스트·XGBoost로 결합, Burba &amp; Chen(2021): 인코더–디코더 <span class="pp">|</span> 보장 <span class="pp">|</span> 선형보다 나았지만 비선형성 덕인지 예측 기간별 결합 덕인지 불분명. 학습 목표는 정합 오차가 아닌 결합 오차 <span class="pp">|</span></span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 손실에 불일치 벌점 <span class="pp">|</span> Gleason(2020), Han 등(2021), Shiratori 등(2020), Paria 등(2021) <span class="pp">|</span> 근사(소프트 제약) <span class="pp">|</span> 일관성을 보장하지 않음. Gleason은 MinT와 함께 쓸 때 가장 정확하고 일관됐다고 보고 <span class="pp">|</span></span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 종단 간(end-to-end) 학습 <span class="pp">|</span> Rangapuram 등(2021): 글로벌 신경망 + 샘플 정합, Wang 등(2022): 트랜스포머 + 정규화 흐름 <span class="pp">|</span> 보장 <span class="pp">|</span> 정합된 예측으로 손실을 계산해 모델과 정합을 함께 학습. Rangapuram은 정합 없는 글로벌 모델보다 평균적으로 나았음 <span class="pp">|</span></span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a>그 밖의 사례도 많다. Anderer &amp; Li(2022)는 M5에서 최상위는 N-BEATS, 최하위는 LightGBM으로 예측하고 최하위 손실을 조정해 합을 맞췄다. Abolghasemi 등(2022)은 시계열 특징으로 최적의 정합 방법을 고르는 메타러닝 분류기를 만들었다. Qiao &amp; Huang(2018)은 여러 계층 매핑에 걸쳐 예측을 결합하고 유전 알고리즘으로 계층 구조를 탐색했는데, 평소 고정된 계층을 다시 짜는 데 쓸 수도 있다. Sprangers 등(2021)의 확률적 부스팅은 M5에서 좋았지만 일관성은 보장하지 않는다.</span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="fu">### 베이지안 접근</span></span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a>베이지안의 장점은 세 가지다. 상태공간 모형 같은 잠재 상태 모델에 잘 맞고, 베이즈 규칙으로 불확실성이 자연스럽게 확률 예측으로 이어지며, 사전분포로 판단을 넣을 수 있다.</span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Park &amp; Nassar(2014): 최하위를 최상위의 비율로 예측하는 베이지안 하향식. 최하위는 상향식·OLS보다 정확했지만 최상위는 뒤졌다.</span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Roque 등(2021): 추세 + 가우시안 과정을 그룹별로 적합. 호주 교도소 인구에서는 MinT를 이겼지만 관광 데이터에서는 아니었다.</span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Novak 등(2017), Eckert 등(2021): 정합 회귀식의 β에 사후분포를 두고, 사전분포로 판단(예: 분류 체계 변경)을 반영한다.</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Corani 등(2021): 최하위 예측을 사전분포로 두고 상위 예측으로 베이즈 갱신한다. 사후 평균이 MinT와 같아 MinT를 일반화하며, 칼만 필터와 구조가 같다. 이후 이산(count) 데이터로 확장됐다.</span>
+<span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a>저자들은 사전분포로 계층 정보를 넣는 방향과 비정규 확률 예측을 유망하다고 보면서도, 대규모 계층에서 MCMC의 계산 부담을 과제로 꼽는다. 변분 추론 같은 빠른 대안이 필요하다.</span>
+<span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a><span class="fu">### 처음부터 일관된 예측 만들기</span></span>
+<span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a>지금까지의 방법은 모두 '기본 예측 → 정합'의 2단계다. 느린 쪽은 계열마다 모델을 따로 적합하는 기본 예측 단계다. Ashouri 등(2022)은 기본 예측을 선형회귀로 만들면 예측과 정합을 하나의 닫힌형 식으로 합칠 수 있고, 희소 행렬을 쓰면 매우 빠르다고 보였다. Pennings &amp; van Dalen(2017)은 y = Sμ + ε 형태의 상태공간 모형을 제안해 칼만 필터로 자연스럽게 일관된 예측을 얻었지만, 작은 계층이 아니면 공분산 추정이 어렵다. Villegas &amp; Pedregal(2018)의 상태공간 정식화는 상향식·하향식·일부 정합을 모두 포괄한다. ARIMA와 지수평활에서도 제약을 내장한 예측 연구가 있다.</span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a><span class="fu">## 시간 계층과 교차시간 정합</span></span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a><span class="fu">### 시간 집계의 역사</span></span>
+<span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a>시간 집계가 예측에 미치는 영향은 1970년대 계량경제학에서 연구됐다. 월·분기 ARIMA 과정을 연 단위로 모으면 동학이 단순해진다는 결과가 많았고, '분기 데이터가 관측 빈도·측정 오차·집계 왜곡의 최선의 절충'이라는 평가도 나왔다.</span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a>최근 10년에는 정확도 때문에 다시 주목받았다. 간헐수요를 위한 ADIDA(Nikolopoulos 등 2011)는 시계열을 덜 간헐적인 수준으로 모아 예측한 뒤 다시 나눈다. 집계 수준 선택은 휴리스틱에 가깝다. 겹치지 않는 집계는 이동평균 필터처럼 작동하지만 표본 수를 크게 줄이고, 겹치는(이동 창) 집계가 언제 나은지에 대한 조건도 연구됐다. 수요 예측에서는 조달 기간(lead time) 동안의 수요가 관심사라 시간 집계가 자연스럽다.</span>
+<span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a><span class="fu">### 시간 정합</span></span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a>Kourentzes 등(2014)의 MAPA는 한 시계열을 여러 시간 집계 수준에서 따로 모델링하고 상태 단위로 결합했다. 집계는 고주파를 걸러 추세 같은 저주파 성분을 드러내므로 단기·장기 예측 모두 좋아진다. 판촉 변수, 간헐수요, 재고 관리에서도 이점이 확인됐고, 최적의 단일 집계 수준보다 여러 수준을 쓰는 쪽이 낫다는 결과도 있다. 여러 수준을 쓰면 예측 결합이 되어 모델 위험이 줄기 때문이다.</span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a>Athanasopoulos 등(2017)은 이를 정합과 합쳐 **시간 계층(temporal hierarchy)** 을 만들었다. 월별 자료(m = 12)라면 12의 약수(1, 2, 3, 4, 6, 12개월)마다 겹치지 않게 합산한 계열을 만든다. 분기 자료(m = 4)라면 연간 1개, 반기 2개, 분기 4개가 하나의 계층을 이룬다. 각 수준을 따로 예측하고 앞서의 정합 방법으로 맞춘다.</span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**장점**: 수준마다 다른 모델을 쓸 수 있고, 추가 데이터 없이 어떤 시계열에도 만들 수 있다.</span>
+<span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**단점**: 전체 계층의 관측은 연 단위 N = T/m개뿐이라 W 추정이 매우 어렵다. 그래서 추정이 필요 없는 구조 가중이 제안됐다. 데이터가 충분하면 예측 오차의 자기상관을 활용하는 근사나 고유분해 기반 추정치가 도움이 된다.</span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**근거**: 시뮬레이션과 실증에서 정확도가 개선됐고, 모델 불확실성이 클수록, 집계 수준이 높을수록 개선 폭이 커졌다.</span>
+<span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="fu">### 교차시간 정합</span></span>
+<span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a>실제 의사결정에는 품목과 시간을 함께 묶은 숫자가 필요하다. 특정 아이스크림의 일별 판매는 궁금해도 회사 전체의 일별 판매나 그 아이스크림의 여러 해 판매는 별 쓸모가 없다. 계층의 많은 노드는 직접 의사결정에 쓰이기보다 전체 예측 품질을 높이는 통계적 장치다.</span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Kourentzes &amp; Athanasopoulos(2019)는 품목 축과 시간 축을 순서대로 정합하면 순서와 상관없이 일관성이 깨질 수 있음을 보였다. 그래서 시간 수준별 G를 모두 추정해 평균한 공통 G를 썼고, 완전히 일관되면서 가장 정확한 예측을 얻었다. 가장 큰 개선은 시간 정합에서 나왔다.</span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Di Fonzo &amp; Girolimetto(2023a)는 두 축을 번갈아 반복 정합하는 방법, 그리고 하나의 교차시간 구조 행렬 $S_{ct}$ = $S_{cs}$ ⊗ $S_{te}$로 한 번에 정합하는 최적 방법을 제안했다. 그런데 최적 방법이 휴리스틱에 뒤지는 경향이 있었고, 리뷰 저자들은 거대한 W를 추정해야 했던 것을 원인으로 본다.</span>
+<span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>교차시간 정합의 정확도 이득은 한 축(주로 시간) 정합 대비 크지 않다. 큰 가치는 두 축 모두에서 일관된다는 질적 차이다. 조직의 정보 칸막이를 넘어 부서별 계획을 맞추는 '하나의 숫자(one-number) 예측'으로 가는 길이다.</span>
+<span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a><span class="fu">## 확률적 정합: 구간과 분포까지 맞추기</span></span>
+<span id="cb1-221"><a href="#cb1-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-222"><a href="#cb1-222" aria-hidden="true" tabindex="-1"></a>점예측처럼 확률 예측도 상향식·하향식·정합으로 나눌 수 있다.</span>
+<span id="cb1-223"><a href="#cb1-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-224"><a href="#cb1-224" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**상향식(Ben Taieb 등 2017, 2021)**: 최하위 계열마다 몬테카를로 표본을 뽑는다. 이 표본은 서로 독립이므로, 순위를 매긴 뒤 잔차의 경험적 코퓰라(상관 구조)와 같아지도록 재배열해 의존성을 주고, 더해서 상위 분포를 얻는다. 평균을 MinT 점예측에 맞추는 확장도 있다. 표본 크기가 학습 데이터 크기와 같아야 해서 데이터가 적으면 불리하다. 분위수 회귀로 이를 피한 연구도 있다.</span>
+<span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**하향식**: 분위수 예측의 비율로 나누는 방법(Panamtash &amp; Zhou 2018), LSTM과 어텐션으로 미래 비율을 모델링하는 방법(Das 등 2023)뿐이다.</span>
+<span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**정합(2단계)**: Jeon 등(2019)은 모든 계열에서 표본을 뽑아 추산기고 SG를 곱해 일관된 표본을 만든다. 표본을 정렬한 뒤 정합하는 'ranked sample'은 분위수를 정합하는 것과 같다. 분위수는 계열이 완전히 의존적일 때만 선형결합에서 보존되지만, 의존성이 높으면 잘 작동한다.</span>
+<span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**이론 정리(Panagiotelis 등 2023)**: 확률적 일관성과 정합을 엄밀히 정의해 몬테카를로 접근을 정당화했다. 타원분포(가우시안 포함)의 정합 분포를 구했고, 다변량 점수 규칙을 최적화해 정합 가중을 학습한다. 단변량·다변량 기본 예측을 모두 쓸 수 있다.</span>
+<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Rangapuram 등(2021)은 점수 규칙으로 예측 모델과 정합을 종단 간 학습하고, Girolimetto 등(2023)은 교차시간 확률 정합(가우시안·부트스트랩)으로 넓혔다.</span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a>점예측에서는 MinT의 최적성이 잘 알려져 있지만, 확률 예측에서는 가우시안 경우(Wickramasuriya 2023)를 빼면 아직 그런 결과가 없다. 어떤 방법이 잘 보정된(calibrated) 예측을 내는지, 구간이 제대로 커버하는지는 열린 문제다.</span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a><span class="fu">## 적용 분야와 소프트웨어</span></span>
+<span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a><span class="fu">### 주요 적용 분야</span></span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 분야 <span class="pp">|</span> 계층 구조 <span class="pp">|</span> 주요 발견 <span class="pp">|</span></span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 관광 <span class="pp">|</span> 지역(주→구역→지역) × 여행 목적 <span class="pp">|</span> 정합이 처음 적용된 분야. 월별 호주 데이터는 지리 계층 111개 × 목적 4개로 총 555개 계열(고유 525개). 코로나19 시기에도 강건한 예측에 쓰임 <span class="pp">|</span></span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 거시경제 <span class="pp">|</span> GDP(지출·소득 두 계층), CPI(시간에 따라 변하는 가중치) <span class="pp">|</span> 호주 GDP에서 MinT가 전반적으로 최고, 최상위만 보면 WLS가 더 정확. 합이 근사적으로만 맞으면 베이지안으로 제약 쪽으로 축소 권고 <span class="pp">|</span></span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 에너지 <span class="pp">|</span> 전력 부하·태양광·풍력의 지리 계층 <span class="pp">|</span> 스마트미터 5,701개에 희소 MinT 적용, 교차시간·음수 금지 정합 등. GEFCom 참가자는 계층을 활용하지 않았음 <span class="pp">|</span></span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 사망률 <span class="pp">|</span> 연령·성별·지역 <span class="pp">|</span> 비율은 더해지지 않으므로 인구 비중을 원소로 한 시변 A 행렬 사용. 군집으로 중간 수준을 추가하면 정확도가 더 오름 <span class="pp">|</span></span>
+<span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 소매·공급망 <span class="pp">|</span> 품목·매장·지역 <span class="pp">|</span> 대체로 정합이 기본 예측·상향식·하향식보다 우수. 다만 최하위에서는 상향식이 나은 경우도 있음. M5(Walmart)가 그룹 구조 테스트베드 <span class="pp">|</span></span>
+<span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 간헐수요 <span class="pp">|</span> 부품·패션 품목, 시간 계층 <span class="pp">|</span> 항공 부품에서 시간 계층으로 상위 빈도의 패턴(계절·추세)을 잡아 기본 예측을 앞섬. 평가는 절대오차 계열 지표보다 재고·예측 분포 지표가 바람직 <span class="pp">|</span></span>
+<span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 보건의료 <span class="pp">|</span> 응급실 환자 수, 인력 배치, 독감 유사 질환 <span class="pp">|</span> 시간 계층 예측이 모든 경우 기본 예측을 앞섬. 표본이 작으면 단순한 W 근사가, 길면 복잡한 근사가 유리. 독감에서 확률적 일관성을 강제하면 예측력이 올랐음 <span class="pp">|</span></span>
+<span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a>국내 사례도 하나 있다. Moon 등(2012)은 한국 해군 예비 부품 수요를 하향식과 결합 예측으로 비교했고, 재고 비용 기준으로 하향식은 일부 조건에서만 유리하고 결합 방법에 뒤졌다.</span>
+<span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a><span class="fu">### 소프트웨어</span></span>
+<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-250"><a href="#cb1-250" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 언어 <span class="pp">|</span> 패키지 <span class="pp">|</span> 다루는 범위 <span class="pp">|</span></span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> hts <span class="pp">|</span> 횡단면 점예측 정합(OLS, MinT, 음수 금지 MinT) <span class="pp">|</span></span>
+<span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> thief <span class="pp">|</span> 시간 계층 점예측 정합 <span class="pp">|</span></span>
+<span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> FoReco <span class="pp">|</span> 횡단면·시간·교차시간 점예측 정합, 음수 금지 옵션 <span class="pp">|</span></span>
+<span id="cb1-255"><a href="#cb1-255" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> fabletools <span class="pp">|</span> 확률적 횡단면 정합, 복잡한 계층·그룹을 쉽게 지정 <span class="pp">|</span></span>
+<span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> R <span class="pp">|</span> ProbReco, bayesRecon, gtop <span class="pp">|</span> 점수 최적화, 베이즈 조건부, 게임이론 정합 <span class="pp">|</span></span>
+<span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="pp">|</span> hierarchicalforecast (Nixtla) <span class="pp">|</span> 점·확률 정합을 가장 폭넓게 구현(MinT, Ben Taieb, Panagiotelis 등) <span class="pp">|</span></span>
+<span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="pp">|</span> pyhts, Darts <span class="pp">|</span> hts의 Python 번역, 유사 기능 <span class="pp">|</span></span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Python <span class="pp">|</span> GluonTS <span class="pp">|</span> Rangapuram 등(2021)의 종단 간 방법 <span class="pp">|</span></span>
+<span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a>공개 데이터로는 호주 월별 관광, 분기 GDP, 분기 교도소 인구, 일별 전력, M5 Walmart 매장 데이터(Kaggle)가 있다.</span>
+<span id="cb1-262"><a href="#cb1-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-263"><a href="#cb1-263" aria-hidden="true" tabindex="-1"></a><span class="fu">## 남은 과제</span></span>
+<span id="cb1-264"><a href="#cb1-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-265"><a href="#cb1-265" aria-hidden="true" tabindex="-1"></a>저자들은 앞으로 10년의 연구 과제를 다섯 가지로 꼽는다.</span>
+<span id="cb1-266"><a href="#cb1-266" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-267"><a href="#cb1-267" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**규모**: 최하위 계열이 100만 개를 넘는 문제가 흔하고, 그룹 요인이 많으면 합산 계열은 더 많다. 희소 행렬과 Lanczos 알고리즘으로 많이 해결했지만 차원 축소가 더 필요하다. MinT의 축소 추정도 매우 큰 행렬로는 확장되지 않아, 희소·저계수 공분산 추정이 필요하다.</span>
+<span id="cb1-268"><a href="#cb1-268" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**비표준 데이터**: 음수가 될 수 없는 데이터, 이산(count) 데이터, 그리고 이산과 연속이 섞인 데이터다. 간헐적인 판매처럼 0이 많은 데이터나, 최하위는 이산이고 최상위는 연속으로 보는 게 맞는 계층이 여기에 해당한다.</span>
+<span id="cb1-269"><a href="#cb1-269" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**확률적 정합의 성질**: 정합된 예측 구간의 커버리지가 기본 예측의 커버리지에 어떻게 의존하는지, 정합이 커버리지를 개선하긴 하는지는 아직 모른다.</span>
+<span id="cb1-270"><a href="#cb1-270" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**평가와 의사결정**: 일관된 예측이 정렬된 의사결정으로 이어진다는 주장은 거의 정량화되지 않았다. RMSE·MAE 같은 범용 지표는 불일치를 벌하지 않고 계열을 하나씩 평가한다. 저자들은 이 단절이 M5 같은 대회에서 계층 방법이 인기 없던 이유일 수 있다고 보며, 다변량·계층 구조를 반영하는 새 평가 지표와 의사결정에 통합된 평가를 요구한다.</span>
+<span id="cb1-271"><a href="#cb1-271" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**게임이론적 질문**: 정합이 정확도를 올려도 모든 수준에서 오르지는 않는다. 최하위는 좋아지고 최상위는 기본 예측이 더 나을 수 있고, 그 반대도 있다. 수준마다 다른 담당자가 있는 조직에서 모두가 이득을 보는 파레토 개선이 가능한지, 협력·경쟁 상황에서 기본 예측을 공유하도록 유도하는 보상 장치는 무엇인지가 열린 질문이다.</span>
+<span id="cb1-272"><a href="#cb1-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-273"><a href="#cb1-273" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
+<span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
+<span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 비교할 정합 방법을 고른다.</span>
+<span id="cb1-278"><a href="#cb1-278" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
+<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. 이 리뷰에서 정합 없음, 그냥 더하기(하위 칸의 합을 위 칸으로), MinT 수축 세 가지를 비교 대상으로 골라 약효군·성분·잔차 칸에 적용했다. 오차 상관을 쓰지 않는 단순한 맞추기는 사후에 따로 비교했다.</span>
+<span id="cb1-280"><a href="#cb1-280" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
