@@ -3,9 +3,10 @@ title: "약가인하제도 현황 분석③"
 subtitle: "실거래가 약가인하 제도는 효과가 있는가?"
 description: "내복제 위주의 1원 인하...반복 인하는 예측가능범위 안에 있다."
 date: "2026-10-24"
-categories: [약국,선행연구]
-author: "Ben Kim"
+categories: [약가제도]
 toc: true
+aliases:
+  - ../../subjects/dpr-system-review3-2023-sub.html
 ---
 
 # 실거래가 조사에 따른 약가인하 제도 고찰 (석사논문, 2023)

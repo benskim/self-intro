@@ -8,13 +8,14 @@
 
 | 메뉴 | 파일 | 내용 |
 | --- | --- | --- |
-| Ben's Notes (홈) | `ko/index.qmd`, `en/index.qmd` (루트 `index.qmd`는 `ko/`로 이동) | 별도 Home 메뉴 없이 사이트 제목을 통해 진입하는 첫 화면: 정체성, 연구 분야, 대표 Subjects·Reports, 경력 요약 |
-| Subjects | `ko/subjects.qmd` → `ko/subjects/*.md` | 시장조사·문제 정의 (영어판은 목록만) |
-| Reports | `ko/report.qmd` → `ko/posts/*/index.qmd` | 공개 데이터 분석 결과 2건 |
+| Ben's Notes (홈) | `ko/index.qmd`, `en/index.qmd` (루트 `index.qmd`는 `ko/`로 이동) | 별도 Home 메뉴 없이 사이트 제목을 통해 진입하는 첫 화면: 정체성, 연구 분야, 대표 연재, 조사와 노트, 경력 요약 |
+| Series | `ko/series.qmd` → `ko/series/*/part-*.qmd` | 분석 결과 연재 2개 (수급 예측 8부, 급여목록으로 본 약값 3부) |
+| Subjects | `ko/subjects.qmd` → `ko/subjects/*.md` | 현장 문제 조사 (영어판은 목록만) |
+| Notes | `ko/notes.qmd` → `ko/notes/papers/*.md`, `ko/notes/policy/*.md` | 연재를 위해 읽은 논문과 약가제도 자료 |
 | Projects | `ko/projects.qmd` → `ko/projects/*.qmd` | 이전 직무 프로젝트 |
 | About | `ko/experience.qmd` | 경력·학력·기술·연락처 |
 
-언어 전환은 `lang-switch.html`이 맡습니다. 영어 대응 페이지가 없는 경로(예: `subjects/`)는 영어 목록 페이지로 보냅니다. 파일 이름이 `_`로 시작하는 문서(예: `ko/projects/_claims_review.md`)와 `draft: true`인 글은 사이트에 공개되지 않습니다.
+언어 전환은 `lang-switch.html`이 맡습니다. 영어 대응 페이지가 없는 경로(예: `subjects/`)는 영어 목록 페이지로 보냅니다. 파일 이름이 `_`로 시작하는 문서와 `ko/_archive/`와 `draft: true`인 글은 사이트에 공개되지 않습니다.
 
 웹사이트: https://benskim.github.io/self-intro/
 
@@ -70,8 +71,8 @@
 
 | 보고서 | 핵심 내용 |
 | --- | --- |
-| [한 달 전에 알 수 있었던 약가인하는 2024년뿐이었다](ko/posts/2026-11-benefit-change-lead/index.qmd) (2026-11-27) | 쌓아두기: 약가인하를 언제 알 수 있고 얼마나 작은가, 예고 실현율, 고시 대조 |
-| [처방 예측이 크게 빗나간 성분은 겨울 호흡기·항생제였다](ko/posts/2026-11-drug-demand-forecast/index.qmd) (2026-11-24, 2026-11-27 개정) | 들여오기: 성분별 처방 수요 예측, 오차가 몰리는 성분과 분류군 |
+| [급여목록으로 본 약값](ko/series/price-list/part-1.qmd) (3부 연재, 2026-11-15~17) | 쌓아두기: 급여목록 등재 이력, 상한금액과 비고 칸, 약가인하를 언제 알 수 있고 얼마나 작은가 |
+| [공개 데이터로 의약품 수급 예측하기](ko/series/supply-forecast/part-1.qmd) (8부 연재, 2026-11-23~30) | 들여오기: 약효군·성분 처방량 예측, 합 맞추기, 공급부족 경보, 다음 실험 설계 |
 
 ## 기술 스택
 

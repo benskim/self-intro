@@ -4,9 +4,10 @@ subtitle: "약가는 실제로 얼마나 자주 바뀌고, 정책 당국은 이 
 description: "국내 7개 사후관리 제도를 정리하고, 이해관계자 인터뷰로 현장 의견을 듣고, 급여목록 데이터로 실제 약가 변동을 세고, 일본·대만·프랑스·독일·호주·캐나다와 비교한다."
 date: "2026-10-18"
 image: images/review1-type-dist-by-freq.png
-categories: [약국,선행연구]
-author: "Ben Kim"
+categories: [약가제도]
 toc: true
+aliases:
+  - ../../subjects/dpr-system-review1-2024.html
 ---
 
 # 건강보험 약제 사후관리 합리화 (보사연, 2024)
