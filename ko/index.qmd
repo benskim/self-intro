@@ -26,6 +26,31 @@ code-tools: false
 :::
 
 ::: {.home-section}
+## 조사와 노트
+
+::: {.section-lede}
+연재는 현장 조사에서 시작합니다. 누가 무엇 때문에 힘든지 조사하고([Subjects](subjects.qmd)), 관련 연구를 읽은 뒤([Notes](notes.qmd)), 공개 데이터로 분석합니다([Series](series.qmd)).
+:::
+
+```{=html}
+<div class="domain-grid">
+  <div>
+    <p class="domain-name">약국·의약품 시장</p>
+    <h3>약국: 유통·제도 대응</h3>
+    <p>약국의 고충을 의약품 유통·약국 지원 서비스가 덜어 줄 수 있도록, 처방 수요와 공급부족, 약가인하의 시점과 폭을 공개 데이터로 봅니다.</p>
+    <span class="status status-done">연재 2개 (9부·3부)</span>
+  </div>
+  <div>
+    <p class="domain-name">환자·복약</p>
+    <h3>환자: 약과 건강기능식품 상호작용</h3>
+    <p>약과 건강기능식품을 함께 먹는 만성질환자가 원료와 약 성분을 대조하고 회수·재평가 소식을 챙기는 어려움을 공개 데이터로 줄일 방법을 찾습니다.</p>
+    <span class="status status-next">시장조사 · 다음 주력</span>
+  </div>
+</div>
+```
+:::
+
+::: {.home-section}
 ## 연재
 
 ::: {.section-lede}
@@ -50,31 +75,6 @@ code-tools: false
       <a href="series/price-list/part-1.qmd">1부부터 읽기</a></p></div>
   </li>
 </ol>
-```
-:::
-
-::: {.home-section}
-## 조사와 노트
-
-::: {.section-lede}
-연재는 현장 조사에서 시작합니다. 누가 무엇 때문에 힘든지 조사하고([Subjects](subjects.qmd)), 관련 연구를 읽은 뒤([Notes](notes.qmd)), 공개 데이터로 분석합니다([Series](series.qmd)).
-:::
-
-```{=html}
-<div class="domain-grid">
-  <div>
-    <p class="domain-name">약국·의약품 시장</p>
-    <h3>약국:유통 및 제도 대응</h3>
-    <p>약국의 고충을 의약품 유통·약국 지원 서비스가 덜어 줄 수 있도록, 약가인하의 시점과 폭, 성분별 처방 수요를 공개 데이터로 본다.</p>
-    <span class="status status-done">연재 2개 (9부·3부)</span>
-  </div>
-  <div>
-    <p class="domain-name">환자·복약</p>
-    <h3>환자:약&건강기능식품 상호작용</h3>
-    <p>약과 건강기능식품을 함께 먹는 만성질환자가 원료와 약 성분을 대조하고 회수·재평가 소식을 챙기는 어려움을 공개 데이터로 줄일 방법을 찾는다.</p>
-    <span class="status status-next">시장조사 · 다음 주력</span>
-  </div>
-</div>
 ```
 :::
 
