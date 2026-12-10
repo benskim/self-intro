@@ -226,9 +226,12 @@ global linear는 숫자 12개로 10만 개 계열을 예측하면서도 seasonal
 
 ## 결론
 
-global과 local은 똑같이 일반적이고, global은 더 복잡해도 generalization이 더 잘 된다. 실무에서는 generalization이 좋으면 cross-validation으로 실패를 알아채기 쉽고, 현대 ML의 complexity 제어 기법을 global model에 그대로 쓸 수 있다. 반면 사전 정보는 보통 local model로만 표현할 수 있어, global model에 사전 정보를 넣는 방법은 앞으로의 과제다.
-
-경계는 일반적인 만큼 느슨해서 가치는 통찰에 있다. 실제 판단에는 cross-validation을 권한다. 여러 모델과 hyperparameter를 cross-validation으로 시험하는 것은 global 수준에서는 안전하지만 local 수준에서는 그렇지 않다. 가장 강한 실증은 linear model이다. 가능한 모든 AR order를 보여 주었으므로 결과를 골라 보여 줄 여지가 없고, 많은 데이터에서 더 단순하면서 더 정확했다.
+- **이론:** global과 local이 낼 수 있는 예측의 범위는 같고(명제 1), global에는 계열끼리 비슷하다는 가정이 필요 없다. 여러 계열의 평균 오차로 보면, 같은 complexity에서 global의 generalization이 더 좋다. 그래서 더 복잡한 모델을 써도 overfitting 위험이 local보다 작다.
+- **설계 원칙:** 경계식에서 세 가지 설계 원칙을 얻었다. global에는 model class를 키우고(비선형), memory를 늘린다. 또 계열을 몇 묶음으로 나눠 묶음마다 global을 맞추는 partitioning으로 local(계열마다)과 global(전체 하나) 사이를 조절할 수 있다.
+- **실무 장점:** generalization이 좋다고 성능이 더 좋은 것은 아니다. 하지만 in-sample과 out-of-sample의 차이가 작으므로, cross-validation으로 실패를 알아채기 쉽고, in-sample error가 충분히 낮아지지 않으면 그것만으로도 실패를 알 수 있다. deep network·regularization처럼 complexity를 높이고 제어하는 현대 ML 기법도 global model에 그대로 쓸 수 있다.
+- **남은 과제:** local에 맞는 단순한 모델을 찾으려면 도메인 지식이 필요한데, 이를 얻기는 어렵다. 반대로 사전 정보가 이미 있을 때는 그것을 담을 수 있는 쪽이 보통 local model뿐이다. global model에 사전 정보를 넣는 방법은 앞으로의 과제다.
+- **경계와 cross-validation:** 경계식은 어떤 데이터·모델에도 성립하도록 만든 worst-case 식이라, 실제 숫자를 넣으면 너무 커서 모델 선택에는 쓸 수 없다. 쓸모는 무엇이 generalization을 좋게 하고 나쁘게 하는지 방향을 보여 주는 데 있다. 실제 선택은 cross-validation으로 한다. 여러 모델과 hyperparameter를 시험하는 것은 전체 계열에 모델 하나를 고를 때는 안전하지만, 계열마다 따로 고르면 그렇지 않다(계열마다 고르면 선택지가 계열 수만큼 곱해진다는 ②의 논리와 같다. 이 이유는 노트의 해석이다).
+- **가장 설득력 있는 근거:** global linear model 실험이다. 가능한 모든 AR order를 보여 주어 결과를 골라 보여 줄 여지가 적다. 당시 최고 수준의 local 방법과 정확도가 비슷하거나 더 나았고, parameter 수는 몇 자릿수나 적었다.
 
 ## 비판적으로 읽기
 
