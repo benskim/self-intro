@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="식약처에 보고된 국내 품절 1,054건으로 품절 기간과 원인을 분류한 국내 첫 머신러닝 연구를 정리했다.">
+<meta name="description" content="식약처에 보고된 국내 공급부족 1,054건으로 공급부족 기간과 원인을 분류한 국내 첫 머신러닝 연구를 정리했다.">
 
-<title>Roe 외 2026: 한국 의약품 품절의 기간과 원인 예측 – Ben’s Notes</title>
+<title>Roe 외 2026: 한국 의약품 공급부족의 기간과 원인 예측 – Ben’s Notes</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -270,7 +270,7 @@ window.Quarto = {
   <li><a href="#한눈에-요약" id="toc-한눈에-요약" class="nav-link active" data-scroll-target="#한눈에-요약">한눈에 요약</a></li>
   <li><a href="#배경-왜-이-연구를-했나" id="toc-배경-왜-이-연구를-했나" class="nav-link" data-scroll-target="#배경-왜-이-연구를-했나">배경: 왜 이 연구를 했나</a>
   <ul class="collapse">
-  <li><a href="#품절의-정의" id="toc-품절의-정의" class="nav-link" data-scroll-target="#품절의-정의">품절의 정의</a></li>
+  <li><a href="#공급부족의-정의" id="toc-공급부족의-정의" class="nav-link" data-scroll-target="#공급부족의-정의">공급부족의 정의</a></li>
   <li><a href="#선행-연구" id="toc-선행-연구" class="nav-link" data-scroll-target="#선행-연구">선행 연구</a></li>
   <li><a href="#한국-상황" id="toc-한국-상황" class="nav-link" data-scroll-target="#한국-상황">한국 상황</a></li>
   <li><a href="#이-연구의-차별점" id="toc-이-연구의-차별점" class="nav-link" data-scroll-target="#이-연구의-차별점">이 연구의 차별점</a></li>
@@ -279,7 +279,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#데이터-출처" id="toc-데이터-출처" class="nav-link" data-scroll-target="#데이터-출처">데이터 출처</a></li>
   <li><a href="#변수-18개를-고른-기준" id="toc-변수-18개를-고른-기준" class="nav-link" data-scroll-target="#변수-18개를-고른-기준">변수 18개를 고른 기준</a></li>
-  <li><a href="#품절-1054건의-모습-table-1" id="toc-품절-1054건의-모습-table-1" class="nav-link" data-scroll-target="#품절-1054건의-모습-table-1">품절 1,054건의 모습 (Table 1)</a></li>
+  <li><a href="#공급부족-1054건의-모습-table-1" id="toc-공급부족-1054건의-모습-table-1" class="nav-link" data-scroll-target="#공급부족-1054건의-모습-table-1">공급부족 1,054건의 모습 (Table 1)</a></li>
   </ul></li>
   <li><a href="#모델링-방법" id="toc-모델링-방법" class="nav-link" data-scroll-target="#모델링-방법">모델링 방법</a>
   <ul class="collapse">
@@ -288,7 +288,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#결과" id="toc-결과" class="nav-link" data-scroll-target="#결과">결과</a>
   <ul class="collapse">
-  <li><a href="#모델-1-품절-기간-구간-예측" id="toc-모델-1-품절-기간-구간-예측" class="nav-link" data-scroll-target="#모델-1-품절-기간-구간-예측">모델 1: 품절 기간 구간 예측</a></li>
+  <li><a href="#모델-1-공급부족-기간-구간-예측" id="toc-모델-1-공급부족-기간-구간-예측" class="nav-link" data-scroll-target="#모델-1-공급부족-기간-구간-예측">모델 1: 공급부족 기간 구간 예측</a></li>
   <li><a href="#모델-2-원인별-분류" id="toc-모델-2-원인별-분류" class="nav-link" data-scroll-target="#모델-2-원인별-분류">모델 2: 원인별 분류</a></li>
   </ul></li>
   <li><a href="#논의-한계-결론" id="toc-논의-한계-결론" class="nav-link" data-scroll-target="#논의-한계-결론">논의, 한계, 결론</a>
@@ -307,7 +307,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Roe 외 2026: 한국 의약품 품절의 기간과 원인 예측</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Roe 외 2026: 한국 의약품 공급부족의 기간과 원인 예측</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
   <div class="quarto-categories">
     <div class="quarto-category">공급부족 예측</div>
   </div>
@@ -315,7 +315,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    식약처에 보고된 국내 품절 1,054건으로 품절 기간과 원인을 분류한 국내 첫 머신러닝 연구를 정리했다.
+    식약처에 보고된 국내 공급부족 1,054건으로 공급부족 기간과 원인을 분류한 국내 첫 머신러닝 연구를 정리했다.
   </div>
 </div>
 
@@ -341,53 +341,53 @@ window.Quarto = {
 <p>원문: Roe HS, Ko DE, Nam SY, Oh JE, Park SM, Lee SH, Lee JH (2026). Drug shortage in South Korea: machine learning-based prediction models and analysis of duration and causal factors. Frontiers in Pharmacology 16:1608843. <a href="https://doi.org/10.3389/fphar.2025.1608843">doi.org/10.3389/fphar.2025.1608843</a> (CC BY 오픈액세스, 식약처 연구비 지원)</p>
 <section id="한눈에-요약" class="level2">
 <h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
-<p>식약처에 보고된 품절 1,054건(2018~2024)으로, 이미 일어난 품절이 얼마나 오래갈지와 왜 일어났는지를 Random Forest로 분류한 국내 첫 머신러닝 연구다.</p>
+<p>식약처에 보고된 공급부족 1,054건(2018~2024)으로, 이미 일어난 공급부족이 얼마나 오래갈지와 왜 일어났는지를 Random Forest로 분류한 국내 첫 머신러닝 연구다.</p>
 <ul>
-<li><strong>두 모델</strong>: 모델 1은 품절 기간 구간(&lt;1개월, 1~6개월, 6~12개월, ≥12개월, 공급중단)을, 모델 2는 원인 6가지 각각의 해당 여부를 맞힌다.</li>
-<li><strong>성능</strong>: 모델 1 정확도 0.62(기본 설정 0.43). 모델 2는 원인별 정확도가 모두 0.70을 넘었다.</li>
-<li><strong>핵심 변수</strong>: 과거 품절 발생 빈도가 기간 예측에서 가장 중요했고(0.152), 수입/국산 여부, 동일 성분 대체약 유무, 허가권자 기업 규모, 급여 여부가 뒤를 이었다.</li>
-<li><strong>메시지</strong>: 상위 변수가 모두 공급 측 특성이어서, 한국의 품절은 수요보다 생산·공급망 제약에 더 좌우된다고 해석했다. 반복 품절 약은 상시 감시해야 한다고 권고한다.</li>
-<li><strong>주의할 점</strong>: 품절이 ’일어날지’를 맞히는 모델이 아니라, 일어난 품절의 기간과 원인을 분류하는 모델이다. 무작위 분할을 썼고, 소수 클래스 성능이 낮으며, 외부 검증이 없다.</li>
+<li><strong>두 모델</strong>: 모델 1은 공급부족 기간 구간(&lt;1개월, 1~6개월, 6~12개월, ≥12개월, 공급중단)을, 모델 2는 원인 6가지 각각의 해당 여부를 맞힌다.</li>
+<li><strong>성능</strong>: 모델 1 accuracy 0.62(기본 설정 0.43). 모델 2는 원인별 accuracy가 모두 0.70을 넘었다.</li>
+<li><strong>핵심 변수</strong>: 과거 공급부족 발생 빈도가 기간 예측에서 가장 중요했고(0.152), 수입/국산 여부, 동일 성분 대체약 유무, 허가권자 기업 규모, 급여 여부가 뒤를 이었다.</li>
+<li><strong>메시지</strong>: 상위 변수가 모두 공급 측 특성이어서, 한국의 공급부족은 수요보다 생산·공급망 제약에 더 좌우된다고 해석했다. 반복 공급부족 약은 상시 감시해야 한다고 권고한다.</li>
+<li><strong>주의할 점</strong>: 공급부족이 ’일어날지’를 맞히는 모델이 아니라, 일어난 공급부족의 기간과 원인을 분류하는 모델이다. 무작위 분할을 썼고, 소수 클래스 성능이 낮으며, 외부 검증이 없다.</li>
 </ul>
 </section>
 <section id="배경-왜-이-연구를-했나" class="level2">
 <h2 class="anchored" data-anchor-id="배경-왜-이-연구를-했나">배경: 왜 이 연구를 했나</h2>
-<section id="품절의-정의" class="level3">
-<h3 class="anchored" data-anchor-id="품절의-정의">품절의 정의</h3>
-<p>의약품 품절에는 세계 공통 정의가 없고, 나라마다 다르거나 아예 없다. 공급 관점에서는 보건 수요를 채울 만큼 의약품이 확보되지 않은 상태이고, 수요 관점에서는 공급망 어느 지점에서든 수요가 공급을 넘어서는 상태다. 제때 대응하지 못하면 재고 소진과 진료 차질로 이어진다.</p>
-<p>품절은 환자 접근성 저하, 의료비 증가, 시장 교란, 의료진 불안, 신약 개발 지연 같은 사회적 비용을 낳는다. 코로나19 시기에는 바이오의약품 글로벌 가치사슬이 전례 없이 흔들렸다.</p>
+<section id="공급부족의-정의" class="level3">
+<h3 class="anchored" data-anchor-id="공급부족의-정의">공급부족의 정의</h3>
+<p>의약품 공급부족에는 세계 공통 정의가 없고, 나라마다 다르거나 아예 없다. 공급 관점에서는 보건 수요를 채울 만큼 의약품이 확보되지 않은 상태이고, 수요 관점에서는 공급망 어느 지점에서든 수요가 공급을 넘어서는 상태다. 제때 대응하지 못하면 재고 소진과 진료 차질로 이어진다.</p>
+<p>공급부족은 환자 접근성 저하, 의료비 증가, 시장 교란, 의료진 불안, 신약 개발 지연 같은 사회적 비용을 낳는다. 코로나19 시기에는 바이오의약품 글로벌 가치사슬이 전례 없이 흔들렸다.</p>
 </section>
 <section id="선행-연구" class="level3">
 <h3 class="anchored" data-anchor-id="선행-연구">선행 연구</h3>
-<p>약의 특성에 따라 품절 발생, 품절까지의 시간, 회복 기간을 예측하는 것이 품절 관리의 핵심이다. 캐나다에서는 약국 22곳의 판매 데이터와 품절 이력으로 한 달 앞 품절 등급을 69% 정확도로 맞힌 연구가 있었다(Pall 2023). 제조사·공급자 재고 데이터 없이 얻은 결과라 의미가 있다.</p>
+<p>약의 특성에 따라 공급부족 발생, 공급부족까지의 시간, 회복 기간을 예측하는 것이 공급부족 관리의 핵심이다. 캐나다에서는 약국 22곳의 판매 데이터와 공급부족 이력으로 한 달 앞 공급부족 등급을 69% 정확도로 맞힌 연구가 있었다(Pall 2023). 제조사·공급자 재고 데이터 없이 얻은 결과라 의미가 있다.</p>
 </section>
 <section id="한국-상황" class="level3">
 <h3 class="anchored" data-anchor-id="한국-상황">한국 상황</h3>
 <ul>
-<li>한국 제약산업은 제네릭 중심이고 원료의약품(API)과 신약을 수입에 크게 의존해 공급망이 품절에 취약하다.</li>
+<li>한국 제약산업은 제네릭 중심이고 원료의약품(API)과 신약을 수입에 크게 의존해 공급망이 공급부족에 취약하다.</li>
 <li>정부는 2019년 한국희귀·필수의약품센터와 함께 공급중단·부족 보고 데이터로 ’의약품 공급중단 예측모델’을 개발했다. AI 수급예측 사업도 했고, 국가필수의약품 목록을 늘리고 생산 지원을 강화했다.</li>
 <li>그러나 기존 모델은 실시간 경보만 주도록 설계돼 근본 원인을 다루지 못했고, 필수의약품을 늘렸는데도 공급 불안정 품목은 크게 늘었다.</li>
 </ul>
 </section>
 <section id="이-연구의-차별점" class="level3">
 <h3 class="anchored" data-anchor-id="이-연구의-차별점">이 연구의 차별점</h3>
-<p>기존 모델이 ‘곧 품절이 날지’ 경보를 주는 데 집중했다면, 이 연구는 이미 품절을 겪은 약을 되돌아보며 품절이 얼마나 오래갔는지와 왜 일어났는지를 분석한다. 데이터에 원인뿐 아니라 기간 정보도 있다는 점이 다르다. 저자들은 이렇게 하면 품절 여부뿐 아니라 이유와 지속 기간까지 알려 줘, 더 전략적이고 시기적절한 개입이 가능하다고 본다.</p>
+<p>기존 모델이 ‘곧 공급부족이 날지’ 경보를 주는 데 집중했다면, 이 연구는 이미 공급부족을 겪은 약을 되돌아보며 공급부족이 얼마나 오래갔는지와 왜 일어났는지를 분석한다. 데이터에 원인뿐 아니라 기간 정보도 있다는 점이 다르다. 저자들은 이렇게 하면 공급부족 여부뿐 아니라 이유와 지속 기간까지 알려 줘, 더 전략적이고 시기적절한 개입이 가능하다고 본다.</p>
 </section>
 </section>
 <section id="데이터와-변수" class="level2">
 <h2 class="anchored" data-anchor-id="데이터와-변수">데이터와 변수</h2>
 <section id="데이터-출처" class="level3">
 <h3 class="anchored" data-anchor-id="데이터-출처">데이터 출처</h3>
-<p>2018~2024년 제약사가 식약처에 보고한 품절 1,054건을 식약처 의약품안전나라(Drug Safety System)에서 모두 수집했다. 기간 내 보고는 빠짐없이 넣었다.</p>
+<p>2018~2024년 제약사가 식약처에 보고한 공급부족 1,054건을 식약처 의약품안전나라(Drug Safety System)에서 모두 수집했다. 기간 내 보고는 빠짐없이 넣었다.</p>
 </section>
 <section id="변수-18개를-고른-기준" class="level3">
 <h3 class="anchored" data-anchor-id="변수-18개를-고른-기준">변수 18개를 고른 기준</h3>
-<p>캐나다·미국·한국에서 밝혀진 품절 요인과 국내 공급중단 예측모델의 변수를 참고했다. 조건은 두 가지다. (1) 식약처 시스템 같은 공개 출처에서 구할 수 있고, (2) 연속형이거나 숫자로 바꿀 수 있는 범주형이어야 한다. 전체 목록은 보충 자료(Table S1)에 있다.</p>
-<p>허가 연도는 연도 자체보다 시대가 더 의미 있다고 보고 1960~70년대, 1980~90년대, 2000년대 이후로 묶었다. 데이터 균형을 위한 선택이지만 세부 변화가 가려질 수 있다고 저자들도 인정한다. 품절 원인은 7개 범주로 나눴다.</p>
+<p>캐나다·미국·한국에서 밝혀진 공급부족 요인과 국내 공급중단 예측모델의 변수를 참고했다. 조건은 두 가지다. (1) 식약처 시스템 같은 공개 출처에서 구할 수 있고, (2) 연속형이거나 숫자로 바꿀 수 있는 범주형이어야 한다. 전체 목록은 보충 자료(Table S1)에 있다.</p>
+<p>허가 연도는 연도 자체보다 시대가 더 의미 있다고 보고 1960~70년대, 1980~90년대, 2000년대 이후로 묶었다. 데이터 균형을 위한 선택이지만 세부 변화가 가려질 수 있다고 저자들도 인정한다. 공급부족 원인은 7개 범주로 나눴다.</p>
 </section>
-<section id="품절-1054건의-모습-table-1" class="level3">
-<h3 class="anchored" data-anchor-id="품절-1054건의-모습-table-1">품절 1,054건의 모습 (Table 1)</h3>
-<p><strong>품절 사건</strong></p>
+<section id="공급부족-1054건의-모습-table-1" class="level3">
+<h3 class="anchored" data-anchor-id="공급부족-1054건의-모습-table-1">공급부족 1,054건의 모습 (Table 1)</h3>
+<p><strong>공급부족 사건</strong></p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -401,7 +401,7 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<td>품절 발생 빈도(약 888개 기준)</td>
+<td>공급부족 발생 빈도(약 888개 기준)</td>
 <td>1회 777, 2회 80, 3회 18, 4회 7, 5회 4, 6회 1, 9회 1</td>
 </tr>
 <tr class="even">
@@ -418,7 +418,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>원문 표에는 각주 번호가 숫자에 붙어 ‘n = 8882’, ‘n = 11163’, ’n = 10534’처럼 보인다. 항목 합계로 확인하면 각각 888, 1,116, 1,053이다. 빈도는 사건이 아니라 약 개수로 셈다.</p>
+<p>원문 표에는 각주 번호가 숫자에 붙어 ‘n = 8882’, ‘n = 11163’, ’n = 10534’처럼 보인다. 항목 합계로 확인하면 각각 888, 1,116, 1,053이다. 빈도는 사건이 아니라 약 개수로 센 것이다.</p>
 <p>원인별 예시는 다음과 같다.</p>
 <ul>
 <li><strong>a. 수요 증가</strong>: 코로나19 등</li>
@@ -526,10 +526,10 @@ window.Quarto = {
 <section id="학습과-평가" class="level3">
 <h3 class="anchored" data-anchor-id="학습과-평가">학습과 평가</h3>
 <ul>
-<li><strong>알고리즘</strong>: scikit-learn RandomForestClassifier. 비선형 관계와 섞인 변수 유형을 척도 조정 없이 다룰 수 있어서 골랐다. 지니 불순도를 줄이는 방향으로 나눠지고, 나무마다 부트스트랩 표본과 무작위 변수 부분집합을 쓴다.</li>
-<li><strong>분할</strong>: 클래스 비율을 유지하는 층화 70:30 무작위 분할. 시험 세트는 학습과 교차검증에 전혀 쓰지 않았다.</li>
-<li><strong>하이퍼파라미터</strong>: 격자 탐색 대신 베이지안 최적화(bayes_opt)를 썼다. 탐색 범위는 max_samples 0.5~1.0, max_features 0.5~1.0, n_estimators 100~300, max_depth 3~8이다. 조합마다 층화 5-fold 교차검증 평균 정확도로 골랐다.</li>
-<li><strong>지표</strong>: 정확도, 정밀도, 재현율, F1. 클래스 불균형이 있어 매크로 평균도 함께 보고했다.</li>
+<li><strong>알고리즘</strong>: scikit-learn RandomForestClassifier. 비선형 관계와 섞인 변수 유형을 척도 조정 없이 다룰 수 있어서 골랐다. Gini impurity를 줄이는 방향으로 나눠지고, 나무마다 부트스트랩 표본과 무작위 변수 부분집합을 쓴다.</li>
+<li><strong>분할</strong>: 클래스 비율을 유지하는 stratified 70:30 무작위 분할. 시험 세트는 학습과 교차검증에 전혀 쓰지 않았다.</li>
+<li><strong>하이퍼파라미터</strong>: grid search 대신 Bayesian optimization(bayes_opt)을 썼다. 탐색 범위는 max_samples 0.5~1.0, max_features 0.5~1.0, n_estimators 100~300, max_depth 3~8이다. 조합마다 stratified 5-fold cross-validation의 평균 accuracy로 골랐다.</li>
+<li><strong>지표</strong>: accuracy, precision, recall, F1. 클래스 불균형이 있어 macro average도 함께 보고했다.</li>
 </ul>
 <p><span class="math display">\[
 \text{F1} = \frac{2 \cdot TP}{2 \cdot TP + FP + FN} = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}
@@ -538,15 +538,15 @@ window.Quarto = {
 </section>
 <section id="결과" class="level2">
 <h2 class="anchored" data-anchor-id="결과">결과</h2>
-<section id="모델-1-품절-기간-구간-예측" class="level3">
-<h3 class="anchored" data-anchor-id="모델-1-품절-기간-구간-예측">모델 1: 품절 기간 구간 예측</h3>
-<p>기본 설정 Random Forest는 정확도 0.43이었고, 베이지안 최적화 후 0.62로 올랐다. 하지만 클래스별로 보면 차이가 크다.</p>
+<section id="모델-1-공급부족-기간-구간-예측" class="level3">
+<h3 class="anchored" data-anchor-id="모델-1-공급부족-기간-구간-예측">모델 1: 공급부족 기간 구간 예측</h3>
+<p>기본 설정 Random Forest는 accuracy 0.43이었고, Bayesian optimization 후 0.62로 올랐다. 하지만 클래스별로 보면 차이가 크다.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>기간 구간</th>
-<th>정밀도</th>
-<th>재현율</th>
+<th>precision</th>
+<th>recall</th>
 <th>F1</th>
 </tr>
 </thead>
@@ -582,17 +582,17 @@ window.Quarto = {
 <td>0.75</td>
 </tr>
 <tr class="even">
-<td>매크로 평균</td>
+<td>macro average</td>
 <td>0.76</td>
 <td>0.46</td>
 <td>0.45</td>
 </tr>
 </tbody>
 </table>
-<p>공급중단과 1~6개월는 잘 맞히지만, 1개월 미만과 6~12개월 같은 작은 클래스는 거의 놓친다. 특히 1개월 미만 품절 중 맞힌 것은 3%뿐이다.</p>
-<p>중요도 상위 변수는 다음과 같다.</p>
+<p>공급중단과 1~6개월은 잘 맞히지만, 1개월 미만과 6~12개월 같은 작은 클래스는 거의 놓친다. 특히 1개월 미만 공급부족 중 맞힌 것은 3%뿐이다.</p>
+<p>feature importance 상위 변수는 다음과 같다.</p>
 <ol type="1">
-<li>품절 발생 빈도 0.152</li>
+<li>공급부족 발생 빈도 0.152</li>
 <li>수입/국산 0.106</li>
 <li>동일 성분 대체약 유무 0.093</li>
 <li>허가권자 기업 규모 0.081</li>
@@ -601,7 +601,7 @@ window.Quarto = {
 </section>
 <section id="모델-2-원인별-분류" class="level3">
 <h3 class="anchored" data-anchor-id="모델-2-원인별-분류">모델 2: 원인별 분류</h3>
-<p>원인 6개 모델의 정확도는 모두 0.70을 넘었고 가중 평균 지표도 대체로 0.70 이상이다. 그런데 클래스 크기를 무시하는 매크로 평균은 훨씬 낮다.</p>
+<p>원인 6개 모델의 accuracy는 모두 0.70을 넘었고 weighted average 지표도 대체로 0.70 이상이다. 그런데 클래스 크기를 무시하는 macro average는 훨씬 낮다.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -613,10 +613,10 @@ window.Quarto = {
 <thead>
 <tr class="header">
 <th>원인</th>
-<th>정확도</th>
-<th>정밀도(매크로/가중)</th>
-<th>재현율(매크로/가중)</th>
-<th>F1(매크로/가중)</th>
+<th>accuracy</th>
+<th>precision(macro/weighted)</th>
+<th>recall(macro/weighted)</th>
+<th>F1(macro/weighted)</th>
 </tr>
 </thead>
 <tbody>
@@ -664,7 +664,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>원인별 중요도 상위 변수(Table 4)는 다음과 같다.</p>
+<p>원인별 feature importance 상위 변수(Table 4)는 다음과 같다.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -679,7 +679,7 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td>a. 수요 증가</td>
-<td>품절 빈도 0.160, 허가 연도 0.077, 기업 규모 0.077, 대체약 유무 0.072, 코로나 전후 0.070</td>
+<td>공급부족 빈도 0.160, 허가 연도 0.077, 기업 규모 0.077, 대체약 유무 0.072, 코로나 전후 0.070</td>
 </tr>
 <tr class="even">
 <td>b. 수요 감소</td>
@@ -687,7 +687,7 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td>c.&nbsp;원료 수급 문제</td>
-<td>품절 빈도 0.124, 기업 규모 0.108, 대체약 유무 0.094, 허가 연도 0.072, 급여 0.063</td>
+<td>공급부족 빈도 0.124, 기업 규모 0.108, 대체약 유무 0.094, 허가 연도 0.072, 급여 0.063</td>
 </tr>
 <tr class="even">
 <td>d.&nbsp;규제</td>
@@ -695,15 +695,15 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td>e. 공급망 관리</td>
-<td>품절 빈도 0.110, 기업 규모 0.105, 수입/국산 0.079, 허가 연도 0.077, 대체약 유무 0.073</td>
+<td>공급부족 빈도 0.110, 기업 규모 0.105, 수입/국산 0.079, 허가 연도 0.077, 대체약 유무 0.073</td>
 </tr>
 <tr class="even">
 <td>f.&nbsp;경영 판단</td>
-<td>기업 규모 0.115, 품절 빈도 0.097, 대체약 유무 0.078, 수입/국산 0.076, 허가 연도 0.076</td>
+<td>기업 규모 0.115, 공급부족 빈도 0.097, 대체약 유무 0.078, 수입/국산 0.076, 허가 연도 0.076</td>
 </tr>
 </tbody>
 </table>
-<p>종합하면 품절 빈도와 허가권자 기업 규모가 여러 원인에서 상위에 오른다. 수요 감소만은 대체 가능성 관련 변수가 중요해 다른 양상을 보인다. 저자들은 원인마다 다른 결정 요인 조합이 있다고 결론낸다.</p>
+<p>종합하면 공급부족 빈도와 허가권자 기업 규모가 여러 원인에서 상위에 오른다. 수요 감소만은 대체 가능성 관련 변수가 중요해 다른 양상을 보인다. 저자들은 원인마다 다른 결정 요인 조합이 있다고 결론낸다.</p>
 </section>
 </section>
 <section id="논의-한계-결론" class="level2">
@@ -711,13 +711,13 @@ window.Quarto = {
 <section id="저자들의-해석" class="level3">
 <h3 class="anchored" data-anchor-id="저자들의-해석">저자들의 해석</h3>
 <ul>
-<li><strong>반복 품절은 구조적 취약성의 신호다.</strong> 생산 능력 부족, 불안정한 API 조달, 공급자 중복성 부족, 품질 문제가 해결되지 않고 남아 같은 제품에 또 품절을 부른다.</li>
+<li><strong>반복 공급부족은 구조적 취약성의 신호다.</strong> 생산 능력 부족, 불안정한 API 조달, supplier redundancy 부족, 품질 문제가 해결되지 않고 남아 같은 제품에 또 공급부족을 부른다.</li>
 <li><strong>공급 측 요인이 지배적이다.</strong> 큰 허가권자의 제품은 생산이 안정적이고, 대체약이 없는 약은 공급 차질 때 위험이 크다. 상위 변수가 모두 공급 측이므로, 한국에서는 수요보다 생산·공급망 제약의 영향이 크다고 본다.</li>
-<li><strong>코로나19 전후에도 순위가 유지됐다.</strong> 품절 건수는 출렁였지만 핵심 변수 순위는 안정적이어서, 일시적 효과가 아닌 구조적 특성으로 본다.</li>
+<li><strong>코로나19 전후에도 순위가 유지됐다.</strong> 공급부족 건수는 출렁였지만 핵심 변수 순위는 안정적이어서, 일시적 효과가 아닌 구조적 특성으로 본다.</li>
 <li><strong>해외와 같은 패턴이다.</strong> 미국은 저마진 의약품 생산 유인 부족과 품질 보상 부족, 캐나다는 품질·생산 지연·회수·원료 문제, 중국은 가격 경쟁과 정부 가격 인하로 인한 무수익성이 주 원인이다. 고소득국은 제조·경영 판단·원료·규제, 중소득국은 여기에 허가 지연과 원료 부족, 저소득국은 연구·정책 기반 부족이 더해진다. 어느 경우든 공급 측 취약성이 중심이다.</li>
 <li><strong>과적합 방지 장치</strong>: 층화 70/30 분할과 독립 시험 세트, 부트스트랩과 OOB 검증, 베이지안 최적화로 트리 복잡도 제한을 들었다.</li>
-<li><strong>미상 코딩</strong>: 범주형 변수가 ’0(미상)’으로 치우치면 트리가 왜곡될 수 있다. 다만 투여 경로 미상은 7건(0.66%)뿐이라, 경로의 낮은 중요도는 결측 때문이 아니라 품절 기전과 관련이 적기 때문이라고 본다.</li>
-<li><strong>활용 방향</strong>: 제조사의 공급망·생산 데이터를 더하면 국가 품절 감시 체계와 연계해 실시간 위험 탐지에 쓸 수 있다. 제약사·약국·병원 데이터를 함께 봐야 한다.</li>
+<li><strong>미상 코딩</strong>: 범주형 변수가 ’0(미상)’으로 치우치면 트리가 왜곡될 수 있다. 다만 투여 경로 미상은 7건(0.66%)뿐이라, 경로의 낮은 중요도는 결측 때문이 아니라 공급부족 기전과 관련이 적기 때문이라고 본다.</li>
+<li><strong>활용 방향</strong>: 제조사의 공급망·생산 데이터를 더하면 국가 공급부족 감시 체계와 연계해 실시간 위험 탐지에 쓸 수 있다. 제약사·약국·병원 데이터를 함께 봐야 한다.</li>
 </ul>
 </section>
 <section id="저자들이-밝힌-한계" class="level3">
@@ -734,19 +734,19 @@ window.Quarto = {
 </section>
 <section id="결론" class="level3">
 <h3 class="anchored" data-anchor-id="결론">결론</h3>
-<p>품절 발생 빈도가 기간 예측의 가장 중요한 변수였다. 저자들은 이해관계자 간 통합 데이터 공유 체계, 불완전한 보고 체계의 보완, 반복 품절 약의 공급망 상시 감시, 경제성 같은 공급 측 지표를 넣은 국가 예측 프로그램을 권고한다.</p>
+<p>공급부족 발생 빈도가 기간 예측의 가장 중요한 변수였다. 저자들은 이해관계자 간 통합 데이터 공유 체계, 불완전한 보고 체계의 보완, 반복 공급부족 약의 공급망 상시 감시, 경제성 같은 공급 측 지표를 넣은 국가 예측 프로그램을 권고한다.</p>
 </section>
 </section>
 <section id="비판적으로-읽기" class="level2">
 <h2 class="anchored" data-anchor-id="비판적으로-읽기">비판적으로 읽기</h2>
 <p>아래는 논문에 적힌 숫자와 설계를 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</p>
 <ol type="1">
-<li><strong>’발생 예측’이 아니라 ’원인 분류’다.</strong> 모델 2의 이름은 ’원인별 품절 발생 예측’이지만, 데이터에는 품절이 난 사례만 있고 품절이 없던 약은 없다. 따라서 ’이 약이 품절될까’가 아니라 ’품절된 이 약의 원인이 X인가’를 맞힌 것이다.</li>
-<li><strong>높은 정확도는 불균형의 효과가 크다.</strong> 수요 감소는 1,054건 중 6건뿐이다. 정확도 0.99에 매크로 재현율 0.50이면, 사실상 모두 ’아니다’로 답한 것과 같다. 규제(매크로 재현율 0.50), 원료 문제(0.51), 수요 증가(0.53)도 비슷하다. 실제로 구분력이 보이는 것은 경영 판단(매크로 F1 0.73)과 공급망 관리(0.61) 두 개다. 초록의 ’가중 지표 70% 이상’은 이 점을 가린다.</li>
-<li><strong>모델 1의 0.62는 최다 클래스 기준선과 비교해야 한다.</strong> 가장 큰 클래스인 공급중단(392/1,053)만 찍어도 약 0.37이다. 0.62는 의미 있는 개선이지만, 매크로 재현율 0.46이 보여주듯 짧은 품절은 거의 못 맞힌다.</li>
-<li><strong>무작위 분할과 정보 누수 가능성.</strong> 888개 약에서 1,054건이 나왔으므로 같은 약의 다른 품절이 학습과 시험에 나뉘어 들어갈 수 있다. 또 ’품절 발생 빈도’가 전체 기간 기준으로 계산됐다면 미래 품절까지 세는 셌이다. 논문은 이 변수의 계산 시점을 밝히지 않는다. 시간 순 분할이었다면 미래 예측 성능으로 바로 읽을 수 있었을 것이다.</li>
+<li><strong>’발생 예측’이 아니라 ’원인 분류’다.</strong> 모델 2의 이름은 ’원인별 공급부족 발생 예측’이지만, 데이터에는 공급부족이 난 사례만 있고 공급부족이 없던 약은 없다. 따라서 ’이 약에 공급부족이 생길까’가 아니라 ’공급부족이 생긴 이 약의 원인이 X인가’를 맞힌 것이다.</li>
+<li><strong>높은 accuracy는 불균형의 효과가 크다.</strong> 수요 감소는 1,054건 중 6건뿐이다. accuracy 0.99에 macro recall 0.50이면, 사실상 모두 ’아니다’로 답한 것과 같다. 규제(매크로 재현율 0.50), 원료 문제(0.51), 수요 증가(0.53)도 비슷하다. 실제로 구분력이 보이는 것은 경영 판단(매크로 F1 0.73)과 공급망 관리(0.61) 두 개다. 초록의 ’가중 지표 70% 이상’은 이 점을 가린다.</li>
+<li><strong>모델 1의 0.62는 최다 클래스 기준선과 비교해야 한다.</strong> 가장 큰 클래스인 공급중단(392/1,053)만 찍어도 약 0.37이다. 0.62는 의미 있는 개선이지만, 매크로 재현율 0.46이 보여주듯 짧은 공급부족은 거의 못 맞힌다.</li>
+<li><strong>무작위 분할과 정보 누수 가능성.</strong> 888개 약에서 1,054건이 나왔으므로 같은 약의 다른 공급부족이 학습과 시험에 나뉘어 들어갈 수 있다. 또 ’공급부족 발생 빈도’가 전체 기간 기준으로 계산됐다면 미래 공급부족까지 센 셈이다. 논문은 이 변수의 계산 시점을 밝히지 않는다. 시간 순 분할이었다면 미래 예측 성능으로 바로 읽을 수 있었을 것이다.</li>
 <li><strong>‘미상 = 0’ 코딩.</strong> 예/아니오 변수에서 미상을 0으로 바꾸면 ’아니오’와 구분되지 않을 수 있다. 기업 규모 미상 270건, 대체약 미상 97건처럼 미상이 많은 변수는 영향이 있을 수 있다.</li>
-<li><strong>중요도 측정 방식.</strong> 불순도 기반 중요도는 값의 종류가 많은 변수를 과대평가하는 경향이 있다. 순열 중요도나 SHAP으로 확인했다면 더 설득력 있었을 것이다.</li>
+<li><strong>중요도 측정 방식.</strong> impurity 기반 importance는 값의 종류가 많은 변수를 과대평가하는 경향이 있다. permutation importance나 SHAP으로 확인했다면 더 설득력 있었을 것이다.</li>
 <li><strong>표기 불일치.</strong> 초록은 원인 7범주를 분류한다고 하지만 모델은 6개다(기타·미상 제외로 보임). 모델 1 클래스는 ’5개’라고 하면서 Class 0을 포함해 6개를 나열한다. Table 1에는 각주 번호가 붙은 숫자가 있고, ETC 123 / OTC 931은 보고 현실과 반대로 보여 확인이 필요하다.</li>
 </ol>
 </section>
@@ -1292,8 +1292,8 @@ window.Quarto = {
   window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Roe 외 2026: 한국 의약품 품절의 기간과 원인 예측"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "식약처에 보고된 국내 품절 1,054건으로 품절 기간과 원인을 분류한 국내 첫 머신러닝 연구를 정리했다."</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Roe 외 2026: 한국 의약품 공급부족의 기간과 원인 예측"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "식약처에 보고된 국내 공급부족 1,054건으로 공급부족 기간과 원인을 분류한 국내 첫 머신러닝 연구를 정리했다."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-21"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [공급부족 예측]</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
@@ -1303,60 +1303,60 @@ window.Quarto = {
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>식약처에 보고된 품절 1,054건(2018\~2024)으로, 이미 일어난 품절이 얼마나 오래갈지와 왜 일어났는지를 Random Forest로 분류한 국내 첫 머신러닝 연구다.</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>식약처에 보고된 공급부족 1,054건(2018\~2024)으로, 이미 일어난 공급부족이 얼마나 오래갈지와 왜 일어났는지를 Random Forest로 분류한 국내 첫 머신러닝 연구다.</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**두 모델**: 모델 1은 품절 기간 구간(&lt;1개월, 1\~6개월, 6\~12개월, ≥12개월, 공급중단)을, 모델 2는 원인 6가지 각각의 해당 여부를 맞힌다.</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**성능**: 모델 1 정확도 0.62(기본 설정 0.43). 모델 2는 원인별 정확도가 모두 0.70을 넘었다.</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**핵심 변수**: 과거 품절 발생 빈도가 기간 예측에서 가장 중요했고(0.152), 수입/국산 여부, 동일 성분 대체약 유무, 허가권자 기업 규모, 급여 여부가 뒤를 이었다.</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**메시지**: 상위 변수가 모두 공급 측 특성이어서, 한국의 품절은 수요보다 생산·공급망 제약에 더 좌우된다고 해석했다. 반복 품절 약은 상시 감시해야 한다고 권고한다.</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**주의할 점**: 품절이 '일어날지'를 맞히는 모델이 아니라, 일어난 품절의 기간과 원인을 분류하는 모델이다. 무작위 분할을 썼고, 소수 클래스 성능이 낮으며, 외부 검증이 없다.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**두 모델**: 모델 1은 공급부족 기간 구간(&lt;1개월, 1\~6개월, 6\~12개월, ≥12개월, 공급중단)을, 모델 2는 원인 6가지 각각의 해당 여부를 맞힌다.</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**성능**: 모델 1 accuracy 0.62(기본 설정 0.43). 모델 2는 원인별 accuracy가 모두 0.70을 넘었다.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**핵심 변수**: 과거 공급부족 발생 빈도가 기간 예측에서 가장 중요했고(0.152), 수입/국산 여부, 동일 성분 대체약 유무, 허가권자 기업 규모, 급여 여부가 뒤를 이었다.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**메시지**: 상위 변수가 모두 공급 측 특성이어서, 한국의 공급부족은 수요보다 생산·공급망 제약에 더 좌우된다고 해석했다. 반복 공급부족 약은 상시 감시해야 한다고 권고한다.</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**주의할 점**: 공급부족이 '일어날지'를 맞히는 모델이 아니라, 일어난 공급부족의 기간과 원인을 분류하는 모델이다. 무작위 분할을 썼고, 소수 클래스 성능이 낮으며, 외부 검증이 없다.</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## 배경: 왜 이 연구를 했나</span></span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">### 품절의 정의</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">### 공급부족의 정의</span></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>의약품 품절에는 세계 공통 정의가 없고, 나라마다 다르거나 아예 없다. 공급 관점에서는 보건 수요를 채울 만큼 의약품이 확보되지 않은 상태이고, 수요 관점에서는 공급망 어느 지점에서든 수요가 공급을 넘어서는 상태다. 제때 대응하지 못하면 재고 소진과 진료 차질로 이어진다.</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>의약품 공급부족에는 세계 공통 정의가 없고, 나라마다 다르거나 아예 없다. 공급 관점에서는 보건 수요를 채울 만큼 의약품이 확보되지 않은 상태이고, 수요 관점에서는 공급망 어느 지점에서든 수요가 공급을 넘어서는 상태다. 제때 대응하지 못하면 재고 소진과 진료 차질로 이어진다.</span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>품절은 환자 접근성 저하, 의료비 증가, 시장 교란, 의료진 불안, 신약 개발 지연 같은 사회적 비용을 낳는다. 코로나19 시기에는 바이오의약품 글로벌 가치사슬이 전례 없이 흔들렸다.</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>공급부족은 환자 접근성 저하, 의료비 증가, 시장 교란, 의료진 불안, 신약 개발 지연 같은 사회적 비용을 낳는다. 코로나19 시기에는 바이오의약품 글로벌 가치사슬이 전례 없이 흔들렸다.</span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">### 선행 연구</span></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>약의 특성에 따라 품절 발생, 품절까지의 시간, 회복 기간을 예측하는 것이 품절 관리의 핵심이다. 캐나다에서는 약국 22곳의 판매 데이터와 품절 이력으로 한 달 앞 품절 등급을 69% 정확도로 맞힌 연구가 있었다(Pall 2023). 제조사·공급자 재고 데이터 없이 얻은 결과라 의미가 있다.</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>약의 특성에 따라 공급부족 발생, 공급부족까지의 시간, 회복 기간을 예측하는 것이 공급부족 관리의 핵심이다. 캐나다에서는 약국 22곳의 판매 데이터와 공급부족 이력으로 한 달 앞 공급부족 등급을 69% 정확도로 맞힌 연구가 있었다(Pall 2023). 제조사·공급자 재고 데이터 없이 얻은 결과라 의미가 있다.</span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">### 한국 상황</span></span>
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>한국 제약산업은 제네릭 중심이고 원료의약품(API)과 신약을 수입에 크게 의존해 공급망이 품절에 취약하다.</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>한국 제약산업은 제네릭 중심이고 원료의약품(API)과 신약을 수입에 크게 의존해 공급망이 공급부족에 취약하다.</span>
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>정부는 2019년 한국희귀·필수의약품센터와 함께 공급중단·부족 보고 데이터로 '의약품 공급중단 예측모델'을 개발했다. AI 수급예측 사업도 했고, 국가필수의약품 목록을 늘리고 생산 지원을 강화했다.</span>
 <span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그러나 기존 모델은 실시간 경보만 주도록 설계돼 근본 원인을 다루지 못했고, 필수의약품을 늘렸는데도 공급 불안정 품목은 크게 늘었다.</span>
 <span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="fu">### 이 연구의 차별점</span></span>
 <span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>기존 모델이 '곧 품절이 날지' 경보를 주는 데 집중했다면, 이 연구는 이미 품절을 겪은 약을 되돌아보며 품절이 얼마나 오래갔는지와 왜 일어났는지를 분석한다. 데이터에 원인뿐 아니라 기간 정보도 있다는 점이 다르다. 저자들은 이렇게 하면 품절 여부뿐 아니라 이유와 지속 기간까지 알려 줘, 더 전략적이고 시기적절한 개입이 가능하다고 본다.</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>기존 모델이 '곧 공급부족이 날지' 경보를 주는 데 집중했다면, 이 연구는 이미 공급부족을 겪은 약을 되돌아보며 공급부족이 얼마나 오래갔는지와 왜 일어났는지를 분석한다. 데이터에 원인뿐 아니라 기간 정보도 있다는 점이 다르다. 저자들은 이렇게 하면 공급부족 여부뿐 아니라 이유와 지속 기간까지 알려 줘, 더 전략적이고 시기적절한 개입이 가능하다고 본다.</span>
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## 데이터와 변수</span></span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="fu">### 데이터 출처</span></span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>2018\~2024년 제약사가 식약처에 보고한 품절 1,054건을 식약처 의약품안전나라(Drug Safety System)에서 모두 수집했다. 기간 내 보고는 빠짐없이 넣었다.</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>2018\~2024년 제약사가 식약처에 보고한 공급부족 1,054건을 식약처 의약품안전나라(Drug Safety System)에서 모두 수집했다. 기간 내 보고는 빠짐없이 넣었다.</span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="fu">### 변수 18개를 고른 기준</span></span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>캐나다·미국·한국에서 밝혀진 품절 요인과 국내 공급중단 예측모델의 변수를 참고했다. 조건은 두 가지다. (1) 식약처 시스템 같은 공개 출처에서 구할 수 있고, (2) 연속형이거나 숫자로 바꿀 수 있는 범주형이어야 한다. 전체 목록은 보충 자료(Table S1)에 있다.</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>캐나다·미국·한국에서 밝혀진 공급부족 요인과 국내 공급중단 예측모델의 변수를 참고했다. 조건은 두 가지다. (1) 식약처 시스템 같은 공개 출처에서 구할 수 있고, (2) 연속형이거나 숫자로 바꿀 수 있는 범주형이어야 한다. 전체 목록은 보충 자료(Table S1)에 있다.</span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>허가 연도는 연도 자체보다 시대가 더 의미 있다고 보고 1960\~70년대, 1980\~90년대, 2000년대 이후로 묶었다. 데이터 균형을 위한 선택이지만 세부 변화가 가려질 수 있다고 저자들도 인정한다. 품절 원인은 7개 범주로 나눴다.</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>허가 연도는 연도 자체보다 시대가 더 의미 있다고 보고 1960\~70년대, 1980\~90년대, 2000년대 이후로 묶었다. 데이터 균형을 위한 선택이지만 세부 변화가 가려질 수 있다고 저자들도 인정한다. 공급부족 원인은 7개 범주로 나눴다.</span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="fu">### 품절 1,054건의 모습 (Table 1)</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="fu">### 공급부족 1,054건의 모습 (Table 1)</span></span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>**품절 사건**</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>**공급부족 사건**</span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 항목 <span class="pp">|</span> 분포 <span class="pp">|</span></span>
 <span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 품절 발생 빈도(약 888개 기준) <span class="pp">|</span> 1회 777, 2회 80, 3회 18, 4회 7, 5회 4, 6회 1, 9회 1 <span class="pp">|</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 공급부족 발생 빈도(약 888개 기준) <span class="pp">|</span> 1회 777, 2회 80, 3회 18, 4회 7, 5회 4, 6회 1, 9회 1 <span class="pp">|</span></span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 원인(복수 원인 포함 1,116건) <span class="pp">|</span> a. 수요 증가 83, b. 수요 감소 6, c. 원료 수급 문제 184, d. 규제 113, e. 공급망 관리 272, f. 경영 판단 429, g. 기타·미상 29 <span class="pp">|</span></span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 기간(1,053건) <span class="pp">|</span> 1개월 미만 100, 1\~6개월 196, 6\~12개월 34, 12개월 이상 331, 공급중단 392 <span class="pp">|</span></span>
 <span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 코로나 선언 기준 시점 <span class="pp">|</span> 이전 669, 이후 385 <span class="pp">|</span></span>
 <span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>원문 표에는 각주 번호가 숫자에 붙어 'n = 8882', 'n = 11163', 'n = 10534'처럼 보인다. 항목 합계로 확인하면 각각 888, 1,116, 1,053이다. 빈도는 사건이 아니라 약 개수로 셈다.</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>원문 표에는 각주 번호가 숫자에 붙어 'n = 8882', 'n = 11163', 'n = 10534'처럼 보인다. 항목 합계로 확인하면 각각 888, 1,116, 1,053이다. 빈도는 사건이 아니라 약 개수로 센 것이다.</span>
 <span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>원인별 예시는 다음과 같다.</span>
 <span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
@@ -1402,10 +1402,10 @@ window.Quarto = {
 <span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="fu">### 학습과 평가</span></span>
 <span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**알고리즘**: scikit-learn RandomForestClassifier. 비선형 관계와 섞인 변수 유형을 척도 조정 없이 다룰 수 있어서 골랐다. 지니 불순도를 줄이는 방향으로 나눠지고, 나무마다 부트스트랩 표본과 무작위 변수 부분집합을 쓴다.</span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**분할**: 클래스 비율을 유지하는 층화 70:30 무작위 분할. 시험 세트는 학습과 교차검증에 전혀 쓰지 않았다.</span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**하이퍼파라미터**: 격자 탐색 대신 베이지안 최적화(bayes<span class="sc">\_</span>opt)를 썼다. 탐색 범위는 max<span class="sc">\_</span>samples 0.5\~1.0, max<span class="sc">\_</span>features 0.5\~1.0, n<span class="sc">\_</span>estimators 100\~300, max<span class="sc">\_</span>depth 3\~8이다. 조합마다 층화 5-fold 교차검증 평균 정확도로 골랐다.</span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**지표**: 정확도, 정밀도, 재현율, F1. 클래스 불균형이 있어 매크로 평균도 함께 보고했다.</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**알고리즘**: scikit-learn RandomForestClassifier. 비선형 관계와 섞인 변수 유형을 척도 조정 없이 다룰 수 있어서 골랐다. Gini impurity를 줄이는 방향으로 나눠지고, 나무마다 부트스트랩 표본과 무작위 변수 부분집합을 쓴다.</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**분할**: 클래스 비율을 유지하는 stratified 70:30 무작위 분할. 시험 세트는 학습과 교차검증에 전혀 쓰지 않았다.</span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**하이퍼파라미터**: grid search 대신 Bayesian optimization(bayes<span class="sc">\_</span>opt)을 썼다. 탐색 범위는 max<span class="sc">\_</span>samples 0.5\~1.0, max<span class="sc">\_</span>features 0.5\~1.0, n<span class="sc">\_</span>estimators 100\~300, max<span class="sc">\_</span>depth 3\~8이다. 조합마다 stratified 5-fold cross-validation의 평균 accuracy로 골랐다.</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**지표**: accuracy, precision, recall, F1. 클래스 불균형이 있어 macro average도 함께 보고했다.</span>
 <span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>\text{F1} = \frac{2 \cdot TP}{2 \cdot TP + FP + FN} = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}</span>
@@ -1413,24 +1413,24 @@ window.Quarto = {
 <span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="fu">## 결과</span></span>
 <span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="fu">### 모델 1: 품절 기간 구간 예측</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="fu">### 모델 1: 공급부족 기간 구간 예측</span></span>
 <span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>기본 설정 Random Forest는 정확도 0.43이었고, 베이지안 최적화 후 0.62로 올랐다. 하지만 클래스별로 보면 차이가 크다.</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>기본 설정 Random Forest는 accuracy 0.43이었고, Bayesian optimization 후 0.62로 올랐다. 하지만 클래스별로 보면 차이가 크다.</span>
 <span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 기간 구간 <span class="pp">|</span> 정밀도 <span class="pp">|</span> 재현율 <span class="pp">|</span> F1 <span class="pp">|</span></span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 기간 구간 <span class="pp">|</span> precision <span class="pp">|</span> recall <span class="pp">|</span> F1 <span class="pp">|</span></span>
 <span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
 <span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1개월 미만 <span class="pp">|</span> 1.00 <span class="pp">|</span> 0.03 <span class="pp">|</span> 0.05 <span class="pp">|</span></span>
 <span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1\~6개월 <span class="pp">|</span> 0.54 <span class="pp">|</span> 0.67 <span class="pp">|</span> 0.60 <span class="pp">|</span></span>
 <span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6\~12개월 <span class="pp">|</span> 1.00 <span class="pp">|</span> 0.17 <span class="pp">|</span> 0.29 <span class="pp">|</span></span>
 <span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 12개월 이상 <span class="pp">|</span> 0.61 <span class="pp">|</span> 0.54 <span class="pp">|</span> 0.58 <span class="pp">|</span></span>
 <span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 공급중단 <span class="pp">|</span> 0.66 <span class="pp">|</span> 0.88 <span class="pp">|</span> 0.75 <span class="pp">|</span></span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 매크로 평균 <span class="pp">|</span> 0.76 <span class="pp">|</span> 0.46 <span class="pp">|</span> 0.45 <span class="pp">|</span></span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> macro average <span class="pp">|</span> 0.76 <span class="pp">|</span> 0.46 <span class="pp">|</span> 0.45 <span class="pp">|</span></span>
 <span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>공급중단과 1\~6개월는 잘 맞히지만, 1개월 미만과 6\~12개월 같은 작은 클래스는 거의 놓친다. 특히 1개월 미만 품절 중 맞힌 것은 3%뿐이다.</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>공급중단과 1\~6개월은 잘 맞히지만, 1개월 미만과 6\~12개월 같은 작은 클래스는 거의 놓친다. 특히 1개월 미만 공급부족 중 맞힌 것은 3%뿐이다.</span>
 <span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>중요도 상위 변수는 다음과 같다.</span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>feature importance 상위 변수는 다음과 같다.</span>
 <span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>품절 발생 빈도 0.152</span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>공급부족 발생 빈도 0.152</span>
 <span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>수입/국산 0.106</span>
 <span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>동일 성분 대체약 유무 0.093</span>
 <span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>허가권자 기업 규모 0.081</span>
@@ -1438,9 +1438,9 @@ window.Quarto = {
 <span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="fu">### 모델 2: 원인별 분류</span></span>
 <span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>원인 6개 모델의 정확도는 모두 0.70을 넘었고 가중 평균 지표도 대체로 0.70 이상이다. 그런데 클래스 크기를 무시하는 매크로 평균은 훨씬 낮다.</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>원인 6개 모델의 accuracy는 모두 0.70을 넘었고 weighted average 지표도 대체로 0.70 이상이다. 그런데 클래스 크기를 무시하는 macro average는 훨씬 낮다.</span>
 <span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 원인 <span class="pp">|</span> 정확도 <span class="pp">|</span> 정밀도(매크로/가중) <span class="pp">|</span> 재현율(매크로/가중) <span class="pp">|</span> F1(매크로/가중) <span class="pp">|</span></span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 원인 <span class="pp">|</span> accuracy <span class="pp">|</span> precision(macro/weighted) <span class="pp">|</span> recall(macro/weighted) <span class="pp">|</span> F1(macro/weighted) <span class="pp">|</span></span>
 <span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
 <span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 수요 증가 <span class="pp">|</span> 0.93 <span class="pp">|</span> 0.97 / 0.94 <span class="pp">|</span> 0.53 / 0.93 <span class="pp">|</span> 0.55 / 0.91 <span class="pp">|</span></span>
 <span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 수요 감소 <span class="pp">|</span> 0.99 <span class="pp">|</span> 0.50 / 0.98 <span class="pp">|</span> 0.50 / 0.99 <span class="pp">|</span> 0.50 / 0.99 <span class="pp">|</span></span>
@@ -1449,30 +1449,30 @@ window.Quarto = {
 <span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 공급망 관리 <span class="pp">|</span> 0.77 <span class="pp">|</span> 0.77 / 0.77 <span class="pp">|</span> 0.60 / 0.77 <span class="pp">|</span> 0.61 / 0.72 <span class="pp">|</span></span>
 <span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 경영 판단 <span class="pp">|</span> 0.74 <span class="pp">|</span> 0.73 / 0.74 <span class="pp">|</span> 0.73 / 0.74 <span class="pp">|</span> 0.73 / 0.74 <span class="pp">|</span></span>
 <span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a>원인별 중요도 상위 변수(Table 4)는 다음과 같다.</span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a>원인별 feature importance 상위 변수(Table 4)는 다음과 같다.</span>
 <span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 원인 <span class="pp">|</span> 상위 변수(중요도) <span class="pp">|</span></span>
 <span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
-<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> a. 수요 증가 <span class="pp">|</span> 품절 빈도 0.160, 허가 연도 0.077, 기업 규모 0.077, 대체약 유무 0.072, 코로나 전후 0.070 <span class="pp">|</span></span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> a. 수요 증가 <span class="pp">|</span> 공급부족 빈도 0.160, 허가 연도 0.077, 기업 규모 0.077, 대체약 유무 0.072, 코로나 전후 0.070 <span class="pp">|</span></span>
 <span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> b. 수요 감소 <span class="pp">|</span> 대체약 유무 0.213, WHO 필수의약품 0.140, 공급중단 보고 대상 0.136, 수입/국산 0.102, 제조 형태 0.063 <span class="pp">|</span></span>
-<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> c. 원료 수급 문제 <span class="pp">|</span> 품절 빈도 0.124, 기업 규모 0.108, 대체약 유무 0.094, 허가 연도 0.072, 급여 0.063 <span class="pp">|</span></span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> c. 원료 수급 문제 <span class="pp">|</span> 공급부족 빈도 0.124, 기업 규모 0.108, 대체약 유무 0.094, 허가 연도 0.072, 급여 0.063 <span class="pp">|</span></span>
 <span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> d. 규제 <span class="pp">|</span> 기업 규모 0.104, 대체약 유무 0.083, 수입/국산 0.082, 허가 연도 0.074, 급여 0.072. 변수 간 차이가 작아 대부분 0.01 이내 <span class="pp">|</span></span>
-<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> e. 공급망 관리 <span class="pp">|</span> 품절 빈도 0.110, 기업 규모 0.105, 수입/국산 0.079, 허가 연도 0.077, 대체약 유무 0.073 <span class="pp">|</span></span>
-<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> f. 경영 판단 <span class="pp">|</span> 기업 규모 0.115, 품절 빈도 0.097, 대체약 유무 0.078, 수입/국산 0.076, 허가 연도 0.076 <span class="pp">|</span></span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> e. 공급망 관리 <span class="pp">|</span> 공급부족 빈도 0.110, 기업 규모 0.105, 수입/국산 0.079, 허가 연도 0.077, 대체약 유무 0.073 <span class="pp">|</span></span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> f. 경영 판단 <span class="pp">|</span> 기업 규모 0.115, 공급부족 빈도 0.097, 대체약 유무 0.078, 수입/국산 0.076, 허가 연도 0.076 <span class="pp">|</span></span>
 <span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a>종합하면 품절 빈도와 허가권자 기업 규모가 여러 원인에서 상위에 오른다. 수요 감소만은 대체 가능성 관련 변수가 중요해 다른 양상을 보인다. 저자들은 원인마다 다른 결정 요인 조합이 있다고 결론낸다.</span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a>종합하면 공급부족 빈도와 허가권자 기업 규모가 여러 원인에서 상위에 오른다. 수요 감소만은 대체 가능성 관련 변수가 중요해 다른 양상을 보인다. 저자들은 원인마다 다른 결정 요인 조합이 있다고 결론낸다.</span>
 <span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="fu">## 논의, 한계, 결론</span></span>
 <span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a><span class="fu">### 저자들의 해석</span></span>
 <span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**반복 품절은 구조적 취약성의 신호다.** 생산 능력 부족, 불안정한 API 조달, 공급자 중복성 부족, 품질 문제가 해결되지 않고 남아 같은 제품에 또 품절을 부른다.</span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**반복 공급부족은 구조적 취약성의 신호다.** 생산 능력 부족, 불안정한 API 조달, supplier redundancy 부족, 품질 문제가 해결되지 않고 남아 같은 제품에 또 공급부족을 부른다.</span>
 <span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**공급 측 요인이 지배적이다.** 큰 허가권자의 제품은 생산이 안정적이고, 대체약이 없는 약은 공급 차질 때 위험이 크다. 상위 변수가 모두 공급 측이므로, 한국에서는 수요보다 생산·공급망 제약의 영향이 크다고 본다.</span>
-<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**코로나19 전후에도 순위가 유지됐다.** 품절 건수는 출렁였지만 핵심 변수 순위는 안정적이어서, 일시적 효과가 아닌 구조적 특성으로 본다.</span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**코로나19 전후에도 순위가 유지됐다.** 공급부족 건수는 출렁였지만 핵심 변수 순위는 안정적이어서, 일시적 효과가 아닌 구조적 특성으로 본다.</span>
 <span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**해외와 같은 패턴이다.** 미국은 저마진 의약품 생산 유인 부족과 품질 보상 부족, 캐나다는 품질·생산 지연·회수·원료 문제, 중국은 가격 경쟁과 정부 가격 인하로 인한 무수익성이 주 원인이다. 고소득국은 제조·경영 판단·원료·규제, 중소득국은 여기에 허가 지연과 원료 부족, 저소득국은 연구·정책 기반 부족이 더해진다. 어느 경우든 공급 측 취약성이 중심이다.</span>
 <span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**과적합 방지 장치**: 층화 70/30 분할과 독립 시험 세트, 부트스트랩과 OOB 검증, 베이지안 최적화로 트리 복잡도 제한을 들었다.</span>
-<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**미상 코딩**: 범주형 변수가 '0(미상)'으로 치우치면 트리가 왜곡될 수 있다. 다만 투여 경로 미상은 7건(0.66%)뿐이라, 경로의 낮은 중요도는 결측 때문이 아니라 품절 기전과 관련이 적기 때문이라고 본다.</span>
-<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**활용 방향**: 제조사의 공급망·생산 데이터를 더하면 국가 품절 감시 체계와 연계해 실시간 위험 탐지에 쓸 수 있다. 제약사·약국·병원 데이터를 함께 봐야 한다.</span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**미상 코딩**: 범주형 변수가 '0(미상)'으로 치우치면 트리가 왜곡될 수 있다. 다만 투여 경로 미상은 7건(0.66%)뿐이라, 경로의 낮은 중요도는 결측 때문이 아니라 공급부족 기전과 관련이 적기 때문이라고 본다.</span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**활용 방향**: 제조사의 공급망·생산 데이터를 더하면 국가 공급부족 감시 체계와 연계해 실시간 위험 탐지에 쓸 수 있다. 제약사·약국·병원 데이터를 함께 봐야 한다.</span>
 <span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a><span class="fu">### 저자들이 밝힌 한계</span></span>
 <span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a></span>
@@ -1486,18 +1486,18 @@ window.Quarto = {
 <span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a><span class="fu">### 결론</span></span>
 <span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a>품절 발생 빈도가 기간 예측의 가장 중요한 변수였다. 저자들은 이해관계자 간 통합 데이터 공유 체계, 불완전한 보고 체계의 보완, 반복 품절 약의 공급망 상시 감시, 경제성 같은 공급 측 지표를 넣은 국가 예측 프로그램을 권고한다.</span>
+<span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a>공급부족 발생 빈도가 기간 예측의 가장 중요한 변수였다. 저자들은 이해관계자 간 통합 데이터 공유 체계, 불완전한 보고 체계의 보완, 반복 공급부족 약의 공급망 상시 감시, 경제성 같은 공급 측 지표를 넣은 국가 예측 프로그램을 권고한다.</span>
 <span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a><span class="fu">## 비판적으로 읽기</span></span>
 <span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a>아래는 논문에 적힌 숫자와 설계를 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
 <span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**'발생 예측'이 아니라 '원인 분류'다.** 모델 2의 이름은 '원인별 품절 발생 예측'이지만, 데이터에는 품절이 난 사례만 있고 품절이 없던 약은 없다. 따라서 '이 약이 품절될까'가 아니라 '품절된 이 약의 원인이 X인가'를 맞힌 것이다.</span>
-<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**높은 정확도는 불균형의 효과가 크다.** 수요 감소는 1,054건 중 6건뿐이다. 정확도 0.99에 매크로 재현율 0.50이면, 사실상 모두 '아니다'로 답한 것과 같다. 규제(매크로 재현율 0.50), 원료 문제(0.51), 수요 증가(0.53)도 비슷하다. 실제로 구분력이 보이는 것은 경영 판단(매크로 F1 0.73)과 공급망 관리(0.61) 두 개다. 초록의 '가중 지표 70% 이상'은 이 점을 가린다.</span>
-<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**모델 1의 0.62는 최다 클래스 기준선과 비교해야 한다.** 가장 큰 클래스인 공급중단(392/1,053)만 찍어도 약 0.37이다. 0.62는 의미 있는 개선이지만, 매크로 재현율 0.46이 보여주듯 짧은 품절은 거의 못 맞힌다.</span>
-<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**무작위 분할과 정보 누수 가능성.** 888개 약에서 1,054건이 나왔으므로 같은 약의 다른 품절이 학습과 시험에 나뉘어 들어갈 수 있다. 또 '품절 발생 빈도'가 전체 기간 기준으로 계산됐다면 미래 품절까지 세는 셌이다. 논문은 이 변수의 계산 시점을 밝히지 않는다. 시간 순 분할이었다면 미래 예측 성능으로 바로 읽을 수 있었을 것이다.</span>
+<span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**'발생 예측'이 아니라 '원인 분류'다.** 모델 2의 이름은 '원인별 공급부족 발생 예측'이지만, 데이터에는 공급부족이 난 사례만 있고 공급부족이 없던 약은 없다. 따라서 '이 약에 공급부족이 생길까'가 아니라 '공급부족이 생긴 이 약의 원인이 X인가'를 맞힌 것이다.</span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**높은 accuracy는 불균형의 효과가 크다.** 수요 감소는 1,054건 중 6건뿐이다. accuracy 0.99에 macro recall 0.50이면, 사실상 모두 '아니다'로 답한 것과 같다. 규제(매크로 재현율 0.50), 원료 문제(0.51), 수요 증가(0.53)도 비슷하다. 실제로 구분력이 보이는 것은 경영 판단(매크로 F1 0.73)과 공급망 관리(0.61) 두 개다. 초록의 '가중 지표 70% 이상'은 이 점을 가린다.</span>
+<span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**모델 1의 0.62는 최다 클래스 기준선과 비교해야 한다.** 가장 큰 클래스인 공급중단(392/1,053)만 찍어도 약 0.37이다. 0.62는 의미 있는 개선이지만, 매크로 재현율 0.46이 보여주듯 짧은 공급부족은 거의 못 맞힌다.</span>
+<span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**무작위 분할과 정보 누수 가능성.** 888개 약에서 1,054건이 나왔으므로 같은 약의 다른 공급부족이 학습과 시험에 나뉘어 들어갈 수 있다. 또 '공급부족 발생 빈도'가 전체 기간 기준으로 계산됐다면 미래 공급부족까지 센 셈이다. 논문은 이 변수의 계산 시점을 밝히지 않는다. 시간 순 분할이었다면 미래 예측 성능으로 바로 읽을 수 있었을 것이다.</span>
 <span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**'미상 = 0' 코딩.** 예/아니오 변수에서 미상을 0으로 바꾸면 '아니오'와 구분되지 않을 수 있다. 기업 규모 미상 270건, 대체약 미상 97건처럼 미상이 많은 변수는 영향이 있을 수 있다.</span>
-<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**중요도 측정 방식.** 불순도 기반 중요도는 값의 종류가 많은 변수를 과대평가하는 경향이 있다. 순열 중요도나 SHAP으로 확인했다면 더 설득력 있었을 것이다.</span>
+<span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**중요도 측정 방식.** impurity 기반 importance는 값의 종류가 많은 변수를 과대평가하는 경향이 있다. permutation importance나 SHAP으로 확인했다면 더 설득력 있었을 것이다.</span>
 <span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**표기 불일치.** 초록은 원인 7범주를 분류한다고 하지만 모델은 6개다(기타·미상 제외로 보임). 모델 1 클래스는 '5개'라고 하면서 Class 0을 포함해 6개를 나열한다. Table 1에는 각주 번호가 붙은 숫자가 있고, ETC 123 / OTC 931은 보고 현실과 반대로 보여 확인이 필요하다.</span>
 <span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>

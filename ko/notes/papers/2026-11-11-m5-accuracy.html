@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -276,7 +276,7 @@ window.Quarto = {
   <li><a href="#탐색적-분석에서-나온-특징" id="toc-탐색적-분석에서-나온-특징" class="nav-link" data-scroll-target="#탐색적-분석에서-나온-특징">2.3 탐색적 분석에서 나온 특징</a></li>
   </ul></li>
   <li><a href="#운영-두-단계와-리더보드" id="toc-운영-두-단계와-리더보드" class="nav-link" data-scroll-target="#운영-두-단계와-리더보드">3. 운영: 두 단계와 리더보드</a></li>
-  <li><a href="#평가-척도-wrmsse" id="toc-평가-척도-wrmsse" class="nav-link" data-scroll-target="#평가-척도-wrmsse">4. 평가 척도: WRMSSE</a>
+  <li><a href="#평가-지표-wrmsse" id="toc-평가-지표-wrmsse" class="nav-link" data-scroll-target="#평가-지표-wrmsse">4. 평가 지표: WRMSSE</a>
   <ul class="collapse">
   <li><a href="#제출-방식" id="toc-제출-방식" class="nav-link" data-scroll-target="#제출-방식">4.1 제출 방식</a></li>
   <li><a href="#rmsse" id="toc-rmsse" class="nav-link" data-scroll-target="#rmsse">4.2 RMSSE</a></li>
@@ -287,7 +287,7 @@ window.Quarto = {
   <li><a href="#참가와-벤치마크" id="toc-참가와-벤치마크" class="nav-link" data-scroll-target="#참가와-벤치마크">5.1 참가와 벤치마크</a></li>
   <li><a href="#상위팀-수준별-성적-표-2-발췌-wrmsse" id="toc-상위팀-수준별-성적-표-2-발췌-wrmsse" class="nav-link" data-scroll-target="#상위팀-수준별-성적-표-2-발췌-wrmsse">5.2 상위팀 수준별 성적 (표 2 발췌, WRMSSE)</a></li>
   <li><a href="#순위-검정mcb" id="toc-순위-검정mcb" class="nav-link" data-scroll-target="#순위-검정mcb">5.3 순위 검정(MCB)</a></li>
-  <li><a href="#지평별-성능" id="toc-지평별-성능" class="nav-link" data-scroll-target="#지평별-성능">5.4 지평별 성능</a></li>
+  <li><a href="#horizon별-성능" id="toc-horizon별-성능" class="nav-link" data-scroll-target="#horizon별-성능">5.4 horizon별 성능</a></li>
   </ul></li>
   <li><a href="#우승-방법-5개" id="toc-우승-방법-5개" class="nav-link" data-scroll-target="#우승-방법-5개">6. 우승 방법 5개</a></li>
   <li><a href="#핵심-발견-7가지와-벤치마크-비교" id="toc-핵심-발견-7가지와-벤치마크-비교" class="nav-link" data-scroll-target="#핵심-발견-7가지와-벤치마크-비교">7. 핵심 발견 7가지와 벤치마크 비교</a>
@@ -352,14 +352,14 @@ window.Quarto = {
 <ul>
 <li><strong>무엇</strong>: 2020년 3~6월 Kaggle에서 열린 다섯 번째 M 예측 대회. 월마트 미국 10개 매장 3,049개 상품의 <strong>일별 판매량</strong>을 12개 집계 수준(총 <strong>42,840계열</strong>)에서 28일 앞까지 예측했다. 점예측(Accuracy)과 분위수 예측(Uncertainty) 두 대회가 병행되었다.</li>
 <li><strong>이전 M 대회와 다른 점</strong>: 참가자 대폭 증가(Accuracy만 5,507팀), <strong>외생 변수</strong>(가격·SNAP 프로모션·특별일) 제공, <strong>서로 상관된 계층 계열</strong>, <strong>간헐 수요</strong>가 대부분(최하위 계열의 73%가 intermittent), 분포 예측 평가.</li>
-<li><strong>척도</strong>: 점예측은 <strong>WRMSSE</strong>. 계열별 RMSSE(MASE의 제곱 버전, 실제 판매 시작 이후의 naïve 1단계 오차로 척도화)를 <strong>최근 28일 매출액 가중</strong>으로 평균했다. 12개 수준은 동일 가중이다.</li>
+<li><strong>평가 지표</strong>: 점예측은 <strong>WRMSSE</strong>. 계열별 RMSSE(MASE의 제곱 버전, 실제 판매 시작 이후의 naïve 1단계 오차로 나눠 scaling)를 <strong>최근 28일 매출액 가중</strong>으로 평균했다. 12개 수준은 동일 가중이다.</li>
 <li><strong>결과</strong>:
 <ul>
 <li>상위 50팀 <strong>모두 LightGBM 등 ML</strong>이었고, 최고 벤치마크(지수평활 bottom-up, ES_bu)보다 14% 이상 좋았다. 상위 5팀은 20% 이상, 우승팀은 22.4% 개선했다.</li>
 <li>그러나 <strong>전체 팀의 92.5%는 ES_bu를 못 이겼다.</strong></li>
 <li>개선은 <strong>상위·중간 수준에 몰렸다</strong>. 상품·상품×매장 수준(10~12)에서는 평균 약 3% 개선에 그쳤다.</li>
 </ul></li>
-<li><strong>7가지 발견</strong>: ML 우위, 조합의 가치, 교차학습(cross-learning), 벤치마크와의 격차, 상위 수준에 맞춘 외부 보정 승수의 효과, CV 전략의 중요성, 외생 변수의 중요성.</li>
+<li><strong>7가지 발견</strong>: ML 우위, 조합(combination)의 가치, cross-learning, 벤치마크와의 격차, 상위 수준에 맞춘 외부 보정 multiplier의 효과, CV 전략의 중요성, 외생 변수의 중요성.</li>
 </ul>
 </section>
 <section id="배경-m5가-바꾼-것" class="level2">
@@ -387,7 +387,7 @@ window.Quarto = {
 <tr class="even">
 <td>M2 (1987–89)</td>
 <td>29계열, 실시간</td>
-<td>내부 정보를 쓴 <strong>판단 조정은 정확도를 높이지 못했다</strong></td>
+<td>내부 정보를 쓴 <strong>judgmental adjustment는 정확도를 높이지 못했다</strong></td>
 </tr>
 <tr class="odd">
 <td>M3 (2000)</td>
@@ -414,7 +414,7 @@ window.Quarto = {
 <li><strong>상관된 그룹 계열</strong>: 소매업의 실제 계층 구조.</li>
 <li><strong>간헐 수요</strong>: 0이 많은 계열. 기존 M 대회 방법으로는 다루기 어려운 유형이다.</li>
 </ul>
-<p>이 요소들은 개별적으로는 다른 대회(예: 에너지 분야 GEFCom2017의 확률적 계층 예측)에 있었지만, <strong>소매 판매 예측에서 한꺼번에 묶인 것은 처음</strong>이라고 저자들은 말한다. 또한 M4처럼 대회 시작 5일 전에 <strong>10개의 사전 가설</strong>을 IJF 편집장에게 제출하고, 사후에 따로 검증했다(사후 합리화 방지). 벤치마크로는 통계·ML·조합 방법 24개를 두었다. 대부분 그리스 소매업체 일별 데이터 연구(Spiliotis 외 2020)에서 이미 시험한 것으로, 그 연구에서는 교차학습 ML이 Croston 계열보다 덜 편향되고 정확했다.</p>
+<p>이 요소들은 개별적으로는 다른 대회(예: 에너지 분야 GEFCom2017의 확률적 계층 예측)에 있었지만, <strong>소매 판매 예측에서 한꺼번에 묶인 것은 처음</strong>이라고 저자들은 말한다. 또한 M4처럼 대회 시작 5일 전에 <strong>10개의 사전 가설</strong>을 IJF 편집장에게 제출하고, 사후에 따로 검증했다(사후 합리화 방지). 벤치마크로는 통계·ML·조합 방법 24개를 두었다. 대부분 그리스 소매업체 일별 데이터 연구(Spiliotis 외 2020)에서 이미 시험한 것으로, 그 연구에서는 cross-learning ML이 Croston 계열보다 덜 편향되고 정확했다.</p>
 </section>
 <section id="데이터-계층-외생-변수-간헐성" class="level2">
 <h2 class="anchored" data-anchor-id="데이터-계층-외생-변수-간헐성">2. 데이터: 계층, 외생 변수, 간헐성</h2>
@@ -502,7 +502,7 @@ window.Quarto = {
 </table>
 <ul>
 <li>기간: 2011-01-29 ~ 2016-06-19 일별 1,969일(약 5.4년). 학습 1~1,913일, 검증 1,914~1,941일(28일), 테스트 1,942~1,969일(28일).</li>
-<li>28일 지평은 이런 데이터로 기업이 내리는 의사결정 주기에 맞췄다. 테스트 구간은 “학습 5년 이상, 검증·테스트에 특별일 2개 이상”이라는 조건으로 무작위 선택했다.</li>
+<li>28일 horizon은 이런 데이터로 기업이 내리는 의사결정 주기에 맞췄다. 테스트 구간은 “학습 5년 이상, 검증·테스트에 특별일 2개 이상”이라는 조건으로 무작위 선택했다.</li>
 </ul>
 </section>
 <section id="외생-변수" class="level3">
@@ -519,7 +519,7 @@ window.Quarto = {
 <ul>
 <li>상위 수준: 추세와 강한 계절성. 토·일요일 판매가 평일 평균보다 약 20% 많다. 7·8월이 약 6% 많고, 2·11월이 최저. 그래서 <strong>계절성을 여러 수준에서 잘 잡는 것이 핵심</strong>이라고 보았다.</li>
 <li>일부 매장(WI 1, WI 2)은 구조 변화가 있고, 부서별 비중 차이가 크다(Foods 3이 최대).</li>
-<li>최하위(상품×매장): 매끄러운 것도, 간헐·불규칙한 것도 있다. 판매 시작 시점이 2011~2014년 이후로 제각각이고, 강한 계절·추세를 보이는 계열이 없다.</li>
+<li>최하위(상품×매장): smooth 계열도, intermittent·erratic·lumpy 계열도 있다. 판매 시작 시점이 2011~2014년 이후로 제각각이고, 강한 계절·추세를 보이는 계열이 없다.</li>
 <li><strong>수요 유형 분류</strong>: Syntetos 외(2005)의 ADI·CV² 기준(논문은 0.5와 4/3으로 표기)을 적용했다.</li>
 </ul>
 <table class="caption-top table">
@@ -553,7 +553,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>상품·상품×주 수준에는 간헐·불규칙 계열이 일부 있고, 그 위 수준은 모두 smooth다.</p>
+<p>상품·상품×주 수준에는 intermittent·erratic·lumpy 계열이 일부 있고, 그 위 수준은 모두 smooth다.</p>
 <p><strong>최하위 계열 요약(표 2)</strong>: 평균 일판매 1.35개(중앙값 0.61), <strong>0인 날 비율 평균 59.9%</strong>(중앙값 63.1%), ADI 평균 4.16(중앙값 2.71), CV² 평균 0.39. 가격은 자주 바뀌지 않지만 바뀔 때는 평균 약 14% 변한다.</p>
 <p><strong>외생 변수 효과</strong></p>
 <ul>
@@ -568,15 +568,15 @@ window.Quarto = {
 <ul>
 <li><strong>검증 단계(2020-03-03 ~ 05-31)</strong>: 숨겨진 28일(1,914~1,941일)에 대한 점수를 실시간 리더보드로 보여 주었다. 하루 최대 5번 제출.</li>
 <li><strong>테스트 단계(06-01 ~ 06-30)</strong>: 검증 구간 정답을 공개하고 다음 28일을 예측하게 했다. <strong>피드백이 없다</strong>(현실처럼). 최종 평가용으로 한 개만 고른다. 고르지 않으면 검증 단계 최고 점수 제출물이 자동 선택된다.</li>
-<li>저자들은 <strong>리더보드를 어떻게 쓸지</strong>를 강조한다. “트리 모형이 통계 모형보다 나은가” 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 승수로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</li>
+<li>저자들은 <strong>리더보드를 어떻게 쓸지</strong>를 강조한다. “트리 모형이 통계 모형보다 나은가” 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 multiplier로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</li>
 <li>우승팀은 코드와 문서를 제출해야 했고, 주최 측이 재현성(원래와 재현한 WRMSSE 차이 2% 미만)을 확인했다. 우승 코드는 GitHub(Mcompetitions/M5-methods)에 공개되었다. 다만 상위 50팀 중 방법을 공유한 팀은 정확도 17팀, 불확실성 15팀뿐이었다.</li>
 </ul>
 </section>
-<section id="평가-척도-wrmsse" class="level2">
-<h2 class="anchored" data-anchor-id="평가-척도-wrmsse">4. 평가 척도: WRMSSE</h2>
+<section id="평가-지표-wrmsse" class="level2">
+<h2 class="anchored" data-anchor-id="평가-지표-wrmsse">4. 평가 지표: WRMSSE</h2>
 <section id="제출-방식" class="level3">
 <h3 class="anchored" data-anchor-id="제출-방식">4.1 제출 방식</h3>
-<p>최하위 30,490계열의 예측만 제출하고, 주최 측이 이를 더해 상위 수준 예측을 만들었다. 그래서 제출물은 <strong>자동으로 계층 정합(coherent)</strong>이다. 예측을 만드는 방법은 자유였다(BU, TD, middle-out, 최적조합 조정 등).</p>
+<p>최하위 30,490계열의 예측만 제출하고, 주최 측이 이를 더해 상위 수준 예측을 만들었다. 그래서 제출물은 <strong>자동으로 coherent(모든 수준의 합이 맞음)</strong>하다. 예측을 만드는 방법은 자유였다(BU, TD, middle-out, optimal combination reconciliation 등).</p>
 </section>
 <section id="rmsse" class="level3">
 <h3 class="anchored" data-anchor-id="rmsse">4.2 RMSSE</h3>
@@ -599,7 +599,7 @@ window.Quarto = {
 <li>가중치 <span class="math inline">\(w_{i}\)</span>는 <strong>학습 구간 마지막 28일의 누적 매출액</strong>(판매량 × 가격)이다. 돈이 되는 계열을 잘 맞힌 방법이 더 가치 있다는 논리다.</li>
 <li>그 28일에 매출이 0인 느린 계열 883개(약 2%)는 가중치가 0이다. 이들의 테스트 구간 매출은 전체의 1.3% 미만이었다.</li>
 <li><strong>12개 수준은 동일 가중</strong>이다. 각 수준의 매출 합은 모두 같고, 특정 의사결정 수준을 우대할 이유가 없기 때문이다.</li>
-<li>이전 대회와 다르다. M1~M3는 계열·지평별 오차를 동일 가중 평균했고, M4는 계열별로 평균한 뒤 동일 가중했다.</li>
+<li>이전 대회와 다르다. M1~M3는 계열·horizon별 오차를 동일 가중 평균했고, M4는 계열별로 평균한 뒤 동일 가중했다.</li>
 </ul>
 <p>상금은 총 5만 달러(1위 25,000, 2위 10,000, 3위 5,000, 4위 3,000, 5위 2,000, 학생상 5,000)였다.</p>
 </section>
@@ -612,7 +612,7 @@ window.Quarto = {
 <li>101개국 7,092명, <strong>5,507팀</strong>, 제출 88,136건(78.3%는 검증 단계). 참가자는 미국·일본 각 17%, 인도·중국 각 10%, 러시아 6%.</li>
 <li>최종 선택 제출물 기준으로 Naive를 이긴 팀 48.4%, sNaive(계절 naïve)를 이긴 팀 35.8%, <strong>최고 벤치마크 ES_bu를 이긴 팀은 415팀(7.5%)</strong>뿐이었다.</li>
 <li>대회 중 각 팀의 ‘최고’ 제출물을 기준으로 하면 각각 63.7%, 48.8%, 12.2%가 된다. 많은 팀이 <strong>자기가 만든 것 중 가장 좋은 것을 고르지 못했다.</strong> 검증 점수가 오해를 불렀기 때문일 것이다.</li>
-<li>ES_bu는 최하위 계열마다 지수평활 모형을 자동 선택하고 상향식으로 더한다. 간단하고 싸다. 저자들은 ML이 “잘 만들고 잘 학습해야” 이긴다고 강조한다. 다만 관심을 잃고 초기 제출물을 방치한 팀도 있어 이 수치가 다소 편향됐을 수 있다고 인정한다.</li>
+<li>ES_bu는 최하위 계열마다 지수평활 모형을 자동 선택하고 bottom-up으로 더한다. 간단하고 싸다. 저자들은 ML이 “잘 만들고 잘 학습해야” 이긴다고 강조한다. 다만 관심을 잃고 초기 제출물을 방치한 팀도 있어 이 수치가 다소 편향됐을 수 있다고 인정한다.</li>
 <li>ES_bu를 이긴 415팀 중 20% 초과 개선은 5팀(수상 5팀과 일치), 15% 초과 42팀, 10% 초과 106팀, 5% 초과 249팀이었다.</li>
 </ul>
 </section>
@@ -722,17 +722,17 @@ window.Quarto = {
 </table>
 <ul>
 <li>상위 50팀 모두 ES_bu보다 14% 이상 좋았다. M3·M4 우승자의 벤치마크 대비 개선은 10% 미만이었으니 훨씬 큰 폭이다.</li>
-<li><strong>우승팀도 모든 수준에서 1등은 아니었다.</strong> YJ_STU는 수준 3·7·8·9에서만 1위, 수준 10~12에서는 50팀 중 13·12·11위였다. 2위 Matthias는 수준 2·4·5·6 1위지만 수준 10~12에서 48·49·48위였다. 저자들은 “말에 따라 다른 코스(horses for courses)”가 있을 수 있다고 본다.</li>
+<li><strong>우승팀도 모든 수준에서 1등은 아니었다.</strong> YJ_STU는 수준 3·7·8·9에서만 1위, 수준 10~12에서는 50팀 중 13·12·11위였다. 2위 Matthias는 수준 2·4·5·6 1위지만 수준 10~12에서 48·49·48위였다. 저자들은 수준마다 맞는 방법이 다를 수 있다(horses for courses)고 본다.</li>
 <li><strong>개선 폭은 아래 수준으로 갈수록 줄었다.</strong> ES_bu 대비 평균 개선은 수준 1에서 40%, 수준 5~7에서 약 23%, 수준 10~12에서 약 3%였다. 수준 10~12에서는 ES_bu보다 나쁜 팀도 있었다.</li>
 </ul>
 </section>
 <section id="순위-검정mcb" class="level3">
 <h3 class="anchored" data-anchor-id="순위-검정mcb">5.3 순위 검정(MCB)</h3>
-<p>계열별 RMSSE 순위로 평균 순위를 내면 우승팀은 13위, 2위 팀은 48위, 3·4·5위는 6·17·28위였다. 가장 좋은 평균 순위는 8위 SHJ였다. 즉 상위팀은 <strong>매출이 크고 빨리 팔리는 계열에 집중해 WRMSSE를 낮추고</strong>, 나머지 계열은 덜 정확했다. 척도가 우승자를 결정한 것이다. M4에서는 WRMSSE 상위 5개가 MCB 상위 5개와 거의 일치했다는 점과 대조적이다. 다만 MCB는 예측이 독립이라고 가정하는데 계층 계열은 그렇지 않아 결론이 완전히 타당하지는 않다고 저자들은 단서를 단다.</p>
+<p>계열별 RMSSE 순위로 평균 순위를 내면 우승팀은 13위, 2위 팀은 48위, 3·4·5위는 6·17·28위였다. 가장 좋은 평균 순위는 8위 SHJ였다. 즉 상위팀은 <strong>매출이 크고 빨리 팔리는 계열에 집중해 WRMSSE를 낮추고</strong>, 나머지 계열은 덜 정확했다. 평가 지표의 가중 방식이 우승자를 결정한 것이다. M4에서는 WRMSSE 상위 5개가 MCB 상위 5개와 거의 일치했다는 점과 대조적이다. 다만 MCB는 예측이 독립이라고 가정하는데 계층 계열은 그렇지 않아 결론이 완전히 타당하지는 않다고 저자들은 단서를 단다.</p>
 </section>
-<section id="지평별-성능" class="level3">
-<h3 class="anchored" data-anchor-id="지평별-성능">5.4 지평별 성능</h3>
-<p>상위 · 중간 수준에서는 28일 동안 오차가 거의 일정했다(추세·계절성이 잡음을 압도). 수준 10~12에서는 지평이 길수록 크게 나빠졌다. 주말에 오차가 커지는 주기성도 남아 있어, 최상위 방법도 계절성을 완전히 잡지 못했다.</p>
+<section id="horizon별-성능" class="level3">
+<h3 class="anchored" data-anchor-id="horizon별-성능">5.4 horizon별 성능</h3>
+<p>상위 · 중간 수준에서는 28일 동안 오차가 거의 일정했다(추세·계절성이 잡음을 압도). 수준 10~12에서는 horizon이 길수록 크게 나빠졌다. 주말에 오차가 커지는 주기성도 남아 있어, 최상위 방법도 계절성을 완전히 잡지 못했다.</p>
 </section>
 </section>
 <section id="우승-방법-5개" class="level2">
@@ -766,7 +766,7 @@ window.Quarto = {
 <tr class="even">
 <td>2</td>
 <td>Matthias</td>
-<td>매장별 LightGBM(달력·가격만, <strong>과거 판매 미사용</strong>)에 5개 <strong>승수</strong>를 적용. 승수는 상위 5개 수준의 N-BEATS 예측에 맞춰 추세를 보정. 총 50개 모형</td>
+<td>매장별 LightGBM(달력·가격만, <strong>과거 판매 미사용</strong>)에 5개 <strong>multiplier</strong>를 적용. multiplier는 상위 5개 수준의 N-BEATS 예측에 맞춰 추세를 보정. 총 50개 모형</td>
 <td>비대칭 맞춤 손실</td>
 <td>마지막 4개 창</td>
 </tr>
@@ -787,7 +787,7 @@ window.Quarto = {
 <tr class="odd">
 <td>5</td>
 <td>Alan Lahoud</td>
-<td>부서별 재귀 LightGBM(7개). 매장×부서 평균이 직전 28일과 같도록 승수로 보정</td>
+<td>부서별 재귀 LightGBM(7개). 매장×부서 평균이 직전 28일과 같도록 multiplier로 보정</td>
 <td>Poisson, 조기 종료</td>
 <td>무작위 500일 표본</td>
 </tr>
@@ -802,10 +802,10 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="핵심-발견-7가지와-벤치마크-비교">7. 핵심 발견 7가지와 벤치마크 비교</h2>
 <ol type="1">
 <li><strong>ML의 우위.</strong> M4의 우승 방법은 ML이되 계열별 통계 기능에 기대었고 단순 통계 방법 조합과 성능이 비슷했다. M5는 상위가 모두 ‘순수’ ML이면서 모든 통계 벤치마크와 그 조합을 이긴 최초의 M 대회다.</li>
-<li><strong>조합의 가치.</strong> 1·2·3위 모두 단순 동일 가중 조합이었다(14·17·21·24·25·44위도 조합, 불등 가중은 25위뿐). 벤치마크에서도 지수평활+ARIMA 조합이 각각보다, TD+BU 조합이 TD·BU 각각보다 나았다. “최적” 가중 조합이 단순 평균보다 낫다는 보장은 없다.</li>
-<li><strong>교차학습(cross-learning)의 가치.</strong> M4는 서로 무관한 계열이라 교차학습의 잠재력을 다 보여 주지 못했다. M5는 시간이 정렬된 상관 계층 계열이라 교차학습이 쉽고 효과적이었다. 모형 수가 줄어 계산 비용이 낮고 이력이 짧은 계열에도 유리하다. <strong>상위 50개 모두 교차학습</strong>을 썼다.</li>
+<li><strong>조합의 가치.</strong> 1·2·3위 모두 단순 동일 가중 조합이었다(14·17·21·24·25·44위도 조합, 동일하지 않은 가중은 25위뿐). 벤치마크에서도 지수평활+ARIMA 조합이 각각보다, TD+BU 조합이 TD·BU 각각보다 나았다. “최적” 가중 조합이 단순 평균보다 낫다는 보장은 없다.</li>
+<li><strong>cross-learning의 가치.</strong> M4는 서로 무관한 계열이라 cross-learning의 잠재력을 다 보여 주지 못했다. M5는 시간이 정렬된 상관 계층 계열이라 cross-learning이 쉽고 효과적이었다. 모형 수가 줄어 계산 비용이 낮고 이력이 짧은 계열에도 유리하다. <strong>상위 50개 모두 cross-learning</strong>을 썼다.</li>
 <li><strong>우승 방법과 벤치마크의 큰 격차.</strong> 우승팀은 24개 벤치마크보다 20% 이상 좋았지만, 낮은 수준에서는 차이가 작거나 음수였다. 전체 참가팀의 92.5%는 ES_bu를 못 이겼다. ML 도입은 비용 대비 가치를 따져야 한다.</li>
-<li><strong>외부 보정의 이득.</strong> 2·5위는 승수로 예측을 조정했다. 순수 판단이 아니라 <strong>하위 예측을 상위 수준에 분석적으로 맞추는</strong> 보정이었고, 편향을 줄이고 상위에서 잘 보이는 장기 추세를 반영했다. 계층 조정(reconciliation)과 같은 생각이다. 다만 M2와 선행 연구는 판단 조정이 자주 정확도를 떨어뜨린다고 보고하므로 추가 연구가 필요하다.</li>
+<li><strong>외부 보정의 이득.</strong> 2·5위는 multiplier를 곱해 예측을 조정했다. 순수 판단이 아니라 <strong>하위 예측을 상위 수준에 분석적으로 맞추는</strong> 보정이었고, 편향을 줄이고 상위에서 잘 보이는 장기 추세를 반영했다. 계층 정합(reconciliation)과 같은 생각이다. 다만 M2와 선행 연구는 judgmental adjustment가 자주 정확도를 떨어뜨린다고 보고하므로 추가 연구가 필요하다.</li>
 <li><strong>CV 전략의 가치.</strong> 많은 팀이 제출물 선택에 실패했다. 상위 4팀과 상위 50의 대부분은 <strong>최소 마지막 4개의 28일 창</strong>으로 평가했다. 우승자는 재귀형이 평균적으로 더 정확하지만 불안정하다는 것을 보고 비재귀형과 섞었다. 창의 시기·크기·갱신 방식·요약 기준에 따라 결론이 달라질 수 있다(Bergmeir 외 2018 인용).</li>
 <li><strong>외생 변수의 중요성.</strong> 우승팀은 모두 외부 정보를 썼다. 가격 관련 피처가 중요했다. 벤치마크에서도 ESX(프로모션·특별일 포함)가 ES_td보다 6%, ARIMAX가 ARIMA_td보다 13% 나았다.</li>
 </ol>
@@ -881,7 +881,7 @@ window.Quarto = {
 <ul>
 <li>sNaive는 상위에서 Croston(CRO)을 크게 이기지만, <strong>상품·상품×매장 수준에서는 CRO가 13~27% 더 정확</strong>했다. 간헐 수요에서는 Croston이 여전히 가치 있다.</li>
 <li>계절을 다루는 지수평활(ES_bu 등)의 CRO 대비 개선은 상위 54% 안팎에서 최하위 1% 안팎으로 줄었다. ESX와 ES_td의 비교로 보면 외생 변수 효과도 상위에 몰려 있고 최하위 3개 수준에서는 사라진다. 저자들은 <strong>상위 수준의 계절성이 전체 성능의 가장 큰 요인</strong>이라고 결론짓는다.</li>
-<li>우승팀 vs CRO(표 4): 개선 수준 1 77.9%, 수준 10·11·12에서 10.8·7.3·4.5%, 평균 45.6%. 남은 개선은 교차학습과 비선형성 덕분으로 추정한다.</li>
+<li>우승팀 vs CRO(표 4): 개선 수준 1 77.9%, 수준 10·11·12에서 10.8·7.3·4.5%, 평균 45.6%. 남은 개선은 cross-learning과 비선형성 덕분으로 추정한다.</li>
 <li>SBA, TSB, ADIDA, iMAPA 등 간헐 수요 표준 방법도 낮은 수준, 특히 상품×매장 수준에서는 가치가 있다고 본다.</li>
 </ul>
 <p>또 하나의 논점: 우승 방법은 예측 도메인 지식보다 CV 기반의 <strong>비구조적·데이터 주도적</strong> 실험에 의존했다. 예측 경험이 적은 학부생이 우승했다는 사실이 이를 보여 준다고 저자들은 해석한다.</p>
@@ -896,19 +896,19 @@ window.Quarto = {
 <ul>
 <li>ML의 추가 연산 비용이 정확도 개선을 정당화하는가. 수십만~수백만 개 예측을 매주 돌릴 수 있는가, ERP에 붙일 수 있는가.</li>
 <li>설명 가능성: 관리자는 논리를 모르는 방법으로 결정하지 않는다. 당장은 표 3·4처럼 벤치마크와 비교해 각 요인의 기여를 간접 추정하는 수밖에 없다.</li>
-<li>모형 몇 개를 어떻게 조합할지. 수백 개 앙상블 대신 나쁜 모형을 빼는 쪽이 낫을 수 있다.</li>
-<li><strong>수준별 최적 방법 + 계층 조정.</strong> 수준마다 가장 잘한 팀을 모으면 우승팀보다 2.3% 더 좋았을 것이다. 하지만 그러려면 수준별 최적 방법을 미리 알고, 결과를 다시 정합하게 조정해야 한다. 많은 팀이 기존 조정 방법(Hyndman 외 2011)을 시도했지만 <strong>데이터 크기, 복잡한 계층, 비음수 제약, 계산 비용 때문에 실패</strong>했다.</li>
-<li>상위 5팀의 단순 동일 가중 조합은 우승팀보다 평균 2.0% 좋았다(표 5: 0.510 대 0.520). 수준별 최고팀 조합(0.508)과는 거의 같았다. 조합은 별도 조정 없이도 정합을 유지한다.</li>
+<li>모형 몇 개를 어떻게 조합할지. 수백 개 앙상블 대신 나쁜 모형을 빼는 쪽이 나을 수 있다.</li>
+<li><strong>수준별 최적 방법 + 계층 정합.</strong> 수준마다 가장 잘한 팀을 모으면 우승팀보다 2.3% 더 좋았을 것이다. 하지만 그러려면 수준별 최적 방법을 미리 알고, 결과를 다시 reconciliation해야 한다. 많은 팀이 기존 reconciliation 방법(Hyndman 외 2011)을 시도했지만 <strong>데이터 크기, 복잡한 계층, 비음수 제약, 계산 비용 때문에 실패</strong>했다.</li>
+<li>상위 5팀의 단순 동일 가중 조합은 우승팀보다 평균 2.0% 좋았다(표 5: 0.510 대 0.520). 수준별 최고팀 조합(0.508)과는 거의 같았다. 조합은 별도 reconciliation 없이도 coherent하다.</li>
 </ul>
 </section>
 <section id="비판적으로-읽기" class="level2">
 <h2 class="anchored" data-anchor-id="비판적으로-읽기">9. 비판적으로 읽기</h2>
-<p>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</p>
+<p>아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</p>
 <ul>
-<li><strong>“ML이 이겼다”는 가중 척도에 강하게 의존한다.</strong> 상위팀의 이득은 매출이 큰 계열과 상위 수준에 몰려 있고, 최하위(계열 수의 71%)에서는 ES_bu 대비 약 3%다. 계열을 동등하게 보는 MCB 순위에서 우승팀은 13위였다. 희귀·저매출 품목이 중요한 응용(예: 필수 의약품)에서는 결론이 달라질 수 있다.</li>
+<li><strong>“ML이 이겼다”는 매출 가중 지표에 강하게 의존한다.</strong> 상위팀의 이득은 매출이 큰 계열과 상위 수준에 몰려 있고, 최하위(계열 수의 71%)에서는 ES_bu 대비 약 3%다. 계열을 동등하게 보는 MCB 순위에서 우승팀은 13위였다. 희귀·저매출 품목이 중요한 응용(예: 필수 의약품)에서는 결론이 달라질 수 있다.</li>
 <li><strong>점수 차이의 통계적 유의성이 불분명하다.</strong> 테스트 28일 한 번, 대회 하나의 결과다. 상위권 팀 사이 WRMSSE 차이(예: 0.520 대 0.528)는 다른 28일이었다면 뒤집힐 수 있다. 저자들도 수준별 차이가 유의한지는 추가 분석이 필요하다고 인정한다.</li>
-<li><strong>우승 방법의 복잡도 비용.</strong> 220개 모형, 수십 개 신경망, 임의에 가까운 승수 보정(2·5위)은 운영 환경에서 재현·유지하기 어렵다. 승수 보정은 테스트 구간에 우연히 맞았을 가능성도 배제할 수 없다.</li>
-<li><strong>‘평균’ 예측과 재고 의사결정의 간극.</strong> WRMSSE는 평균을 맞히는 척도다. 재고·품절 판단에는 분위수가 더 직접적이다(→ ② 문서).</li>
+<li><strong>우승 방법의 복잡도 비용.</strong> 220개 모형, 수십 개 신경망, 임의에 가까운 multiplier 보정(2·5위)은 운영 환경에서 재현·유지하기 어렵다. multiplier 보정은 테스트 구간에 우연히 맞았을 가능성도 배제할 수 없다.</li>
+<li><strong>‘평균’ 예측과 재고 의사결정의 간극.</strong> WRMSSE는 평균을 맞히는 지표다. 재고·품절 판단에는 분위수가 더 직접적이다(→ ② 문서).</li>
 <li><strong>Kaggle 환경의 특수성.</strong> 참가자는 수주 동안 리더보드 피드백과 공개 노트북을 활용했다. 단독 분석가가 같은 성능을 재현할 수 있다는 보장은 없다.</li>
 </ul>
 </section>
@@ -1017,11 +1017,11 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td><strong>ES_bu</strong></td>
-<td>지수평활 + <strong>상향식(bottom-up)</strong>. 최하위(상품×매장) 계열마다 ETS로 예측하고, 그걸 더해서 매장·주·전체 예측을 만든다. M5 정확도 대회 최고 벤치마크</td>
+<td>지수평활 + <strong>bottom-up</strong>. 최하위(상품×매장) 계열마다 ETS로 예측하고, 그걸 더해서 매장·주·전체 예측을 만든다. M5 정확도 대회 최고 벤치마크</td>
 </tr>
 <tr class="even">
 <td><strong>ES_td</strong></td>
-<td>지수평활 + <strong>하향식(top-down)</strong>. 최상위(전체 판매) 하나만 ETS로 예측하고, 과거 비중으로 하위 계열에 나눠 준다</td>
+<td>지수평활 + <strong>top-down</strong>. 최상위(전체 판매) 하나만 ETS로 예측하고, 과거 비중으로 하위 계열에 나눠 준다</td>
 </tr>
 <tr class="odd">
 <td>ESX</td>
@@ -1029,7 +1029,7 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>ARIMA / ARIMA_td / ARIMAX</td>
-<td>자기회귀 이동평균 모형 / 그 하향식 버전 / 외생 변수를 넣은 버전</td>
+<td>자기회귀 이동평균 모형 / 그 top-down 버전 / 외생 변수를 넣은 버전</td>
 </tr>
 <tr class="odd">
 <td>CRO (Croston)</td>
@@ -1037,7 +1037,7 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>SBA, TSB, ADIDA, iMAPA</td>
-<td>Croston의 편향 보정판(SBA), 발생 확률을 직접 갱신하는 변형(TSB), 시간 집계 후 예측하는 방법(ADIDA, iMAPA)</td>
+<td>Croston의 편향을 고친 방법(SBA), 발생 확률을 직접 갱신하는 변형(TSB), 시간 집계 후 예측하는 방법(ADIDA, iMAPA)</td>
 </tr>
 <tr class="odd">
 <td>LightGBM</td>
@@ -1052,8 +1052,8 @@ window.Quarto = {
 <td>내일 예측값을 모레 예측의 입력으로 다시 쓰는 방식 / 각 날짜를 실제 과거값만으로 직접 예측하는 방식</td>
 </tr>
 <tr class="even">
-<td>교차학습(cross-learning)</td>
-<td>여러 계열을 한 모형에 묶어 함께 학습하는 것(전역 모형)</td>
+<td>cross-learning</td>
+<td>여러 계열을 한 모형에 묶어 함께 학습하는 것(global model)</td>
 </tr>
 <tr class="odd">
 <td>SNAP</td>
@@ -1067,7 +1067,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="이-연재에-적용한-것">이 연재에 적용한 것</h2>
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
-<li><strong>적용한 것:</strong> 단순 기준 예측과 RMSSE로 비교판을 짠다.</li>
+<li><strong>적용한 것:</strong> 단순 benchmark와 RMSSE로 비교 틀을 짠다.</li>
 <li><strong>계획과 달라진 점:</strong> 없다.</li>
 <li><strong>어떻게 썼나:</strong> 정한 대로 썼다. “지난달 값 그대로”와 “작년 같은 달 값”을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다. .</li>
 </ul>
@@ -1622,12 +1622,12 @@ window.Quarto = {
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**무엇**: 2020년 3\~6월 Kaggle에서 열린 다섯 번째 M 예측 대회. 월마트 미국 10개 매장 3,049개 상품의 **일별 판매량**을 12개 집계 수준(총 **42,840계열**)에서 28일 앞까지 예측했다. 점예측(Accuracy)과 분위수 예측(Uncertainty) 두 대회가 병행되었다.</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**이전 M 대회와 다른 점**: 참가자 대폭 증가(Accuracy만 5,507팀), **외생 변수**(가격·SNAP 프로모션·특별일) 제공, **서로 상관된 계층 계열**, **간헐 수요**가 대부분(최하위 계열의 73%가 intermittent), 분포 예측 평가.</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**척도**: 점예측은 **WRMSSE**. 계열별 RMSSE(MASE의 제곱 버전, 실제 판매 시작 이후의 naïve 1단계 오차로 척도화)를 **최근 28일 매출액 가중**으로 평균했다. 12개 수준은 동일 가중이다.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**평가 지표**: 점예측은 **WRMSSE**. 계열별 RMSSE(MASE의 제곱 버전, 실제 판매 시작 이후의 naïve 1단계 오차로 나눠 scaling)를 **최근 28일 매출액 가중**으로 평균했다. 12개 수준은 동일 가중이다.</span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**결과**:</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>상위 50팀 **모두 LightGBM 등 ML**이었고, 최고 벤치마크(지수평활 bottom-up, ES<span class="sc">\_</span>bu)보다 14% 이상 좋았다. 상위 5팀은 20% 이상, 우승팀은 22.4% 개선했다.</span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>그러나 **전체 팀의 92.5%는 ES\_bu를 못 이겼다.**</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>개선은 **상위·중간 수준에 몰렸다**. 상품·상품×매장 수준(10\~12)에서는 평균 약 3% 개선에 그쳤다.</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**7가지 발견**: ML 우위, 조합의 가치, 교차학습(cross-learning), 벤치마크와의 격차, 상위 수준에 맞춘 외부 보정 승수의 효과, CV 전략의 중요성, 외생 변수의 중요성.</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**7가지 발견**: ML 우위, 조합(combination)의 가치, cross-learning, 벤치마크와의 격차, 상위 수준에 맞춘 외부 보정 multiplier의 효과, CV 전략의 중요성, 외생 변수의 중요성.</span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. 배경: M5가 바꾼 것</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
@@ -1636,7 +1636,7 @@ window.Quarto = {
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 대회 <span class="pp">|</span> 규모 <span class="pp">|</span> 주요 결론 <span class="pp">|</span></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M1 (1982) <span class="pp">|</span> 최대 1,001계열 <span class="pp">|</span> 단순한 지수평활이 Box–Jenkins ARIMA를 이겼다. **조합**이 정확도를 높였다 <span class="pp">|</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M2 (1987–89) <span class="pp">|</span> 29계열, 실시간 <span class="pp">|</span> 내부 정보를 쓴 **판단 조정은 정확도를 높이지 못했다** <span class="pp">|</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M2 (1987–89) <span class="pp">|</span> 29계열, 실시간 <span class="pp">|</span> 내부 정보를 쓴 **judgmental adjustment는 정확도를 높이지 못했다** <span class="pp">|</span></span>
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M3 (2000) <span class="pp">|</span> 3,003계열 <span class="pp">|</span> 단순 방법 우위, Theta 방법 1위 <span class="pp">|</span></span>
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> M4 (2018) <span class="pp">|</span> 100,000계열 <span class="pp">|</span> 통계+ML 혼합 방법 2개가 처음으로 단순 방법을 앞섰다 <span class="pp">|</span></span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **M5 (2020)** | 42,840계열 | **상위 50개가 모두 순수 ML** <span class="pp">|</span></span>
@@ -1649,7 +1649,7 @@ window.Quarto = {
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**상관된 그룹 계열**: 소매업의 실제 계층 구조.</span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**간헐 수요**: 0이 많은 계열. 기존 M 대회 방법으로는 다루기 어려운 유형이다.</span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>이 요소들은 개별적으로는 다른 대회(예: 에너지 분야 GEFCom2017의 확률적 계층 예측)에 있었지만, **소매 판매 예측에서 한꺼번에 묶인 것은 처음**이라고 저자들은 말한다. 또한 M4처럼 대회 시작 5일 전에 **10개의 사전 가설**을 IJF 편집장에게 제출하고, 사후에 따로 검증했다(사후 합리화 방지). 벤치마크로는 통계·ML·조합 방법 24개를 두었다. 대부분 그리스 소매업체 일별 데이터 연구(Spiliotis 외 2020)에서 이미 시험한 것으로, 그 연구에서는 교차학습 ML이 Croston 계열보다 덜 편향되고 정확했다.</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>이 요소들은 개별적으로는 다른 대회(예: 에너지 분야 GEFCom2017의 확률적 계층 예측)에 있었지만, **소매 판매 예측에서 한꺼번에 묶인 것은 처음**이라고 저자들은 말한다. 또한 M4처럼 대회 시작 5일 전에 **10개의 사전 가설**을 IJF 편집장에게 제출하고, 사후에 따로 검증했다(사후 합리화 방지). 벤치마크로는 통계·ML·조합 방법 24개를 두었다. 대부분 그리스 소매업체 일별 데이터 연구(Spiliotis 외 2020)에서 이미 시험한 것으로, 그 연구에서는 cross-learning ML이 Croston 계열보다 덜 편향되고 정확했다.</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. 데이터: 계층, 외생 변수, 간헐성</span></span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
@@ -1675,7 +1675,7 @@ window.Quarto = {
 <span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>  <span class="pp">|</span> **합계** | **42,840** <span class="pp">|</span></span>
 <span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기간: 2011-01-29 \~ 2016-06-19 일별 1,969일(약 5.4년). 학습 1\~1,913일, 검증 1,914\~1,941일(28일), 테스트 1,942\~1,969일(28일).</span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>28일 지평은 이런 데이터로 기업이 내리는 의사결정 주기에 맞췄다. 테스트 구간은 "학습 5년 이상, 검증·테스트에 특별일 2개 이상"이라는 조건으로 무작위 선택했다.</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>28일 horizon은 이런 데이터로 기업이 내리는 의사결정 주기에 맞췄다. 테스트 구간은 "학습 5년 이상, 검증·테스트에 특별일 2개 이상"이라는 조건으로 무작위 선택했다.</span>
 <span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.2 외생 변수</span></span>
 <span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
@@ -1688,7 +1688,7 @@ window.Quarto = {
 <span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 수준: 추세와 강한 계절성. 토·일요일 판매가 평일 평균보다 약 20% 많다. 7·8월이 약 6% 많고, 2·11월이 최저. 그래서 **계절성을 여러 수준에서 잘 잡는 것이 핵심**이라고 보았다.</span>
 <span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>일부 매장(WI 1, WI 2)은 구조 변화가 있고, 부서별 비중 차이가 크다(Foods 3이 최대).</span>
-<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>최하위(상품×매장): 매끄러운 것도, 간헐·불규칙한 것도 있다. 판매 시작 시점이 2011\~2014년 이후로 제각각이고, 강한 계절·추세를 보이는 계열이 없다.</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>최하위(상품×매장): smooth 계열도, intermittent·erratic·lumpy 계열도 있다. 판매 시작 시점이 2011\~2014년 이후로 제각각이고, 강한 계절·추세를 보이는 계열이 없다.</span>
 <span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**수요 유형 분류**: Syntetos 외(2005)의 ADI·CV² 기준(논문은 0.5와 4/3으로 표기)을 적용했다.</span>
 <span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 유형 <span class="pp">|</span> 최하위 30,490계열 <span class="pp">|</span> 전체 42,840계열 <span class="pp">|</span></span>
@@ -1698,7 +1698,7 @@ window.Quarto = {
 <span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> erratic <span class="pp">|</span> 883 (3%) <span class="pp">|</span> 1,791 <span class="pp">|</span></span>
 <span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> smooth <span class="pp">|</span> 2,062 (7%) <span class="pp">|</span> 7,677 <span class="pp">|</span></span>
 <span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>상품·상품×주 수준에는 간헐·불규칙 계열이 일부 있고, 그 위 수준은 모두 smooth다.</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>상품·상품×주 수준에는 intermittent·erratic·lumpy 계열이 일부 있고, 그 위 수준은 모두 smooth다.</span>
 <span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a>**최하위 계열 요약(표 2)**: 평균 일판매 1.35개(중앙값 0.61), **0인 날 비율 평균 59.9%**(중앙값 63.1%), ADI 평균 4.16(중앙값 2.71), CV² 평균 0.39. 가격은 자주 바뀌지 않지만 바뀔 때는 평균 약 14% 변한다.</span>
 <span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
@@ -1712,14 +1712,14 @@ window.Quarto = {
 <span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**검증 단계(2020-03-03 \~ 05-31)**: 숨겨진 28일(1,914\~1,941일)에 대한 점수를 실시간 리더보드로 보여 주었다. 하루 최대 5번 제출.</span>
 <span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**테스트 단계(06-01 \~ 06-30)**: 검증 구간 정답을 공개하고 다음 28일을 예측하게 했다. **피드백이 없다**(현실처럼). 최종 평가용으로 한 개만 고른다. 고르지 않으면 검증 단계 최고 점수 제출물이 자동 선택된다.</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>저자들은 **리더보드를 어떻게 쓸지**를 강조한다. "트리 모형이 통계 모형보다 나은가" 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 승수로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>저자들은 **리더보드를 어떻게 쓸지**를 강조한다. "트리 모형이 통계 모형보다 나은가" 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 multiplier로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</span>
 <span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>우승팀은 코드와 문서를 제출해야 했고, 주최 측이 재현성(원래와 재현한 WRMSSE 차이 2% 미만)을 확인했다. 우승 코드는 GitHub(Mcompetitions/M5-methods)에 공개되었다. 다만 상위 50팀 중 방법을 공유한 팀은 정확도 17팀, 불확실성 15팀뿐이었다.</span>
 <span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. 평가 척도: WRMSSE</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. 평가 지표: WRMSSE</span></span>
 <span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.1 제출 방식</span></span>
 <span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>최하위 30,490계열의 예측만 제출하고, 주최 측이 이를 더해 상위 수준 예측을 만들었다. 그래서 제출물은 **자동으로 계층 정합(coherent)**이다. 예측을 만드는 방법은 자유였다(BU, TD, middle-out, 최적조합 조정 등).</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>최하위 30,490계열의 예측만 제출하고, 주최 측이 이를 더해 상위 수준 예측을 만들었다. 그래서 제출물은 **자동으로 coherent(모든 수준의 합이 맞음)**하다. 예측을 만드는 방법은 자유였다(BU, TD, middle-out, optimal combination reconciliation 등).</span>
 <span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.2 RMSSE</span></span>
 <span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a></span>
@@ -1741,7 +1741,7 @@ window.Quarto = {
 <span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>가중치 $w_{i}$는 **학습 구간 마지막 28일의 누적 매출액**(판매량 × 가격)이다. 돈이 되는 계열을 잘 맞힌 방법이 더 가치 있다는 논리다.</span>
 <span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그 28일에 매출이 0인 느린 계열 883개(약 2%)는 가중치가 0이다. 이들의 테스트 구간 매출은 전체의 1.3% 미만이었다.</span>
 <span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**12개 수준은 동일 가중**이다. 각 수준의 매출 합은 모두 같고, 특정 의사결정 수준을 우대할 이유가 없기 때문이다.</span>
-<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>이전 대회와 다르다. M1\~M3는 계열·지평별 오차를 동일 가중 평균했고, M4는 계열별로 평균한 뒤 동일 가중했다.</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>이전 대회와 다르다. M1\~M3는 계열·horizon별 오차를 동일 가중 평균했고, M4는 계열별로 평균한 뒤 동일 가중했다.</span>
 <span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>상금은 총 5만 달러(1위 25,000, 2위 10,000, 3위 5,000, 4위 3,000, 5위 2,000, 학생상 5,000)였다.</span>
 <span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a></span>
@@ -1752,7 +1752,7 @@ window.Quarto = {
 <span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>101개국 7,092명, **5,507팀**, 제출 88,136건(78.3%는 검증 단계). 참가자는 미국·일본 각 17%, 인도·중국 각 10%, 러시아 6%.</span>
 <span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>최종 선택 제출물 기준으로 Naive를 이긴 팀 48.4%, sNaive(계절 naïve)를 이긴 팀 35.8%, **최고 벤치마크 ES\_bu를 이긴 팀은 415팀(7.5%)**뿐이었다.</span>
 <span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>대회 중 각 팀의 '최고' 제출물을 기준으로 하면 각각 63.7%, 48.8%, 12.2%가 된다. 많은 팀이 **자기가 만든 것 중 가장 좋은 것을 고르지 못했다.** 검증 점수가 오해를 불렀기 때문일 것이다.</span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ES<span class="sc">\_</span>bu는 최하위 계열마다 지수평활 모형을 자동 선택하고 상향식으로 더한다. 간단하고 싸다. 저자들은 ML이 "잘 만들고 잘 학습해야" 이긴다고 강조한다. 다만 관심을 잃고 초기 제출물을 방치한 팀도 있어 이 수치가 다소 편향됐을 수 있다고 인정한다.</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ES<span class="sc">\_</span>bu는 최하위 계열마다 지수평활 모형을 자동 선택하고 bottom-up으로 더한다. 간단하고 싸다. 저자들은 ML이 "잘 만들고 잘 학습해야" 이긴다고 강조한다. 다만 관심을 잃고 초기 제출물을 방치한 팀도 있어 이 수치가 다소 편향됐을 수 있다고 인정한다.</span>
 <span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ES<span class="sc">\_</span>bu를 이긴 415팀 중 20% 초과 개선은 5팀(수상 5팀과 일치), 15% 초과 42팀, 10% 초과 106팀, 5% 초과 249팀이었다.</span>
 <span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.2 상위팀 수준별 성적 (표 2 발췌, WRMSSE)</span></span>
@@ -1767,16 +1767,16 @@ window.Quarto = {
 <span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 416 <span class="pp">|</span> ES<span class="sc">\_</span>bu (벤치마크) <span class="pp">|</span> 0.426 <span class="pp">|</span> 0.580 <span class="pp">|</span> 0.577 <span class="pp">|</span> 0.728 <span class="pp">|</span> 1.012 <span class="pp">|</span> 0.915 <span class="pp">|</span> 0.671 <span class="pp">|</span> – <span class="pp">|</span></span>
 <span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 50팀 모두 ES<span class="sc">\_</span>bu보다 14% 이상 좋았다. M3·M4 우승자의 벤치마크 대비 개선은 10% 미만이었으니 훨씬 큰 폭이다.</span>
-<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**우승팀도 모든 수준에서 1등은 아니었다.** YJ<span class="sc">\_</span>STU는 수준 3·7·8·9에서만 1위, 수준 10\~12에서는 50팀 중 13·12·11위였다. 2위 Matthias는 수준 2·4·5·6 1위지만 수준 10\~12에서 48·49·48위였다. 저자들은 "말에 따라 다른 코스(horses for courses)"가 있을 수 있다고 본다.</span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**우승팀도 모든 수준에서 1등은 아니었다.** YJ<span class="sc">\_</span>STU는 수준 3·7·8·9에서만 1위, 수준 10\~12에서는 50팀 중 13·12·11위였다. 2위 Matthias는 수준 2·4·5·6 1위지만 수준 10\~12에서 48·49·48위였다. 저자들은 수준마다 맞는 방법이 다를 수 있다(horses for courses)고 본다.</span>
 <span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**개선 폭은 아래 수준으로 갈수록 줄었다.** ES<span class="sc">\_</span>bu 대비 평균 개선은 수준 1에서 40%, 수준 5\~7에서 약 23%, 수준 10\~12에서 약 3%였다. 수준 10\~12에서는 ES<span class="sc">\_</span>bu보다 나쁜 팀도 있었다.</span>
 <span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.3 순위 검정(MCB)</span></span>
 <span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a>계열별 RMSSE 순위로 평균 순위를 내면 우승팀은 13위, 2위 팀은 48위, 3·4·5위는 6·17·28위였다. 가장 좋은 평균 순위는 8위 SHJ였다. 즉 상위팀은 **매출이 크고 빨리 팔리는 계열에 집중해 WRMSSE를 낮추고**, 나머지 계열은 덜 정확했다. 척도가 우승자를 결정한 것이다. M4에서는 WRMSSE 상위 5개가 MCB 상위 5개와 거의 일치했다는 점과 대조적이다. 다만 MCB는 예측이 독립이라고 가정하는데 계층 계열은 그렇지 않아 결론이 완전히 타당하지는 않다고 저자들은 단서를 단다.</span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a>계열별 RMSSE 순위로 평균 순위를 내면 우승팀은 13위, 2위 팀은 48위, 3·4·5위는 6·17·28위였다. 가장 좋은 평균 순위는 8위 SHJ였다. 즉 상위팀은 **매출이 크고 빨리 팔리는 계열에 집중해 WRMSSE를 낮추고**, 나머지 계열은 덜 정확했다. 평가 지표의 가중 방식이 우승자를 결정한 것이다. M4에서는 WRMSSE 상위 5개가 MCB 상위 5개와 거의 일치했다는 점과 대조적이다. 다만 MCB는 예측이 독립이라고 가정하는데 계층 계열은 그렇지 않아 결론이 완전히 타당하지는 않다고 저자들은 단서를 단다.</span>
 <span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.4 지평별 성능</span></span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.4 horizon별 성능</span></span>
 <span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a>상위 · 중간 수준에서는 28일 동안 오차가 거의 일정했다(추세·계절성이 잡음을 압도). 수준 10\~12에서는 지평이 길수록 크게 나빠졌다. 주말에 오차가 커지는 주기성도 남아 있어, 최상위 방법도 계절성을 완전히 잡지 못했다.</span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a>상위 · 중간 수준에서는 28일 동안 오차가 거의 일정했다(추세·계절성이 잡음을 압도). 수준 10\~12에서는 horizon이 길수록 크게 나빠졌다. 주말에 오차가 커지는 주기성도 남아 있어, 최상위 방법도 계절성을 완전히 잡지 못했다.</span>
 <span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. 우승 방법 5개</span></span>
 <span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a></span>
@@ -1785,10 +1785,10 @@ window.Quarto = {
 <span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 순위 <span class="pp">|</span> 팀 <span class="pp">|</span> 핵심 구성 <span class="pp">|</span> 손실·학습 <span class="pp">|</span> CV <span class="pp">|</span></span>
 <span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
 <span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> YJ<span class="sc">\_</span>STU (경희대 학부생) <span class="pp">|</span> 매장(10)·매장×카테고리(30)·매장×부서(70) 단위로 묶어 학습한 LightGBM. 각각 재귀형과 비재귀형 두 버전, 총 220개. 계열마다 6개 모형을 **동일 가중 평균** | **Tweedie** 음의 로그우도, 조기 종료 없음 | 마지막 28일 창 4개. 오차의 **평균과 표준편차**를 함께 봐서 정확하고 안정적인 조합 선택 <span class="pp">|</span></span>
-<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Matthias <span class="pp">|</span> 매장별 LightGBM(달력·가격만, **과거 판매 미사용**)에 5개 **승수**를 적용. 승수는 상위 5개 수준의 N-BEATS 예측에 맞춰 추세를 보정. 총 50개 모형 <span class="pp">|</span> 비대칭 맞춤 손실 <span class="pp">|</span> 마지막 4개 창 <span class="pp">|</span></span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Matthias <span class="pp">|</span> 매장별 LightGBM(달력·가격만, **과거 판매 미사용**)에 5개 **multiplier**를 적용. multiplier는 상위 5개 수준의 N-BEATS 예측에 맞춰 추세를 보정. 총 50개 모형 <span class="pp">|</span> 비대칭 맞춤 손실 <span class="pp">|</span> 마지막 4개 창 <span class="pp">|</span></span>
 <span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> mf <span class="pp">|</span> 재귀형 LSTM 기반 딥러닝(DeepAR 계열) 43개의 동일 가중 조합. 피처 100개 <span class="pp">|</span> Tweedie 변형, Adam + cosine annealing <span class="pp">|</span> 마지막 14개 창 <span class="pp">|</span></span>
 <span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> monsaraida <span class="pp">|</span> 매장별 비재귀 LightGBM. **예측 주차별로 별도 모형**(매장당 4개, 총 40개) <span class="pp">|</span> Tweedie, 파라미터 미조정 <span class="pp">|</span> 마지막 5개 창 <span class="pp">|</span></span>
-<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> Alan Lahoud <span class="pp">|</span> 부서별 재귀 LightGBM(7개). 매장×부서 평균이 직전 28일과 같도록 승수로 보정 <span class="pp">|</span> Poisson, 조기 종료 <span class="pp">|</span> 무작위 500일 표본 <span class="pp">|</span></span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> Alan Lahoud <span class="pp">|</span> 부서별 재귀 LightGBM(7개). 매장×부서 평균이 직전 28일과 같도록 multiplier로 보정 <span class="pp">|</span> Poisson, 조기 종료 <span class="pp">|</span> 무작위 500일 표본 <span class="pp">|</span></span>
 <span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>피처는 대체로 비슷했다: 식별자, 달력, 특별일, 프로모션, 가격, 판매량 시차(재귀·비재귀 형식), 0판매 기간.</span>
 <span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그 밖의 상위 50팀도 대부분 매장·부서·매장×부서별 LightGBM이었다. 예외는 16위(LightGBM과 칼만 필터를 계열별로 선택), 17위 MonashSL<span class="sc">\_</span>STU(LightGBM + 풀드 회귀 동일 가중), 21위(LightGBM + 신경망 가중 조합), 36위(Prophet류 비재귀 모형 + XGBoost/LightGBM) 등이다.</span>
@@ -1796,10 +1796,10 @@ window.Quarto = {
 <span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. 핵심 발견 7가지와 벤치마크 비교</span></span>
 <span id="cb1-190"><a href="#cb1-190" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-191"><a href="#cb1-191" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**ML의 우위.** M4의 우승 방법은 ML이되 계열별 통계 기능에 기대었고 단순 통계 방법 조합과 성능이 비슷했다. M5는 상위가 모두 '순수' ML이면서 모든 통계 벤치마크와 그 조합을 이긴 최초의 M 대회다.</span>
-<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**조합의 가치.** 1·2·3위 모두 단순 동일 가중 조합이었다(14·17·21·24·25·44위도 조합, 불등 가중은 25위뿐). 벤치마크에서도 지수평활+ARIMA 조합이 각각보다, TD+BU 조합이 TD·BU 각각보다 나았다. "최적" 가중 조합이 단순 평균보다 낫다는 보장은 없다.</span>
-<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**교차학습(cross-learning)의 가치.** M4는 서로 무관한 계열이라 교차학습의 잠재력을 다 보여 주지 못했다. M5는 시간이 정렬된 상관 계층 계열이라 교차학습이 쉽고 효과적이었다. 모형 수가 줄어 계산 비용이 낮고 이력이 짧은 계열에도 유리하다. **상위 50개 모두 교차학습**을 썼다.</span>
+<span id="cb1-192"><a href="#cb1-192" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**조합의 가치.** 1·2·3위 모두 단순 동일 가중 조합이었다(14·17·21·24·25·44위도 조합, 동일하지 않은 가중은 25위뿐). 벤치마크에서도 지수평활+ARIMA 조합이 각각보다, TD+BU 조합이 TD·BU 각각보다 나았다. "최적" 가중 조합이 단순 평균보다 낫다는 보장은 없다.</span>
+<span id="cb1-193"><a href="#cb1-193" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**cross-learning의 가치.** M4는 서로 무관한 계열이라 cross-learning의 잠재력을 다 보여 주지 못했다. M5는 시간이 정렬된 상관 계층 계열이라 cross-learning이 쉽고 효과적이었다. 모형 수가 줄어 계산 비용이 낮고 이력이 짧은 계열에도 유리하다. **상위 50개 모두 cross-learning**을 썼다.</span>
 <span id="cb1-194"><a href="#cb1-194" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**우승 방법과 벤치마크의 큰 격차.** 우승팀은 24개 벤치마크보다 20% 이상 좋았지만, 낮은 수준에서는 차이가 작거나 음수였다. 전체 참가팀의 92.5%는 ES<span class="sc">\_</span>bu를 못 이겼다. ML 도입은 비용 대비 가치를 따져야 한다.</span>
-<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**외부 보정의 이득.** 2·5위는 승수로 예측을 조정했다. 순수 판단이 아니라 **하위 예측을 상위 수준에 분석적으로 맞추는** 보정이었고, 편향을 줄이고 상위에서 잘 보이는 장기 추세를 반영했다. 계층 조정(reconciliation)과 같은 생각이다. 다만 M2와 선행 연구는 판단 조정이 자주 정확도를 떨어뜨린다고 보고하므로 추가 연구가 필요하다.</span>
+<span id="cb1-195"><a href="#cb1-195" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**외부 보정의 이득.** 2·5위는 multiplier를 곱해 예측을 조정했다. 순수 판단이 아니라 **하위 예측을 상위 수준에 분석적으로 맞추는** 보정이었고, 편향을 줄이고 상위에서 잘 보이는 장기 추세를 반영했다. 계층 정합(reconciliation)과 같은 생각이다. 다만 M2와 선행 연구는 judgmental adjustment가 자주 정확도를 떨어뜨린다고 보고하므로 추가 연구가 필요하다.</span>
 <span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**CV 전략의 가치.** 많은 팀이 제출물 선택에 실패했다. 상위 4팀과 상위 50의 대부분은 **최소 마지막 4개의 28일 창**으로 평가했다. 우승자는 재귀형이 평균적으로 더 정확하지만 불안정하다는 것을 보고 비재귀형과 섞었다. 창의 시기·크기·갱신 방식·요약 기준에 따라 결론이 달라질 수 있다(Bergmeir 외 2018 인용).</span>
 <span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**외생 변수의 중요성.** 우승팀은 모두 외부 정보를 썼다. 가격 관련 피처가 중요했다. 벤치마크에서도 ESX(프로모션·특별일 포함)가 ES<span class="sc">\_</span>td보다 6%, ARIMAX가 ARIMA<span class="sc">\_</span>td보다 13% 나았다.</span>
 <span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a></span>
@@ -1816,7 +1816,7 @@ window.Quarto = {
 <span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>sNaive는 상위에서 Croston(CRO)을 크게 이기지만, **상품·상품×매장 수준에서는 CRO가 13\~27% 더 정확**했다. 간헐 수요에서는 Croston이 여전히 가치 있다.</span>
 <span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>계절을 다루는 지수평활(ES<span class="sc">\_</span>bu 등)의 CRO 대비 개선은 상위 54% 안팎에서 최하위 1% 안팎으로 줄었다. ESX와 ES<span class="sc">\_</span>td의 비교로 보면 외생 변수 효과도 상위에 몰려 있고 최하위 3개 수준에서는 사라진다. 저자들은 **상위 수준의 계절성이 전체 성능의 가장 큰 요인**이라고 결론짓는다.</span>
-<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>우승팀 vs CRO(표 4): 개선 수준 1 77.9%, 수준 10·11·12에서 10.8·7.3·4.5%, 평균 45.6%. 남은 개선은 교차학습과 비선형성 덕분으로 추정한다.</span>
+<span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>우승팀 vs CRO(표 4): 개선 수준 1 77.9%, 수준 10·11·12에서 10.8·7.3·4.5%, 평균 45.6%. 남은 개선은 cross-learning과 비선형성 덕분으로 추정한다.</span>
 <span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>SBA, TSB, ADIDA, iMAPA 등 간헐 수요 표준 방법도 낮은 수준, 특히 상품×매장 수준에서는 가치가 있다고 본다.</span>
 <span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a>또 하나의 논점: 우승 방법은 예측 도메인 지식보다 CV 기반의 **비구조적·데이터 주도적** 실험에 의존했다. 예측 경험이 적은 학부생이 우승했다는 사실이 이를 보여 준다고 저자들은 해석한다.</span>
@@ -1833,18 +1833,18 @@ window.Quarto = {
 <span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ML의 추가 연산 비용이 정확도 개선을 정당화하는가. 수십만\~수백만 개 예측을 매주 돌릴 수 있는가, ERP에 붙일 수 있는가.</span>
 <span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>설명 가능성: 관리자는 논리를 모르는 방법으로 결정하지 않는다. 당장은 표 3·4처럼 벤치마크와 비교해 각 요인의 기여를 간접 추정하는 수밖에 없다.</span>
-<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>모형 몇 개를 어떻게 조합할지. 수백 개 앙상블 대신 나쁜 모형을 빼는 쪽이 낫을 수 있다.</span>
-<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**수준별 최적 방법 + 계층 조정.** 수준마다 가장 잘한 팀을 모으면 우승팀보다 2.3% 더 좋았을 것이다. 하지만 그러려면 수준별 최적 방법을 미리 알고, 결과를 다시 정합하게 조정해야 한다. 많은 팀이 기존 조정 방법(Hyndman 외 2011)을 시도했지만 **데이터 크기, 복잡한 계층, 비음수 제약, 계산 비용 때문에 실패**했다.</span>
-<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 5팀의 단순 동일 가중 조합은 우승팀보다 평균 2.0% 좋았다(표 5: 0.510 대 0.520). 수준별 최고팀 조합(0.508)과는 거의 같았다. 조합은 별도 조정 없이도 정합을 유지한다.</span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>모형 몇 개를 어떻게 조합할지. 수백 개 앙상블 대신 나쁜 모형을 빼는 쪽이 나을 수 있다.</span>
+<span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**수준별 최적 방법 + 계층 정합.** 수준마다 가장 잘한 팀을 모으면 우승팀보다 2.3% 더 좋았을 것이다. 하지만 그러려면 수준별 최적 방법을 미리 알고, 결과를 다시 reconciliation해야 한다. 많은 팀이 기존 reconciliation 방법(Hyndman 외 2011)을 시도했지만 **데이터 크기, 복잡한 계층, 비음수 제약, 계산 비용 때문에 실패**했다.</span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>상위 5팀의 단순 동일 가중 조합은 우승팀보다 평균 2.0% 좋았다(표 5: 0.510 대 0.520). 수준별 최고팀 조합(0.508)과는 거의 같았다. 조합은 별도 reconciliation 없이도 coherent하다.</span>
 <span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a><span class="fu">## 9. 비판적으로 읽기</span></span>
 <span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</span>
+<span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a>아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
 <span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**"ML이 이겼다"는 가중 척도에 강하게 의존한다.** 상위팀의 이득은 매출이 큰 계열과 상위 수준에 몰려 있고, 최하위(계열 수의 71%)에서는 ES<span class="sc">\_</span>bu 대비 약 3%다. 계열을 동등하게 보는 MCB 순위에서 우승팀은 13위였다. 희귀·저매출 품목이 중요한 응용(예: 필수 의약품)에서는 결론이 달라질 수 있다.</span>
+<span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**"ML이 이겼다"는 매출 가중 지표에 강하게 의존한다.** 상위팀의 이득은 매출이 큰 계열과 상위 수준에 몰려 있고, 최하위(계열 수의 71%)에서는 ES<span class="sc">\_</span>bu 대비 약 3%다. 계열을 동등하게 보는 MCB 순위에서 우승팀은 13위였다. 희귀·저매출 품목이 중요한 응용(예: 필수 의약품)에서는 결론이 달라질 수 있다.</span>
 <span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**점수 차이의 통계적 유의성이 불분명하다.** 테스트 28일 한 번, 대회 하나의 결과다. 상위권 팀 사이 WRMSSE 차이(예: 0.520 대 0.528)는 다른 28일이었다면 뒤집힐 수 있다. 저자들도 수준별 차이가 유의한지는 추가 분석이 필요하다고 인정한다.</span>
-<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**우승 방법의 복잡도 비용.** 220개 모형, 수십 개 신경망, 임의에 가까운 승수 보정(2·5위)은 운영 환경에서 재현·유지하기 어렵다. 승수 보정은 테스트 구간에 우연히 맞았을 가능성도 배제할 수 없다.</span>
-<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**'평균' 예측과 재고 의사결정의 간극.** WRMSSE는 평균을 맞히는 척도다. 재고·품절 판단에는 분위수가 더 직접적이다(→ ② 문서).</span>
+<span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**우승 방법의 복잡도 비용.** 220개 모형, 수십 개 신경망, 임의에 가까운 multiplier 보정(2·5위)은 운영 환경에서 재현·유지하기 어렵다. multiplier 보정은 테스트 구간에 우연히 맞았을 가능성도 배제할 수 없다.</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**'평균' 예측과 재고 의사결정의 간극.** WRMSSE는 평균을 맞히는 지표다. 재고·품절 판단에는 분위수가 더 직접적이다(→ ② 문서).</span>
 <span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Kaggle 환경의 특수성.** 참가자는 수주 동안 리더보드 피드백과 공개 노트북을 활용했다. 단독 분석가가 같은 성능을 재현할 수 있다는 보장은 없다.</span>
 <span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a><span class="fu">## 부록: 용어 설명</span></span>
@@ -1878,23 +1878,23 @@ window.Quarto = {
 <span id="cb1-271"><a href="#cb1-271" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> sNaive <span class="pp">|</span> 계절 naïve. 내일 = 지난주 같은 요일 값(월별이면 작년 같은 달) <span class="pp">|</span></span>
 <span id="cb1-272"><a href="#cb1-272" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SES <span class="pp">|</span> 단순 지수평활. 최근 값에 더 큰 가중을 둔 평균. 추세·계절은 못 잡는다 <span class="pp">|</span></span>
 <span id="cb1-273"><a href="#cb1-273" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ES (ETS) <span class="pp">|</span> 지수평활 모형군. 수준·추세·계절 성분을 계열마다 자동 선택한다 <span class="pp">|</span></span>
-<span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **ES\_bu** | 지수평활 + **상향식(bottom-up)**. 최하위(상품×매장) 계열마다 ETS로 예측하고, 그걸 더해서 매장·주·전체 예측을 만든다. M5 정확도 대회 최고 벤치마크 <span class="pp">|</span></span>
-<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **ES\_td** | 지수평활 + **하향식(top-down)**. 최상위(전체 판매) 하나만 ETS로 예측하고, 과거 비중으로 하위 계열에 나눠 준다 <span class="pp">|</span></span>
+<span id="cb1-274"><a href="#cb1-274" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **ES\_bu** | 지수평활 + **bottom-up**. 최하위(상품×매장) 계열마다 ETS로 예측하고, 그걸 더해서 매장·주·전체 예측을 만든다. M5 정확도 대회 최고 벤치마크 <span class="pp">|</span></span>
+<span id="cb1-275"><a href="#cb1-275" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **ES\_td** | 지수평활 + **top-down**. 최상위(전체 판매) 하나만 ETS로 예측하고, 과거 비중으로 하위 계열에 나눠 준다 <span class="pp">|</span></span>
 <span id="cb1-276"><a href="#cb1-276" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ESX <span class="pp">|</span> ES<span class="sc">\_</span>td와 같은 지수평활에 프로모션·특별일 같은 외생 변수를 더한 버전 <span class="pp">|</span></span>
-<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ARIMA / ARIMA<span class="sc">\_</span>td / ARIMAX <span class="pp">|</span> 자기회귀 이동평균 모형 / 그 하향식 버전 / 외생 변수를 넣은 버전 <span class="pp">|</span></span>
+<span id="cb1-277"><a href="#cb1-277" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ARIMA / ARIMA<span class="sc">\_</span>td / ARIMAX <span class="pp">|</span> 자기회귀 이동평균 모형 / 그 top-down 버전 / 외생 변수를 넣은 버전 <span class="pp">|</span></span>
 <span id="cb1-278"><a href="#cb1-278" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CRO (Croston) <span class="pp">|</span> 간헐 수요용 방법. "얼마나 자주 팔리나"와 "팔릴 때 얼마나"를 따로 평활해 나눈다 <span class="pp">|</span></span>
-<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SBA, TSB, ADIDA, iMAPA <span class="pp">|</span> Croston의 편향 보정판(SBA), 발생 확률을 직접 갱신하는 변형(TSB), 시간 집계 후 예측하는 방법(ADIDA, iMAPA) <span class="pp">|</span></span>
+<span id="cb1-279"><a href="#cb1-279" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SBA, TSB, ADIDA, iMAPA <span class="pp">|</span> Croston의 편향을 고친 방법(SBA), 발생 확률을 직접 갱신하는 변형(TSB), 시간 집계 후 예측하는 방법(ADIDA, iMAPA) <span class="pp">|</span></span>
 <span id="cb1-280"><a href="#cb1-280" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> LightGBM <span class="pp">|</span> 그래디언트 부스팅 트리 라이브러리. M5 상위팀 대부분의 주 모형 <span class="pp">|</span></span>
 <span id="cb1-281"><a href="#cb1-281" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Tweedie / Poisson 손실 <span class="pp">|</span> 0이 많고 오른쪽으로 치우친 판매량에 맞는 학습 목표 함수 <span class="pp">|</span></span>
 <span id="cb1-282"><a href="#cb1-282" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 재귀형 / 비재귀형 <span class="pp">|</span> 내일 예측값을 모레 예측의 입력으로 다시 쓰는 방식 / 각 날짜를 실제 과거값만으로 직접 예측하는 방식 <span class="pp">|</span></span>
-<span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 교차학습(cross-learning) <span class="pp">|</span> 여러 계열을 한 모형에 묶어 함께 학습하는 것(전역 모형) <span class="pp">|</span></span>
+<span id="cb1-283"><a href="#cb1-283" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> cross-learning <span class="pp">|</span> 여러 계열을 한 모형에 묶어 함께 학습하는 것(global model) <span class="pp">|</span></span>
 <span id="cb1-284"><a href="#cb1-284" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> SNAP <span class="pp">|</span> 미국 저소득층 식품 지원 제도. 사용 가능일을 프로모션 변수로 제공했다 <span class="pp">|</span></span>
 <span id="cb1-285"><a href="#cb1-285" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-286"><a href="#cb1-286" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
 <span id="cb1-287"><a href="#cb1-287" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-288"><a href="#cb1-288" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 단순 기준 예측과 RMSSE로 비교판을 짠다.</span>
+<span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 단순 benchmark와 RMSSE로 비교 틀을 짠다.</span>
 <span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
 <span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. "지난달 값 그대로"와 "작년 같은 달 값"을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018\~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다.</span>
 <span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>

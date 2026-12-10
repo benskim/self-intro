@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -306,9 +306,9 @@ document.addEventListener("DOMContentLoaded", function () {
 <ul>
 <li><strong>대상</strong>: 약 1,517개. 그중 공급부족 약 421개(27.8%).</li>
 <li><strong>변수 7개</strong>: 제형(먹는 약만, 주사만, 둘 다, 기타), 치료군, 마약류 2등급 여부, 마약류 3~5등급 여부, 희귀의약품 여부, 오리지널·제네릭 공급 형태, 제조사 수.</li>
-<li><strong>성능</strong>: 10겹 교차검증에서 민감도 0.71, 특이도 0.93, 양성 예측도 0.80, 정확도 0.87. ROC 곡선 아래 넓이(C 통계량) 0.93.</li>
+<li><strong>성능</strong>: 10-fold cross-validation에서 sensitivity 0.71, specificity 0.93, PPV(양성 예측도) 0.80, accuracy 0.87. ROC-AUC(C statistic) 0.93.</li>
 <li><strong>주요 결과(다중 회귀 오즈비)</strong>: 주사제만 있는 약 3.94배, 전해질 101배, 마취제 12.9배, 진통제 8.4배. 제조사가 하나 늘 때마다 0.11배, 오리지널만 있는 약 0.03배.</li>
-<li><strong>주의할 점</strong>: 시점을 앞서 맞히는 예측이 아니라, 같은 시기 자료로 “공급부족 목록에 오른 약”을 가르는 횡단면 분류다. 한 병원 체계의 목록만 썼다.</li>
+<li><strong>주의할 점</strong>: 시점을 앞서 맞히는 예측이 아니라, 같은 시기 자료로 “공급부족 목록에 오른 약”을 가르는 cross-sectional 분류다. 한 병원 체계의 목록만 썼다.</li>
 </ul>
 </section>
 <section id="배경" class="level2">
@@ -405,7 +405,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <ol type="1">
 <li>변수 하나씩 단순 로지스틱 회귀로 영향을 본다.</li>
 <li>유의한 변수와, 유의하지 않아도 문헌상 중요한 변수를 함께 다중 로지스틱 회귀에 넣는다.</li>
-<li>10겹 교차검증으로 학습·평가하고, 10개 모델의 계수를 평균해 오즈비로 바꾼다.</li>
+<li>10-fold cross-validation으로 학습·평가하고, 10개 모델의 계수를 평균해 오즈비로 바꾼다.</li>
 <li>확인용으로 70%로 학습하고 30%로 시험하는 분할도 한 번 더 한다.</li>
 </ol>
 </section>
@@ -483,39 +483,39 @@ document.addEventListener("DOMContentLoaded", function () {
 <thead>
 <tr class="header">
 <th></th>
-<th>10겹 교차검증</th>
+<th>10-fold cross-validation</th>
 <th>70/30 분할</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>민감도</td>
+<td>sensitivity</td>
 <td>0.71</td>
 <td>0.71</td>
 </tr>
 <tr class="even">
-<td>특이도</td>
+<td>specificity</td>
 <td>0.93</td>
 <td>0.97</td>
 </tr>
 <tr class="odd">
-<td>양성 예측도</td>
+<td>PPV (양성 예측도)</td>
 <td>0.80</td>
 <td>0.90</td>
 </tr>
 <tr class="even">
-<td>음성 예측도</td>
+<td>NPV (음성 예측도)</td>
 <td>0.90</td>
 <td>0.90</td>
 </tr>
 <tr class="odd">
-<td>정확도</td>
+<td>accuracy</td>
 <td>0.87</td>
 <td>0.89</td>
 </tr>
 </tbody>
 </table>
-<p>C 통계량은 0.93이다.</p>
+<p>C statistic(ROC-AUC)은 0.93이다.</p>
 </section>
 <section id="저자들의-해석" class="level3">
 <h3 class="anchored" data-anchor-id="저자들의-해석">저자들의 해석</h3>
@@ -541,9 +541,9 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>아래는 논문에 적힌 숫자와 설계를 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</p>
 <ol type="1">
 <li><strong>미리 맞히는 예측이 아니다.</strong> 결과변수와 변수가 같은 2년 안에 있고, 제조사 수는 연구 시작 시점 값이다. “이 약이 앞으로 부족해질까”가 아니라 “어떤 특성의 약이 이 기간 목록에 올랐나”를 가른 것이다. 제목의 “예측”은 이 뜻으로 읽어야 한다.</li>
-<li><strong>기저율이 높다.</strong> 공급부족 약이 27.8%라 양성 예측도 0.80이나 정확도 0.87을 드문 사건을 맞히는 문제와 나란히 비교할 수 없다. 모두 “아니다”로 답해도 정확도는 0.72다.</li>
+<li><strong>기저율이 높다.</strong> 공급부족 약이 27.8%라 PPV 0.80이나 accuracy 0.87을 드문 사건을 맞히는 문제와 나란히 비교할 수 없다. 모두 “아니다”로 답해도 accuracy는 0.72다.</li>
 <li><strong>같은 자료로 변수를 고르고 평가했다.</strong> 단순 회귀로 유의한 변수를 고른 뒤 같은 자료로 교차검증했다. 변수 선택이 교차검증 밖에서 일어나 성능이 낙관적일 수 있다.</li>
-<li><strong>오즈비가 지나치게 크다.</strong> 전해질 101배(신뢰구간 30~482)는 전해질 74개 중 거의 모두가 공급부족이었다는 뜻에 가깝다. 이런 범주는 분리에 가까워 계수가 불안정하다.</li>
+<li><strong>오즈비가 지나치게 크다.</strong> 전해질 101배(신뢰구간 30~482)는 전해질 74개 중 거의 모두가 공급부족이었다는 뜻에 가깝다. 이런 범주는 (quasi-)complete separation에 가까워 계수가 불안정하다.</li>
 <li><strong>제조사 수의 단위가 적혀 있지 않다.</strong> 오즈비 0.11이 “제조사 1개 늘 때”라면 제조사가 2개만 늘어도 공급부족 오즈가 약 80분의 1로 줄어든다는 뜻이라, 평균 4.9개, 표준편차 4.6인 자료에서 그대로 믿기 어렵다. 변수를 변환했거나 표준화했을 수 있지만 본문에 설명이 없다.</li>
 <li><strong>표기 오류.</strong> Table 3에서 “주사만”의 신뢰구간(1.43~4.13)이 바로 위 “둘 다”와 같고 점추정값 3.94를 거의 포함하지 못한다. 옮겨 적는 과정의 오류로 보인다.</li>
 <li><strong>한 병원의 목록이다.</strong> 결과변수가 그 병원 팀이 관리한 목록이라, 병원이 쓰지 않는 약의 공급부족은 빠지고 목록 기준이 팀의 판단에 달려 있다.</li>
@@ -1106,9 +1106,9 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**대상**: 약 1,517개. 그중 공급부족 약 421개(27.8%).</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**변수 7개**: 제형(먹는 약만, 주사만, 둘 다, 기타), 치료군, 마약류 2등급 여부, 마약류 3~5등급 여부, 희귀의약품 여부, 오리지널·제네릭 공급 형태, 제조사 수.</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**성능**: 10겹 교차검증에서 민감도 0.71, 특이도 0.93, 양성 예측도 0.80, 정확도 0.87. ROC 곡선 아래 넓이(C 통계량) 0.93.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**성능**: 10-fold cross-validation에서 sensitivity 0.71, specificity 0.93, PPV(양성 예측도) 0.80, accuracy 0.87. ROC-AUC(C statistic) 0.93.</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**주요 결과(다중 회귀 오즈비)**: 주사제만 있는 약 3.94배, 전해질 101배, 마취제 12.9배, 진통제 8.4배. 제조사가 하나 늘 때마다 0.11배, 오리지널만 있는 약 0.03배.</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**주의할 점**: 시점을 앞서 맞히는 예측이 아니라, 같은 시기 자료로 "공급부족 목록에 오른 약"을 가르는 횡단면 분류다. 한 병원 체계의 목록만 썼다.</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**주의할 점**: 시점을 앞서 맞히는 예측이 아니라, 같은 시기 자료로 "공급부족 목록에 오른 약"을 가르는 cross-sectional 분류다. 한 병원 체계의 목록만 썼다.</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## 배경</span></span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
@@ -1154,7 +1154,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>변수 하나씩 단순 로지스틱 회귀로 영향을 본다.</span>
 <span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>유의한 변수와, 유의하지 않아도 문헌상 중요한 변수를 함께 다중 로지스틱 회귀에 넣는다.</span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>10겹 교차검증으로 학습·평가하고, 10개 모델의 계수를 평균해 오즈비로 바꾼다.</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>10-fold cross-validation으로 학습·평가하고, 10개 모델의 계수를 평균해 오즈비로 바꾼다.</span>
 <span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>확인용으로 70%로 학습하고 30%로 시험하는 분할도 한 번 더 한다.</span>
 <span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="fu">## 결과</span></span>
@@ -1181,15 +1181,15 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="fu">### 성능</span></span>
 <span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> 10겹 교차검증 <span class="pp">|</span> 70/30 분할 <span class="pp">|</span></span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="pp">|</span> 10-fold cross-validation <span class="pp">|</span> 70/30 분할 <span class="pp">|</span></span>
 <span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 민감도 <span class="pp">|</span> 0.71 <span class="pp">|</span> 0.71 <span class="pp">|</span></span>
-<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 특이도 <span class="pp">|</span> 0.93 <span class="pp">|</span> 0.97 <span class="pp">|</span></span>
-<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 양성 예측도 <span class="pp">|</span> 0.80 <span class="pp">|</span> 0.90 <span class="pp">|</span></span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 음성 예측도 <span class="pp">|</span> 0.90 <span class="pp">|</span> 0.90 <span class="pp">|</span></span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 정확도 <span class="pp">|</span> 0.87 <span class="pp">|</span> 0.89 <span class="pp">|</span></span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> sensitivity <span class="pp">|</span> 0.71 <span class="pp">|</span> 0.71 <span class="pp">|</span></span>
+<span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> specificity <span class="pp">|</span> 0.93 <span class="pp">|</span> 0.97 <span class="pp">|</span></span>
+<span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> PPV (양성 예측도) <span class="pp">|</span> 0.80 <span class="pp">|</span> 0.90 <span class="pp">|</span></span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> NPV (음성 예측도) <span class="pp">|</span> 0.90 <span class="pp">|</span> 0.90 <span class="pp">|</span></span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> accuracy <span class="pp">|</span> 0.87 <span class="pp">|</span> 0.89 <span class="pp">|</span></span>
 <span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>C 통계량은 0.93이다.</span>
+<span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>C statistic(ROC-AUC)은 0.93이다.</span>
 <span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="fu">### 저자들의 해석</span></span>
 <span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
@@ -1210,9 +1210,9 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>아래는 논문에 적힌 숫자와 설계를 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
 <span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**미리 맞히는 예측이 아니다.** 결과변수와 변수가 같은 2년 안에 있고, 제조사 수는 연구 시작 시점 값이다. "이 약이 앞으로 부족해질까"가 아니라 "어떤 특성의 약이 이 기간 목록에 올랐나"를 가른 것이다. 제목의 "예측"은 이 뜻으로 읽어야 한다.</span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**기저율이 높다.** 공급부족 약이 27.8%라 양성 예측도 0.80이나 정확도 0.87을 드문 사건을 맞히는 문제와 나란히 비교할 수 없다. 모두 "아니다"로 답해도 정확도는 0.72다.</span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**기저율이 높다.** 공급부족 약이 27.8%라 PPV 0.80이나 accuracy 0.87을 드문 사건을 맞히는 문제와 나란히 비교할 수 없다. 모두 "아니다"로 답해도 accuracy는 0.72다.</span>
 <span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**같은 자료로 변수를 고르고 평가했다.** 단순 회귀로 유의한 변수를 고른 뒤 같은 자료로 교차검증했다. 변수 선택이 교차검증 밖에서 일어나 성능이 낙관적일 수 있다.</span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**오즈비가 지나치게 크다.** 전해질 101배(신뢰구간 30~482)는 전해질 74개 중 거의 모두가 공급부족이었다는 뜻에 가깝다. 이런 범주는 분리에 가까워 계수가 불안정하다.</span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**오즈비가 지나치게 크다.** 전해질 101배(신뢰구간 30~482)는 전해질 74개 중 거의 모두가 공급부족이었다는 뜻에 가깝다. 이런 범주는 (quasi-)complete separation에 가까워 계수가 불안정하다.</span>
 <span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**제조사 수의 단위가 적혀 있지 않다.** 오즈비 0.11이 "제조사 1개 늘 때"라면 제조사가 2개만 늘어도 공급부족 오즈가 약 80분의 1로 줄어든다는 뜻이라, 평균 4.9개, 표준편차 4.6인 자료에서 그대로 믿기 어렵다. 변수를 변환했거나 표준화했을 수 있지만 본문에 설명이 없다.</span>
 <span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**표기 오류.** Table 3에서 "주사만"의 신뢰구간(1.43~4.13)이 바로 위 "둘 다"와 같고 점추정값 3.94를 거의 포함하지 못한다. 옮겨 적는 과정의 오류로 보인다.</span>
 <span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**한 병원의 목록이다.** 결과변수가 그 병원 팀이 관리한 목록이라, 병원이 쓰지 않는 약의 공급부족은 빠지고 목록 기준이 팀의 판단에 달려 있다.</span>

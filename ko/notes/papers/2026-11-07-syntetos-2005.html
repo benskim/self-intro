@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="간헐·덜컥 수요를 나누는 ADI 1.32 / CV² 0.49 기준이 어디서 나왔는지, 예측 방법끼리 비교해 유형을 정의하는 방식을 정리했다.">
+<meta name="description" content="intermittent·lumpy 수요를 나누는 ADI 1.32 / CV² 0.49 기준이 어디서 나왔는지, 예측 방법끼리 비교해 유형을 정의하는 방식을 정리했다.">
 
 <title>Syntetos 2005: 수요 패턴 분류(ADI·CV²) – Ben’s Notes</title>
 <style>
@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -321,7 +321,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    간헐·덜컥 수요를 나누는 ADI 1.32 / CV² 0.49 기준이 어디서 나왔는지, 예측 방법끼리 비교해 유형을 정의하는 방식을 정리했다.
+    intermittent·lumpy 수요를 나누는 ADI 1.32 / CV² 0.49 기준이 어디서 나왔는지, 예측 방법끼리 비교해 유형을 정의하는 방식을 정리했다.
   </div>
 </div>
 
@@ -347,13 +347,13 @@ window.Quarto = {
 <p>원문: Syntetos AA, Boylan JE, Croston JD (2005). On the categorization of demand patterns. Journal of the Operational Research Society 56(5), 495–503. <a href="https://doi.org/10.1057/palgrave.jors.2601841">doi.org/10.1057/palgrave.jors.2601841</a></p>
 <section id="한눈에-요약" class="level2">
 <h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
-<p>수요를 ‘간헐적’, ‘덜컥한(lumpy)’ 같은 유형으로 나눌 때 기준값을 임의로 정하지 말고, <strong>예측 방법끼리 비교해서 어느 방법이 이기는 영역으로 유형을 정의하자</strong>는 논문이다. 오늘날 널리 쓰이는 ADI 1.32 / CV² 0.49 기준의 출처다.</p>
+<p>수요를 intermittent, lumpy 같은 유형으로 나눌 때 기준값을 임의로 정하지 말고, <strong>예측 방법끼리 비교해서 어느 방법이 이기는 영역으로 유형을 정의하자</strong>는 논문이다. 오늘날 널리 쓰이는 ADI 1.32 / CV² 0.49 기준의 출처다.</p>
 <ul>
-<li><strong>비교 대상</strong>: 단순 지수평활(EWMA), Croston 방법, 저자들이 제안한 Croston 보정판(Syntetos &amp; Boylan, 흔히 SBA)</li>
+<li><strong>비교 대상</strong>: EWMA(simple exponential smoothing), Croston 방법, 저자들이 제안한 SBA(Syntetos–Boylan Approximation, Croston의 편향을 고친 방법)</li>
 <li><strong>방법</strong>: 세 방법의 리드타임 평균제곱오차(MSE)를 이론적으로 구해 쌍별로 비교</li>
-<li><strong>두 지표</strong>: 평균 수요 간격 p(흔히 ADI)와 수요가 있을 때 크기의 변동계수 제곱 CV²</li>
+<li><strong>두 지표</strong>: average inter-demand interval p(흔히 ADI)와 수요가 있을 때 크기의 변동계수 제곱 CV²</li>
 <li><strong>결론</strong>: p &gt; 1.32 또는 CV² &gt; 0.49이면 SBA, 둘 다 기준 이하면 Croston이 유리하다. EWMA는 이론상 어느 영역에서도 Croston보다 나쁘다.</li>
-<li><strong>4개 유형</strong>: erratic(들쓭날쓭), lumpy(덜컥), smooth(매끄러움), intermittent(간헐)</li>
+<li><strong>4개 유형</strong>: erratic, lumpy, smooth, intermittent</li>
 <li><strong>검증</strong>: 자동차 부품 수요 3,000개(24개월)에서 χ² 검정으로 기준이 실제로도 통함을 확인했다.</li>
 </ul>
 </section>
@@ -361,9 +361,9 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="문제-제기와-기존-분류-체계">문제 제기와 기존 분류 체계</h2>
 <section id="업계의-관행" class="level3">
 <h3 class="anchored" data-anchor-id="업계의-관행">업계의 관행</h3>
-<p>재고 관리 소프트웨어는 보통 수요 패턴을 먼저 임의로 나눈 뒤 예측 방법과 재고 정책을 고른다. 예를 들어 1년 중 수요가 있던 기간 수, 기간당 평균 수요, 수요 크기의 표준편차에 임의의 기준값을 주고 느린, 간헐, 덜컥, 빠른 품목으로 나눈다.</p>
+<p>재고 관리 소프트웨어는 보통 수요 패턴을 먼저 임의로 나눈 뒤 예측 방법과 재고 정책을 고른다. 예를 들어 1년 중 수요가 있던 기간 수, 기간당 평균 수요, 수요 크기의 표준편차에 임의의 기준값을 주고 slow-moving, intermittent, lumpy, fast-moving 품목으로 나눈다.</p>
 <ul>
-<li>빠르게 움직이는 품목은 데이터를 분석해 모델을 고르고 MSE 최소화 등으로 모수를 맞춘다.</li>
+<li>fast-moving 품목은 데이터를 분석해 모델을 고르고 MSE 최소화 등으로 모수를 맞춘다.</li>
 <li>나머지는 이동평균, EWMA, Croston을 주로 쓴다. 데이터가 드물면 ‘13기간 이동평균’, ’평활 상수 0.15’처럼 유형 전체에 같은 값을 쓴다.</li>
 <li>재분류는 1년처럼 정해진 주기로 하고, 이상치 몇 개로 품목이 유형을 오가지 않게 한다. 일관성을 높일수록 유형 수가 늘어난다.</li>
 </ul>
@@ -374,10 +374,10 @@ window.Quarto = {
 <p><strong>Williams(1984)</strong>는 리드타임 수요의 분산을 구성 요소로 나눠(variance partition) 분류했다. λ는 평균 수요 발생률(포아송), L은 평균 리드타임, CV²(x)는 수요 크기의 변동계수 제곱이다.</p>
 <ul>
 <li>1/(λL): 리드타임 몇 번에 한 번 수요가 오는지. 클수록 간헐적이다.</li>
-<li>CV²(x)/(λL): 간헐성과 크기 변동을 함께 본 덜컥함. 클수록 덜컥하다.</li>
-<li>기준값(간헐성 0.7, 덜컥함 0.5와 2.8)으로 A·C(매끄러움), B(느린), D1(산발적), D2(매우 산발적)로 나눈다. 기준값은 경영 판단이다.</li>
+<li>CV²(x)/(λL): 간헐성과 크기 변동을 함께 본 lumpiness. 클수록 lumpy하다.</li>
+<li>기준값(간헐성 0.7, lumpiness 0.5와 2.8)으로 A·C(smooth), B(slow-moving), D1(sporadic), D2(highly sporadic)로 나눈다. 기준값은 경영 판단이다.</li>
 </ul>
-<p><strong>Eaves(2002)</strong>는 영국 공군 데이터를 분석해 Williams 체계가 실제 구조를 잘 설명하지 못한다고 보고 수정안을 냈다. 거래 변동성(기준 0.74), 수요 크기 변동성(0.10), 리드타임 변동성(0.53)으로 매끄러움, 불규칙, 느린, 들쓭날쓭, 매우 들쓭날쓭을 나눈다. 기준값은 그 데이터의 특성과 유형별 표본 크기를 보고 정했다.</p>
+<p><strong>Eaves(2002)</strong>는 영국 공군 데이터를 분석해 Williams 체계가 실제 구조를 잘 설명하지 못한다고 보고 수정안을 냈다. 거래 변동성(기준 0.74), 수요 크기 변동성(0.10), 리드타임 변동성(0.53)으로 smooth, irregular, slow-moving, mildly erratic, highly erratic을 나눈다. 기준값은 그 데이터의 특성과 유형별 표본 크기를 보고 정했다.</p>
 <p>두 체계가 학계에 나온 유일한 사례다. 기준 자체는 의미가 있지만(이 논문도 비슷한 기준을 쓰며 리드타임은 일정하다고 가정한다), 기준값이 특정 데이터에서만 말이 되도록 임의로 정해져 다른 상황에 적용하기 어렵다.</p>
 </section>
 </section>
@@ -437,7 +437,7 @@ MSE_{L} = L\left\{ L\,\mathrm{Var}(\text{예측치}) + L\,\mathrm{Bias}^2 + \mat
 </tr>
 <tr class="even">
 <td>α</td>
-<td>평활 상수. 세 방법에 같은 값을 씁</td>
+<td>평활 상수. 세 방법에 같은 값을 쓴다</td>
 </tr>
 <tr class="odd">
 <td>z′, p′</td>
@@ -445,11 +445,11 @@ MSE_{L} = L\left\{ L\,\mathrm{Var}(\text{예측치}) + L\,\mathrm{Bias}^2 + \mat
 </tr>
 </tbody>
 </table>
-<p>수요는 베르누이 과정으로 발생한다고(간격은 기하분포) 가정한다. 매 기간 끝에 나오는 예측을 모두 보는 ‘모든 시점’ 기준, 즉 정기 검토(periodic review) 재고 시스템을 다룬다. 간헐수요 품목에서 가장 흔한 방식이다.</p>
+<p>수요는 베르누이 과정으로 발생한다고(간격은 기하분포) 가정한다. 매 기간 끝에 나오는 예측을 모두 보는 ‘all points in time’ 기준, 즉 periodic review 재고 시스템을 다룬다. 간헐수요 품목에서 가장 흔한 방식이다.</p>
 </section>
 <section id="ewma단순-지수평활" class="level3">
 <h3 class="anchored" data-anchor-id="ewma단순-지수평활">EWMA(단순 지수평활)</h3>
-<p>Croston(1972)은 EWMA의 성능이 어느 시점을 보느냐에 크게 달라짐을 보였다. 모든 시점을 보면 편향이 없지만, 수요 직후 시점만 보면(연속 검토 시스템) 편향이 생긴다. 모든 시점 기준일 때는 편향이 없는 대신 분산이 크다.</p>
+<p>Croston(1972)은 EWMA의 성능이 어느 시점을 보느냐에 크게 달라짐을 보였다. 모든 시점을 보면 편향이 없지만, 수요 직후 시점만 보면(continuous review 시스템) 편향이 생긴다. 모든 시점 기준일 때는 편향이 없는 대신 분산이 크다.</p>
 <p><span class="math display">\[
 MSE_{EWMA} = L\left\{ L\,\frac{\alpha}{2-\alpha}\left(\frac{p-1}{p^2}\mu^2 + \frac{\sigma^2}{p}\right) + \frac{p-1}{p^2}\mu^2 + \frac{\sigma^2}{p} \right\}
 \]</span></p>
@@ -548,17 +548,17 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <tbody>
 <tr class="odd">
 <td><strong>CV² &gt; 0.49</strong> (크기 변동 큼)</td>
-<td>① erratic: 들쓭날쓭하지만 간헐적이진 않음 → SBA</td>
-<td>② lumpy: 덜컥 → SBA</td>
+<td>① erratic: 크기 변동이 크지만 intermittent는 아님 → SBA</td>
+<td>② lumpy: 간헐적이고 크기 변동도 큼 → SBA</td>
 </tr>
 <tr class="even">
 <td><strong>CV² ≤ 0.49</strong> (크기 안정)</td>
-<td>③ smooth: 매끄러움 → Croston</td>
-<td>④ intermittent: 간헐적이지만 들쓭날쓭하지 않음 → SBA</td>
+<td>③ smooth: 간헐적이지 않고 크기도 안정 → Croston</td>
+<td>④ intermittent: 간헐적이지만 크기 변동은 작음 → SBA</td>
 </tr>
 </tbody>
 </table>
-<p>저자들은 모든 시점을 보는 정기 검토라면 간헐수요용 방법 중 하나를 모든 SKU에 쓸 수 있다고 본다. 빠른 품목에서는 SBA가 Croston보다 못하고, 더 간헐적이거나 불규칙한 품목에서는 반대다.</p>
+<p>저자들은 모든 시점을 보는 정기 검토라면 간헐수요용 방법 중 하나를 모든 SKU에 쓸 수 있다고 본다. fast-moving 품목에서는 SBA가 Croston보다 못하고, 더 intermittent하거나 erratic한 품목에서는 반대다.</p>
 </section>
 </section>
 <section id="실제-데이터-검증" class="level2">
@@ -596,7 +596,7 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 </tr>
 </tbody>
 </table>
-<p>느린 품목, 크기가 거의 일정한 간헐 품목, 아주 덜컥한 품목이 섞여 있다. 분류 결과는 erratic 441개, lumpy 314개, smooth 1,271개, intermittent 974개다.</p>
+<p>slow-moving 품목, 크기가 거의 일정한 intermittent 품목, 아주 lumpy한 품목이 섞여 있다. 분류 결과는 erratic 441개, lumpy 314개, smooth 1,271개, intermittent 974개다.</p>
 </section>
 <section id="설계" class="level3">
 <h3 class="anchored" data-anchor-id="설계">설계</h3>
@@ -729,14 +729,14 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 </tbody>
 </table>
 <p>괄호는 3,000개 중 이론대로 성능이 나온 계열 수다. 원문은 1%·5% 유의성을 굵은 글씨와 기울임꼴로 표시했는데, 텍스트로는 확인할 수 없었다.</p>
-<p>저자들은 쌍별 비교와 전체 규칙 모두 성능이 이론과 독립이 아니라고 결론내며 규칙의 실무 타당성을 주장한다. 다만 Croston–EWMA 비교는 더 매끄러운 SKU에서 기대와 달랐다. 저자들은 EWMA 오차의 큰 변동성 때문일 수 있다고 보지만, MSE를 편향²·수요 변동·예측치 변동으로 분해하지는 않았다.</p>
+<p>저자들은 쌍별 비교와 전체 규칙 모두 성능이 이론과 독립이 아니라고 결론내며 규칙의 실무 타당성을 주장한다. 다만 Croston–EWMA 비교는 smooth에 가까운 SKU에서 기대와 달랐다. 저자들은 EWMA 오차의 큰 변동성 때문일 수 있다고 보지만, MSE를 편향²·수요 변동·예측치 변동으로 분해하지는 않았다.</p>
 </section>
 </section>
 <section id="결론과-부록" class="level2">
 <h2 class="anchored" data-anchor-id="결론과-부록">결론과 부록</h2>
 <section id="결론" class="level3">
 <h3 class="anchored" data-anchor-id="결론">결론</h3>
-<p>수요 패턴 분류는 예측 방법 선택의 핵심이지만 학계의 관심은 적었다. 저자들은 이론적 MSE의 쌍별 비교로 보편적으로 성립하는 우위 영역을 정했고, 실제 데이터로 검증했으며, 기준값이 평활 상수에 둑감함도 보였다.</p>
+<p>수요 패턴 분류는 예측 방법 선택의 핵심이지만 학계의 관심은 적었다. 저자들은 이론적 MSE의 쌍별 비교로 보편적으로 성립하는 우위 영역을 정했고, 실제 데이터로 검증했으며, 기준값이 평활 상수에 둔감함도 보였다.</p>
 <p>후속 과제도 남긴다. 분류의 최종 목적은 서비스 수준 개선과 재고 절감이므로, 예측 정확도뿐 아니라 수요 분포 가정과 재고 통제 모델도 함께 봐야 한다. 비모수(부트스트랩) 접근과 모수적 접근의 비교도 필요하다. CV²가 커질수록 표준 분포를 정당화하기 어려워지므로, 언제 분포 접근을 써야 하는지도 연구 과제다. 저자들은 이 논문을 체계적인 분류로 가는 첫 단계로 규정한다.</p>
 </section>
 <section id="부록-croston의-모형" class="level3">
@@ -751,7 +751,7 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <li><strong>’분류 체계’라기보다 ’방법 선택 규칙’이다.</strong> 기준값 1.32와 0.49는 세 방법(EWMA, Croston, SBA) 중 MSE가 가장 작은 것을 고르는 경계다. 실무에서는 이 기준을 일반적인 수요 유형 분류로 널리 쓰지만, 비교 대상 방법이나 오차 지표가 바뀌면 경계도 바뀐다.</li>
 <li><strong>가정이 많다.</strong> 베르누이 수요 발생, 세 방법에 같은 평활 상수, 정기 검토의 모든 시점 기준, 고정 리드타임, MSE를 전제로 한다. 어느 하나가 바뀌면 결과가 달라질 수 있다.</li>
 <li><strong>검증 데이터의 범위가 좁다.</strong> 평균 수요 간격이 1.04~2개월이라 아주 간헐적인 계열은 없고, 길이도 24개월이다. p가 2를 훨씬 넘는 영역은 이론으로만 뒷받침된다.</li>
-<li><strong>’smooth = Croston’은 직관과 다르다.</strong> 비교한 세 방법 안에서의 결론일 뿐, 매끄러운 수요에 ETS·ARIMA 같은 일반 모델이 더 낫지 않다는 뜻은 아니다. 실제로 저자들도 매끄러운 SKU에서 Croston–EWMA 결과가 기대와 달랐다고 밝혔다.</li>
+<li><strong>’smooth = Croston’은 직관과 다르다.</strong> 비교한 세 방법 안에서의 결론일 뿐, smooth 수요에 ETS·ARIMA 같은 일반 모델이 더 낫지 않다는 뜻은 아니다. 실제로 저자들도 smooth SKU에서 Croston–EWMA 결과가 기대와 달랐다고 밝혔다.</li>
 <li><strong>TSB는 비교에 없다.</strong> 수요가 사라지는 품목을 다루는 TSB(Teunter 등 2011)는 이 논문 이후에 나왔다.</li>
 <li><strong>일부 조건에서는 근거가 약하다.</strong> α = 0.05·리드타임 1에서는 Croston–EWMA Z가 0.33, EWMA–SBA χ²가 0.84이고, α = 0.10·리드타임 1의 전체 규칙 χ²는 1.60으로 작다. 평활이 약하고 리드타임이 짧을 때는 규칙의 설명력이 떨어진다.</li>
 <li><strong>정확도가 곧 재고 성과는 아니다.</strong> 저자들 스스로 서비스 수준과 재고 비용으로 평가해야 한다고 후속 과제로 남겼다.</li>
@@ -761,8 +761,8 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <h2 class="anchored" data-anchor-id="이-연재에-적용한-것">이 연재에 적용한 것</h2>
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
-<li><strong>적용한 것:</strong> 사용량이 가려진 달을 0이 아니라 빈칸으로 둔다. 0으로 채우면 간헐 수요처럼 보인다.</li>
-<li><strong>계획과 달라진 점:</strong> 수요 패턴 4분류 진단표는 연재를 실행할 때 만들지 않았고, 사후에 계산했다. 실제 사용량은 약효군 107개 중 106개, 사용량이 공개된 성분 996개 중 970개가 “평탄”이고 간헐·덩어리 수요는 없었다. 그래서 간헐 수요용 방법(Croston 등)은 쓸 이유가 없었다. 반면 일부 달만 공개된 성분 390개의 가려진 달을 0으로 채우면 289개(74%)가 간헐·덩어리로 보였다. 빈칸으로 둔 결정이 이 논문이 경고한 잘못을 피한 것이다(<a href="../../../ko/series/supply-forecast/part-2.html">2부</a> 8절). .</li>
+<li><strong>적용한 것:</strong> 사용량이 가려진 달을 0이 아니라 빈칸으로 둔다. 0으로 채우면 intermittent 수요처럼 보인다.</li>
+<li><strong>계획과 달라진 점:</strong> 수요 패턴 4분류 진단표는 연재를 실행할 때 만들지 않았고, 사후에 계산했다. 실제 사용량은 약효군 107개 중 106개, 사용량이 공개된 성분 996개 중 970개가 smooth였고 intermittent·lumpy 수요는 없었다. 그래서 간헐 수요용 방법(Croston 등)은 쓸 이유가 없었다. 반면 일부 달만 공개된 성분 390개의 가려진 달을 0으로 채우면 289개(74%)가 intermittent·lumpy로 보였다. 빈칸으로 둔 덕분에 수요 유형을 잘못 판정해 간헐 수요용 방법을 고르는 일을 피했다(<a href="../../../ko/series/supply-forecast/part-2.html">2부</a> 8절). .</li>
 </ul>
 
 
@@ -1300,7 +1300,7 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Syntetos 2005: 수요 패턴 분류(ADI·CV²)"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "간헐·덜컥 수요를 나누는 ADI 1.32 / CV² 0.49 기준이 어디서 나왔는지, 예측 방법끼리 비교해 유형을 정의하는 방식을 정리했다."</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "intermittent·lumpy 수요를 나누는 ADI 1.32 / CV² 0.49 기준이 어디서 나왔는지, 예측 방법끼리 비교해 유형을 정의하는 방식을 정리했다."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-07"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [수요 예측]</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
@@ -1310,22 +1310,22 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>수요를 '간헐적', '덜컥한(lumpy)' 같은 유형으로 나눌 때 기준값을 임의로 정하지 말고, **예측 방법끼리 비교해서 어느 방법이 이기는 영역으로 유형을 정의하자**는 논문이다. 오늘날 널리 쓰이는 ADI 1.32 / CV² 0.49 기준의 출처다.</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>수요를 intermittent, lumpy 같은 유형으로 나눌 때 기준값을 임의로 정하지 말고, **예측 방법끼리 비교해서 어느 방법이 이기는 영역으로 유형을 정의하자**는 논문이다. 오늘날 널리 쓰이는 ADI 1.32 / CV² 0.49 기준의 출처다.</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**비교 대상**: 단순 지수평활(EWMA), Croston 방법, 저자들이 제안한 Croston 보정판(Syntetos &amp; Boylan, 흔히 SBA)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**비교 대상**: EWMA(simple exponential smoothing), Croston 방법, 저자들이 제안한 SBA(Syntetos–Boylan Approximation, Croston의 편향을 고친 방법)</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**방법**: 세 방법의 리드타임 평균제곱오차(MSE)를 이론적으로 구해 쌍별로 비교</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**두 지표**: 평균 수요 간격 p(흔히 ADI)와 수요가 있을 때 크기의 변동계수 제곱 CV²</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**두 지표**: average inter-demand interval p(흔히 ADI)와 수요가 있을 때 크기의 변동계수 제곱 CV²</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**결론**: p &gt; 1.32 또는 CV² &gt; 0.49이면 SBA, 둘 다 기준 이하면 Croston이 유리하다. EWMA는 이론상 어느 영역에서도 Croston보다 나쁘다.</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**4개 유형**: erratic(들쓭날쓭), lumpy(덜컥), smooth(매끄러움), intermittent(간헐)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**4개 유형**: erratic, lumpy, smooth, intermittent</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**검증**: 자동차 부품 수요 3,000개(24개월)에서 χ² 검정으로 기준이 실제로도 통함을 확인했다.</span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## 문제 제기와 기존 분류 체계</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">### 업계의 관행</span></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>재고 관리 소프트웨어는 보통 수요 패턴을 먼저 임의로 나눈 뒤 예측 방법과 재고 정책을 고른다. 예를 들어 1년 중 수요가 있던 기간 수, 기간당 평균 수요, 수요 크기의 표준편차에 임의의 기준값을 주고 느린, 간헐, 덜컥, 빠른 품목으로 나눈다.</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>재고 관리 소프트웨어는 보통 수요 패턴을 먼저 임의로 나눈 뒤 예측 방법과 재고 정책을 고른다. 예를 들어 1년 중 수요가 있던 기간 수, 기간당 평균 수요, 수요 크기의 표준편차에 임의의 기준값을 주고 slow-moving, intermittent, lumpy, fast-moving 품목으로 나눈다.</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>빠르게 움직이는 품목은 데이터를 분석해 모델을 고르고 MSE 최소화 등으로 모수를 맞춘다.</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>fast-moving 품목은 데이터를 분석해 모델을 고르고 MSE 최소화 등으로 모수를 맞춘다.</span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>나머지는 이동평균, EWMA, Croston을 주로 쓴다. 데이터가 드물면 '13기간 이동평균', '평활 상수 0.15'처럼 유형 전체에 같은 값을 쓴다.</span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>재분류는 1년처럼 정해진 주기로 하고, 이상치 몇 개로 품목이 유형을 오가지 않게 한다. 일관성을 높일수록 유형 수가 늘어난다.</span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
@@ -1336,10 +1336,10 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>**Williams(1984)**는 리드타임 수요의 분산을 구성 요소로 나눠(variance partition) 분류했다. λ는 평균 수요 발생률(포아송), L은 평균 리드타임, CV²(x)는 수요 크기의 변동계수 제곱이다.</span>
 <span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>1/(λL): 리드타임 몇 번에 한 번 수요가 오는지. 클수록 간헐적이다.</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>CV²(x)/(λL): 간헐성과 크기 변동을 함께 본 덜컥함. 클수록 덜컥하다.</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기준값(간헐성 0.7, 덜컥함 0.5와 2.8)으로 A·C(매끄러움), B(느린), D1(산발적), D2(매우 산발적)로 나눈다. 기준값은 경영 판단이다.</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>CV²(x)/(λL): 간헐성과 크기 변동을 함께 본 lumpiness. 클수록 lumpy하다.</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기준값(간헐성 0.7, lumpiness 0.5와 2.8)으로 A·C(smooth), B(slow-moving), D1(sporadic), D2(highly sporadic)로 나눈다. 기준값은 경영 판단이다.</span>
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>**Eaves(2002)**는 영국 공군 데이터를 분석해 Williams 체계가 실제 구조를 잘 설명하지 못한다고 보고 수정안을 냈다. 거래 변동성(기준 0.74), 수요 크기 변동성(0.10), 리드타임 변동성(0.53)으로 매끄러움, 불규칙, 느린, 들쓭날쓭, 매우 들쓭날쓭을 나눈다. 기준값은 그 데이터의 특성과 유형별 표본 크기를 보고 정했다.</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>**Eaves(2002)**는 영국 공군 데이터를 분석해 Williams 체계가 실제 구조를 잘 설명하지 못한다고 보고 수정안을 냈다. 거래 변동성(기준 0.74), 수요 크기 변동성(0.10), 리드타임 변동성(0.53)으로 smooth, irregular, slow-moving, mildly erratic, highly erratic을 나눈다. 기준값은 그 데이터의 특성과 유형별 표본 크기를 보고 정했다.</span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>두 체계가 학계에 나온 유일한 사례다. 기준 자체는 의미가 있지만(이 논문도 비슷한 기준을 쓰며 리드타임은 일정하다고 가정한다), 기준값이 특정 데이터에서만 말이 되도록 임의로 정해져 다른 상황에 적용하기 어렵다.</span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
@@ -1382,14 +1382,14 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> p <span class="pp">|</span> 평균 수요 간격(검토 주기 수, 수요 발생 기간 포함). p = 1이면 매 기간 수요가 있음 <span class="pp">|</span></span>
 <span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> μ, σ² <span class="pp">|</span> 수요가 있을 때 수요 크기의 평균과 분산 <span class="pp">|</span></span>
 <span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CV² <span class="pp">|</span> σ²/μ², 수요 크기의 변동계수 제곱 <span class="pp">|</span></span>
-<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> α <span class="pp">|</span> 평활 상수. 세 방법에 같은 값을 씁 <span class="pp">|</span></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> α <span class="pp">|</span> 평활 상수. 세 방법에 같은 값을 쓴다 <span class="pp">|</span></span>
 <span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> z′, p′ <span class="pp">|</span> 수요가 있을 때만 갱신하는, 평활된 수요 크기와 간격 <span class="pp">|</span></span>
 <span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>수요는 베르누이 과정으로 발생한다고(간격은 기하분포) 가정한다. 매 기간 끝에 나오는 예측을 모두 보는 '모든 시점' 기준, 즉 정기 검토(periodic review) 재고 시스템을 다룬다. 간헐수요 품목에서 가장 흔한 방식이다.</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>수요는 베르누이 과정으로 발생한다고(간격은 기하분포) 가정한다. 매 기간 끝에 나오는 예측을 모두 보는 'all points in time' 기준, 즉 periodic review 재고 시스템을 다룬다. 간헐수요 품목에서 가장 흔한 방식이다.</span>
 <span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="fu">### EWMA(단순 지수평활)</span></span>
 <span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>Croston(1972)은 EWMA의 성능이 어느 시점을 보느냐에 크게 달라짐을 보였다. 모든 시점을 보면 편향이 없지만, 수요 직후 시점만 보면(연속 검토 시스템) 편향이 생긴다. 모든 시점 기준일 때는 편향이 없는 대신 분산이 크다.</span>
+<span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a>Croston(1972)은 EWMA의 성능이 어느 시점을 보느냐에 크게 달라짐을 보였다. 모든 시점을 보면 편향이 없지만, 수요 직후 시점만 보면(continuous review 시스템) 편향이 생긴다. 모든 시점 기준일 때는 편향이 없는 대신 분산이 크다.</span>
 <span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a>MSE_{EWMA} = L\left<span class="sc">\{</span> L\,\frac{\alpha}{2-\alpha}\left(\frac{p-1}{p^2}\mu^2 + \frac{\sigma^2}{p}\right) + \frac{p-1}{p^2}\mu^2 + \frac{\sigma^2}{p} \right<span class="sc">\}</span></span>
@@ -1458,10 +1458,10 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>  <span class="pp">|</span> p ≤ 1.32 (자주 발생) <span class="pp">|</span> p &gt; 1.32 (드문드문 발생) <span class="pp">|</span></span>
 <span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
-<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **CV² &gt; 0.49** (크기 변동 큼) <span class="pp">|</span> ① erratic: 들쓭날쓭하지만 간헐적이진 않음 → SBA <span class="pp">|</span> ② lumpy: 덜컥 → SBA <span class="pp">|</span></span>
-<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **CV² ≤ 0.49** (크기 안정) <span class="pp">|</span> ③ smooth: 매끄러움 → Croston <span class="pp">|</span> ④ intermittent: 간헐적이지만 들쓭날쓭하지 않음 → SBA <span class="pp">|</span></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **CV² &gt; 0.49** (크기 변동 큼) <span class="pp">|</span> ① erratic: 크기 변동이 크지만 intermittent는 아님 → SBA <span class="pp">|</span> ② lumpy: 간헐적이고 크기 변동도 큼 → SBA <span class="pp">|</span></span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **CV² ≤ 0.49** (크기 안정) <span class="pp">|</span> ③ smooth: 간헐적이지 않고 크기도 안정 → Croston <span class="pp">|</span> ④ intermittent: 간헐적이지만 크기 변동은 작음 → SBA <span class="pp">|</span></span>
 <span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a>저자들은 모든 시점을 보는 정기 검토라면 간헐수요용 방법 중 하나를 모든 SKU에 쓸 수 있다고 본다. 빠른 품목에서는 SBA가 Croston보다 못하고, 더 간헐적이거나 불규칙한 품목에서는 반대다.</span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a>저자들은 모든 시점을 보는 정기 검토라면 간헐수요용 방법 중 하나를 모든 SKU에 쓸 수 있다고 본다. fast-moving 품목에서는 SBA가 Croston보다 못하고, 더 intermittent하거나 erratic한 품목에서는 반대다.</span>
 <span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="fu">## 실제 데이터 검증</span></span>
 <span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a></span>
@@ -1477,7 +1477,7 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 수요 크기의 분산 <span class="pp">|</span> 0\~49,612 <span class="pp">|</span></span>
 <span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CV² <span class="pp">|</span> 0\~14 <span class="pp">|</span></span>
 <span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a>느린 품목, 크기가 거의 일정한 간헐 품목, 아주 덜컥한 품목이 섞여 있다. 분류 결과는 erratic 441개, lumpy 314개, smooth 1,271개, intermittent 974개다.</span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a>slow-moving 품목, 크기가 거의 일정한 intermittent 품목, 아주 lumpy한 품목이 섞여 있다. 분류 결과는 erratic 441개, lumpy 314개, smooth 1,271개, intermittent 974개다.</span>
 <span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="fu">### 설계</span></span>
 <span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a></span>
@@ -1507,13 +1507,13 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-207"><a href="#cb1-207" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-208"><a href="#cb1-208" aria-hidden="true" tabindex="-1"></a>괄호는 3,000개 중 이론대로 성능이 나온 계열 수다. 원문은 1%·5% 유의성을 굵은 글씨와 기울임꼴로 표시했는데, 텍스트로는 확인할 수 없었다.</span>
 <span id="cb1-209"><a href="#cb1-209" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a>저자들은 쌍별 비교와 전체 규칙 모두 성능이 이론과 독립이 아니라고 결론내며 규칙의 실무 타당성을 주장한다. 다만 Croston–EWMA 비교는 더 매끄러운 SKU에서 기대와 달랐다. 저자들은 EWMA 오차의 큰 변동성 때문일 수 있다고 보지만, MSE를 편향²·수요 변동·예측치 변동으로 분해하지는 않았다.</span>
+<span id="cb1-210"><a href="#cb1-210" aria-hidden="true" tabindex="-1"></a>저자들은 쌍별 비교와 전체 규칙 모두 성능이 이론과 독립이 아니라고 결론내며 규칙의 실무 타당성을 주장한다. 다만 Croston–EWMA 비교는 smooth에 가까운 SKU에서 기대와 달랐다. 저자들은 EWMA 오차의 큰 변동성 때문일 수 있다고 보지만, MSE를 편향²·수요 변동·예측치 변동으로 분해하지는 않았다.</span>
 <span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="fu">## 결론과 부록</span></span>
 <span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a><span class="fu">### 결론</span></span>
 <span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a>수요 패턴 분류는 예측 방법 선택의 핵심이지만 학계의 관심은 적었다. 저자들은 이론적 MSE의 쌍별 비교로 보편적으로 성립하는 우위 영역을 정했고, 실제 데이터로 검증했으며, 기준값이 평활 상수에 둑감함도 보였다.</span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a>수요 패턴 분류는 예측 방법 선택의 핵심이지만 학계의 관심은 적었다. 저자들은 이론적 MSE의 쌍별 비교로 보편적으로 성립하는 우위 영역을 정했고, 실제 데이터로 검증했으며, 기준값이 평활 상수에 둔감함도 보였다.</span>
 <span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a>후속 과제도 남긴다. 분류의 최종 목적은 서비스 수준 개선과 재고 절감이므로, 예측 정확도뿐 아니라 수요 분포 가정과 재고 통제 모델도 함께 봐야 한다. 비모수(부트스트랩) 접근과 모수적 접근의 비교도 필요하다. CV²가 커질수록 표준 분포를 정당화하기 어려워지므로, 언제 분포 접근을 써야 하는지도 연구 과제다. 저자들은 이 논문을 체계적인 분류로 가는 첫 단계로 규정한다.</span>
 <span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a></span>
@@ -1528,7 +1528,7 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**'분류 체계'라기보다 '방법 선택 규칙'이다.** 기준값 1.32와 0.49는 세 방법(EWMA, Croston, SBA) 중 MSE가 가장 작은 것을 고르는 경계다. 실무에서는 이 기준을 일반적인 수요 유형 분류로 널리 쓰지만, 비교 대상 방법이나 오차 지표가 바뀌면 경계도 바뀐다.</span>
 <span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**가정이 많다.** 베르누이 수요 발생, 세 방법에 같은 평활 상수, 정기 검토의 모든 시점 기준, 고정 리드타임, MSE를 전제로 한다. 어느 하나가 바뀌면 결과가 달라질 수 있다.</span>
 <span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**검증 데이터의 범위가 좁다.** 평균 수요 간격이 1.04\~2개월이라 아주 간헐적인 계열은 없고, 길이도 24개월이다. p가 2를 훨씬 넘는 영역은 이론으로만 뒷받침된다.</span>
-<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**'smooth = Croston'은 직관과 다르다.** 비교한 세 방법 안에서의 결론일 뿐, 매끄러운 수요에 ETS·ARIMA 같은 일반 모델이 더 낫지 않다는 뜻은 아니다. 실제로 저자들도 매끄러운 SKU에서 Croston–EWMA 결과가 기대와 달랐다고 밝혔다.</span>
+<span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**'smooth = Croston'은 직관과 다르다.** 비교한 세 방법 안에서의 결론일 뿐, smooth 수요에 ETS·ARIMA 같은 일반 모델이 더 낫지 않다는 뜻은 아니다. 실제로 저자들도 smooth SKU에서 Croston–EWMA 결과가 기대와 달랐다고 밝혔다.</span>
 <span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**TSB는 비교에 없다.** 수요가 사라지는 품목을 다루는 TSB(Teunter 등 2011)는 이 논문 이후에 나왔다.</span>
 <span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**일부 조건에서는 근거가 약하다.** α = 0.05·리드타임 1에서는 Croston–EWMA Z가 0.33, EWMA–SBA χ²가 0.84이고, α = 0.10·리드타임 1의 전체 규칙 χ²는 1.60으로 작다. 평활이 약하고 리드타임이 짧을 때는 규칙의 설명력이 떨어진다.</span>
 <span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**정확도가 곧 재고 성과는 아니다.** 저자들 스스로 서비스 수준과 재고 비용으로 평가해야 한다고 후속 과제로 남겼다.</span>
@@ -1537,8 +1537,8 @@ MSE_{EWMA} &gt; MSE_{Croston} \iff \frac{\sigma^2}{\mu^2} &gt; \frac{1-p}{p}
 <span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 사용량이 가려진 달을 0이 아니라 빈칸으로 둔다. 0으로 채우면 간헐 수요처럼 보인다.</span>
-<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 수요 패턴 4분류 진단표는 연재를 실행할 때 만들지 않았고, 사후에 계산했다. 실제 사용량은 약효군 107개 중 106개, 사용량이 공개된 성분 996개 중 970개가 "평탄"이고 간헐·덩어리 수요는 없었다. 그래서 간헐 수요용 방법(Croston 등)은 쓸 이유가 없었다. 반면 일부 달만 공개된 성분 390개의 가려진 달을 0으로 채우면 289개(74%)가 간헐·덩어리로 보였다. 빈칸으로 둔 결정이 이 논문이 경고한 잘못을 피한 것이다(<span class="co">[</span><span class="ot">2부</span><span class="co">](../../series/supply-forecast/part-2.qmd)</span> 8절).</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 사용량이 가려진 달을 0이 아니라 빈칸으로 둔다. 0으로 채우면 intermittent 수요처럼 보인다.</span>
+<span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 수요 패턴 4분류 진단표는 연재를 실행할 때 만들지 않았고, 사후에 계산했다. 실제 사용량은 약효군 107개 중 106개, 사용량이 공개된 성분 996개 중 970개가 smooth였고 intermittent·lumpy 수요는 없었다. 그래서 간헐 수요용 방법(Croston 등)은 쓸 이유가 없었다. 반면 일부 달만 공개된 성분 390개의 가려진 달을 0으로 채우면 289개(74%)가 intermittent·lumpy로 보였다. 빈칸으로 둔 덕분에 수요 유형을 잘못 판정해 간헐 수요용 방법을 고르는 일을 피했다(<span class="co">[</span><span class="ot">2부</span><span class="co">](../../series/supply-forecast/part-2.qmd)</span> 8절).</span>
 <span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

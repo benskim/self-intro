@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <h2 id="toc-title">목차</h2>
    
   <ul>
-  <li><a href="#한-쪽-요약" id="toc-한-쪽-요약" class="nav-link active" data-scroll-target="#한-쪽-요약">한 쪽 요약</a></li>
+  <li><a href="#요약" id="toc-요약" class="nav-link active" data-scroll-target="#요약">요약</a></li>
   <li><a href="#합을-맞춘다는-것" id="toc-합을-맞춘다는-것" class="nav-link" data-scroll-target="#합을-맞춘다는-것">1. 합을 맞춘다는 것</a></li>
   <li><a href="#실험-방법" id="toc-실험-방법" class="nav-link" data-scroll-target="#실험-방법">2. 실험 방법</a></li>
   <li><a href="#결과-두-수준-모두-좋아졌다" id="toc-결과-두-수준-모두-좋아졌다" class="nav-link" data-scroll-target="#결과-두-수준-모두-좋아졌다">3. 결과: 두 수준 모두 좋아졌다</a></li>
@@ -307,14 +307,14 @@ document.addEventListener("DOMContentLoaded", function () {
 </div>
 </div>
 </div>
-<section id="한-쪽-요약" class="level2">
-<h2 class="anchored" data-anchor-id="한-쪽-요약">한 쪽 요약</h2>
+<section id="요약" class="level2">
+<h2 class="anchored" data-anchor-id="요약">요약</h2>
 <ul>
 <li><strong>약효군 예측과 성분 예측의 합을 맞추자 둘 다 좋아졌다.</strong> 약효군 73개의 오차가 5.1%, 성분 461개의 오차가 3.2% 줄었다. 검증 기간에도 같은 방향이었다.</li>
-<li><strong>성분 예측을 그냥 더하기만 해서는 약효군 예측이 좋아지지 않는다.</strong> 이득은 “어느 칸의 오차가 어느 칸과 함께 움직이는가”라는 정보를 쓰는 데서 나왔다.</li>
+<li><strong>성분 예측을 bottom-up으로 더하기만 해서는 약효군 예측이 좋아지지 않는다.</strong> 이득은 “어느 계열의 오차가 어느 계열과 함께 움직이는가”라는 정보를 쓰는 데서 나왔다.</li>
 <li><strong>“잔차가 작을수록 이득이 크다”는 예상은 틀렸다.</strong> 이득은 성분이 여러 약효군에 걸친 약효군과, 성분의 공개 상태가 바뀐 약효군에 몰려 있다. 둘 다 없는 약효군에서는 이득이 보이지 않았다.</li>
 <li><strong>성분이 461개로 많아져도 LightGBM은 ARIMAX를 이기지 못했다.</strong></li>
-<li>운영에는 “칸마다 ARIMAX로 예측한 뒤 합을 맞춘 값”을 쓴다. 예측구간은 맞추기 전 구간을 쓴다.</li>
+<li>운영에는 “계열마다 ARIMAX로 예측한 뒤 합을 맞춘 값”을 쓴다. 예측구간은 정합 전 구간을 쓴다.</li>
 </ul>
 </section>
 <section id="합을-맞춘다는-것" class="level2">
@@ -323,9 +323,9 @@ document.addEventListener("DOMContentLoaded", function () {
 <blockquote class="blockquote">
 <p>약효군 공식 합계 = 늘 공개된 성분들의 사용량 + 잔차</p>
 </blockquote>
-<p>약효군 73개, 성분 461개, 잔차 73개로 모두 607개의 시계열(이 글에서는 “칸”)이 생긴다. 실제 값은 매달 이 등식을 정확히 만족한다.</p>
-<p>그런데 칸마다 따로 예측하면 예측값은 등식을 만족하지 않는다. 약효군 예측은 1,000인데 성분 예측과 잔차 예측을 더하면 1,050일 수 있다. 어느 쪽을 믿어야 할까.</p>
-<p><strong>정합</strong>은 예측값들이 등식을 만족하도록 고치는 일이다. 방법은 여러 가지다.</p>
+<p>약효군 73개, 성분 461개, 잔차 73개로 모두 607개의 시계열(계열)이 생긴다. 실제 값은 매달 이 등식을 정확히 만족한다.</p>
+<p>그런데 계열마다 따로 예측하면 예측값은 등식을 만족하지 않는다. 약효군 예측은 1,000인데 성분 예측과 잔차 예측을 더하면 1,050일 수 있다. 어느 쪽을 믿어야 할까.</p>
+<p><strong>정합(reconciliation)</strong>은 예측값들이 등식을 만족하도록 고치는 일이다. 방법은 여러 가지다.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -339,38 +339,38 @@ document.addEventListener("DOMContentLoaded", function () {
 </thead>
 <tbody>
 <tr class="odd">
-<td>그냥 더하기</td>
+<td>bottom-up</td>
 <td>성분 예측과 잔차 예측을 그대로 더해 약효군 예측으로 쓴다. 성분 예측은 바뀌지 않는다</td>
 </tr>
 <tr class="even">
-<td>오차 상관을 쓰는 맞추기</td>
-<td>학습 기간에 칸끼리 오차가 얼마나 함께 움직였는지 추정하고, 그 정보로 모든 칸을 함께 고친다</td>
+<td>MinT</td>
+<td>학습 기간에 계열끼리 오차가 얼마나 함께 움직였는지 추정하고, 그 정보로 모든 계열을 함께 고친다</td>
 </tr>
 </tbody>
 </table>
-<p><img src="images/p5_hierarchy.png" class="img-fluid" alt="왼쪽은 약효군 공식 합계 아래에 늘 공개된 성분 A, B, C와 잔차가 달린 나무 구조. 오른쪽은 가상의 예: 약효군 예측 1,000과 아래 칸 예측의 합 1,050이 맞춘 뒤 둘 다 1,015가 된다."></p>
-<p><em>그림 1. (가) 약효군 하나는 늘 공개된 성분들과 잔차 하나로 나뉜다. (나) 가상의 숫자로 본 맞추기. 따로 낸 두 예측이 어긋나면, 맞추기는 두 값을 하나로 고친다. 어느 쪽으로 얼마나 옮길지는 방법에 따라 다르다.</em></p>
-<p>두 번째 방법은 통계학자들이 정리한 MinT라는 방법이다. 칸이 607개라 오차가 함께 움직인 정도를 그대로 추정하면 값이 불안정해서, 추정값을 조금 보수적으로 줄여(수축) 썼다. 이 글에서 “정합”이라고만 쓰면 이 방법이다. 방법의 배경은 <a href="../../../ko/notes/papers/2026-11-14-forecast-reconciliation-review.html">예측 정합 리뷰 논문 정리</a>와 <a href="../../../ko/notes/papers/2026-11-16-wickramasuriya-2019-mint.html">MinT 논문 정리</a>에 있다.</p>
+<p><img src="images/p5_hierarchy.png" class="img-fluid" alt="왼쪽은 약효군 공식 합계 아래에 늘 공개된 성분 A, B, C와 잔차가 달린 나무 구조. 오른쪽은 가상의 예: 약효군 예측 1,000과 아래 계열 예측의 합 1,050이 정합 후 둘 다 1,015가 된다."></p>
+<p><em>그림 1. (가) 약효군 하나는 늘 공개된 성분들과 잔차 하나로 나뉜다. (나) 가상의 숫자로 본 정합. 따로 낸 두 예측이 어긋나면, 정합은 두 값을 하나로 고친다. 어느 쪽으로 얼마나 옮길지는 방법에 따라 다르다.</em></p>
+<p>MinT는 계열이 607개라 오차가 함께 움직인 정도(공분산)를 그대로 추정하면 값이 불안정해서, 공분산의 비대각 값(서로 다른 계열 사이의 공분산)을 0 쪽으로 당겨 안정시킨 MinT(Shrink)를 썼다. 이 글에서 “정합”이라고만 쓰면 MinT(Shrink)를 쓴 정합이다. 방법의 배경은 <a href="../../../ko/notes/papers/2026-11-14-forecast-reconciliation-review.html">예측 정합 리뷰 논문 정리</a>와 <a href="../../../ko/notes/papers/2026-11-16-wickramasuriya-2019-mint.html">MinT 논문 정리</a>에 있다.</p>
 <p>실행 전에 세 가지를 예상했다.</p>
 <ol type="1">
 <li>정합하면 약효군 예측과 성분 예측이 모두 좋아진다.</li>
 <li>잔차 비율이 낮을수록(공개된 성분이 많을수록) 이득이 크다.</li>
-<li>성분이 461개로 많으니, 여러 성분을 함께 학습하는 LightGBM이 ARIMAX만큼 잘한다.</li>
+<li>성분이 461개로 많으니, 여러 성분을 한 모델로 학습하는 global model인 LightGBM이 ARIMAX만큼 잘한다.</li>
 </ol>
 </section>
 <section id="실험-방법" class="level2">
 <h2 class="anchored" data-anchor-id="실험-방법">2. 실험 방법</h2>
 <ul>
-<li><strong>기본 예측</strong>: 607개 칸마다 ARIMAX(그 달 근무일수를 넣은 시계열 모델)를 따로 맞췄다. 3부에서 약효군 예측에 가장 나았던 모델이다.</li>
-<li><strong>비교</strong>: 정합 없음, 그냥 더하기, 정합(MinT 수축) 세 가지를 비교했다. 성분 수준에서는 ETS, 근무일수 보정 ETS, LightGBM, LightGBM과 근무일수 보정 ETS를 반씩 섞은 것도 비교했다.</li>
+<li><strong>기본 예측</strong>: 607개 계열마다 ARIMAX(그 달 근무일수를 넣은 시계열 모델)를 따로 맞췄다. 3부에서 약효군 예측에 가장 나았던 모델이다.</li>
+<li><strong>비교</strong>: 정합 없음, bottom-up, 정합(MinT(Shrink)) 세 가지를 비교했다. 성분 수준에서는 ETS, 근무일수 보정 ETS, LightGBM, LightGBM과 근무일수 보정 ETS를 반씩 섞은 것도 비교했다.</li>
 <li><strong>분할</strong>: 3부와 같다. 2018년 1월부터 학습하고, 예측 시점을 한 달씩 옮기며 1~3개월 뒤를 예측했다. 검증 12회(예측 대상 2023.01~2024.02)로 방법을 고르고, 시험 20회(2024.03~2025.12)로 한 번만 평가했다.</li>
 <li><strong>판정</strong>: 오차는 RMSSE로 쟀다. 1이면 “지난달 값을 그대로 쓰는 예측”과 같은 크기의 오차다. 약효군마다 두 방법의 차이를 구하고, 그 중앙값의 95% 신뢰구간이 0을 포함하지 않으면 “차이가 있다”고 본다. 성분 수준 신뢰구간은 같은 약효군에 속한 성분을 함께 다시 뽑아 구했다.</li>
 </ul>
 </section>
 <section id="결과-두-수준-모두-좋아졌다" class="level2">
 <h2 class="anchored" data-anchor-id="결과-두-수준-모두-좋아졌다">3. 결과: 두 수준 모두 좋아졌다</h2>
-<p><img src="images/p5_reconcile.png" class="img-fluid" alt="정합 방법별 오차 변화 막대그래프. 약효군, 성분, 잔차 세 수준에서 검증과 시험 기간 모두 정합(MinT 수축)이 오차를 줄였다."></p>
-<p><em>그림 2. 맞추기 전(칸마다 ARIMAX) 대비 오차가 몇 % 바뀌었나. 0보다 아래면 맞춘 뒤가 낫다. 그냥 더하기는 성분과 잔차 예측을 바꾸지 않는다. 빗금 막대는 단일 소속 약효군 28개만 따로 맞춘 결과다.</em></p>
+<p><img src="images/p5_reconcile.png" class="img-fluid" alt="정합 방법별 오차 변화 막대그래프. 약효군, 성분, 잔차 세 수준에서 검증과 시험 기간 모두 정합(MinT(Shrink))이 오차를 줄였다."></p>
+<p><em>그림 2. 정합 전(계열마다 ARIMAX) 대비 오차가 몇 % 바뀌었나. 0보다 아래면 정합 후가 낫다. bottom-up는 성분과 잔차 예측을 바꾸지 않는다. 빗금 막대는 단일 소속 약효군 28개만 따로 맞춘 결과다.</em></p>
 <p>시험 기간, 평균 RMSSE</p>
 <table class="caption-top table">
 <colgroup>
@@ -386,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <th>약효군 (73개)</th>
 <th>성분 (461개)</th>
 <th>잔차 (73개)</th>
-<th>맞춘 뒤가 나은 비율 (약효군 / 성분)</th>
+<th>정합 후가 나은 비율 (약효군 / 성분)</th>
 </tr>
 </thead>
 <tbody>
@@ -398,14 +398,14 @@ document.addEventListener("DOMContentLoaded", function () {
 <td>—</td>
 </tr>
 <tr class="even">
-<td>그냥 더하기</td>
+<td>bottom-up</td>
 <td>0.666 (−1.6%)</td>
 <td>변하지 않음</td>
 <td>변하지 않음</td>
 <td>56% / —</td>
 </tr>
 <tr class="odd">
-<td><strong>정합 (MinT 수축)</strong></td>
+<td><strong>정합 (MinT(Shrink))</strong></td>
 <td><strong>0.642 (−5.1%)</strong></td>
 <td><strong>0.684 (−3.2%)</strong></td>
 <td><strong>0.818 (−0.8%)</strong></td>
@@ -413,19 +413,19 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p>이 표에서 볼 것: 정합은 세 수준 모두 오차를 줄였다. 약효군과 성분 모두 3개 중 2개에서 나아졌다. 그냥 더하기의 −1.6%는 신뢰구간이 0을 포함해 정합 없음과 가를 수 없다.</p>
+<p>이 표에서 볼 것: 정합은 세 수준 모두 오차를 줄였다. 약효군과 성분 모두 3개 중 2개에서 나아졌다. bottom-up의 −1.6%는 신뢰구간이 0을 포함해 정합 없음과 통계적으로 유의한 차이가 없다.</p>
 <ul>
 <li><strong>검증 기간에도 같은 방향이었다.</strong> 약효군 7.3%, 성분 7.2% 줄었다.</li>
 <li><strong>3부의 어떤 약효군 모델보다도 낫다.</strong> 같은 73개 약효군에서 3부의 ARIMAX는 0.676이다. 정합한 쪽(0.642)이 확실히 낫다(차이 중앙값 0.032, 신뢰구간 0.020~0.048).</li>
 </ul>
-<p><strong>어떤 정합이 왜 나은가 (사후 분석).</strong> <a href="../../../ko/notes/papers/2026-11-14-forecast-reconciliation-review.html">예측 정합 리뷰 논문</a>은 계열이 짧으면 오차 상관을 추정하지 않는 단순한 맞추기가 MinT만큼 잘 맞기도 한다고 정리한다. 이 연재의 학습 기간도 60~93개월로 짧아서, 오차 상관을 쓰지 않는 단순한 맞추기 세 가지도 비교해 봤다. 칸마다 같은 무게를 주는 방법, 하위 칸 수만큼 무게를 주는 방법, 칸마다 오차 크기만큼 무게를 주는 방법이다. 약효군 오차를 1.7~3.1% 줄였지만 MinT 수축(5.1%)보다 확실히 작았다. 성분 수준에서는 이득이 없거나 오히려 크게 나빠졌다. 합을 맞추는 것 자체보다 <strong>오차가 함께 움직인 정보</strong>가 이득의 원천이다.</p>
-<p><strong>예측구간은 맞추기 전 것을 쓴다.</strong> “실제 값이 80% 확률로 들어올 범위”(80% 예측구간)가 실제로 80%를 담는지 봤다.</p>
+<p><strong>어떤 정합이 왜 나은가 (사후 분석).</strong> <a href="../../../ko/notes/papers/2026-11-14-forecast-reconciliation-review.html">예측 정합 리뷰 논문</a>은 계열이 짧으면 오차 상관을 추정하지 않는 단순한 정합이 MinT만큼 잘 맞기도 한다고 정리한다. 이 연재의 학습 기간도 60~93개월로 짧아서, 오차 상관을 쓰지 않는 단순한 정합 세 가지도 비교해 봤다. 계열마다 같은 무게를 주는 OLS, 하위 계열 수만큼 무게를 주는 WLS(structural scaling), 계열마다 오차 크기만큼 무게를 주는 WLS(variance scaling)다. 약효군 오차를 1.7~3.1% 줄였지만 MinT(Shrink)(5.1%)보다 확실히 작았다. 성분 수준에서는 이득이 없거나 오히려 크게 나빠졌다. 합을 맞추는 것 자체보다 <strong>오차가 함께 움직인 정보</strong>가 이득의 원천이다.</p>
+<p><strong>예측구간은 정합 전 것을 쓴다.</strong> “실제 값이 80% 확률로 들어올 범위”(80% 예측구간)가 실제로 80%를 담는지 봤다.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>수준</th>
-<th>맞추기 전 ARIMAX 구간</th>
-<th>맞춘 뒤 새로 계산한 구간</th>
+<th>정합 전 ARIMAX 구간</th>
+<th>정합 후 새로 계산한 구간</th>
 </tr>
 </thead>
 <tbody>
@@ -446,13 +446,13 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p>이 표에서 볼 것: 맞춘 뒤 구간은 너무 좁다. 맞춘 뒤 구간은 “학습 기간처럼 칸끼리 오차가 함께 움직인다”고 가정하는데, 시험 기간에는 의료 공백처럼 여러 약효군이 함께 흔들리는 충격이 있어 이 가정이 맞지 않았다.</p>
+<p>이 표에서 볼 것: 정합 후 구간은 너무 좁다. 정합 후 구간은 “학습 기간처럼 계열끼리 오차가 함께 움직인다”고 가정하는데, 시험 기간에는 의료 공백처럼 여러 약효군이 함께 흔들리는 충격이 있어 이 가정이 맞지 않았다.</p>
 </section>
 <section id="이득은-어디서-생겼나" class="level2">
 <h2 class="anchored" data-anchor-id="이득은-어디서-생겼나">4. 이득은 어디서 생겼나</h2>
-<p>두 번째 예상은 “잔차 비율이 낮을수록 이득이 크다”였다. 공개된 성분이 많을수록 아래쪽 정보가 많으니 맞추기의 덕을 더 볼 것이라는 생각이었다.</p>
+<p>두 번째 예상은 “잔차 비율이 낮을수록 이득이 크다”였다. 공개된 성분이 많을수록 아래쪽 정보가 많으니 정합의 덕을 더 볼 것이라는 생각이었다.</p>
 <p><img src="images/p5_where_gain.png" class="img-fluid" alt="왼쪽은 약효군별 잔차 비율과 정합 이득의 산점도로 뚜렷한 기울기가 없다. 오른쪽은 묶음별 이득 중앙값과 신뢰구간으로, 다중 소속과 공개 상태 변화 있음 묶음만 0보다 확실히 아래에 있다."></p>
-<p><em>그림 3. (가) 점 하나가 약효군 하나다. 가로는 잔차 비율, 세로는 맞춘 뒤 오차가 몇 % 바뀌었나(아래가 좋음). 점들이 가로 방향으로 기울어 있지 않다. 세로축 밖의 두 점은 맞추기 전 오차가 매우 작아 비율이 크게 나온 약효군이다. (나) 묶음별 이득의 중앙값과 95% 신뢰구간. 주황이 0을 포함하지 않는 묶음이다.</em></p>
+<p><em>그림 3. (가) 점 하나가 약효군 하나다. 가로는 잔차 비율, 세로는 정합 후 오차가 몇 % 바뀌었나(아래가 좋음). 점들이 가로 방향으로 기울어 있지 않다. 세로축 밖의 두 점은 정합 전 오차가 매우 작아 비율이 크게 나온 약효군이다. (나) 묶음별 이득의 중앙값과 95% 신뢰구간. 주황이 0을 포함하지 않는 묶음이다.</em></p>
 <ul>
 <li><strong>잔차 비율과 이득은 관계가 없다.</strong> 순위 상관이 −0.05다. 예상은 틀렸다.</li>
 <li><strong>이득은 두 종류의 약효군에서 뚜렷하다.</strong> 성분이 여러 약효군에 걸친 다중 소속 약효군(45개)과, 시험 기간에 소속 성분 중 하나라도 공개 상태가 바뀐 약효군(34개)이다.</li>
@@ -471,7 +471,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <th>성분 소속</th>
 <th>공개 상태 변화</th>
 <th>약효군 수</th>
-<th>맞춘 뒤가 나은 비율</th>
+<th>정합 후가 나은 비율</th>
 <th>오차 변화 (중앙값)</th>
 </tr>
 </thead>
@@ -510,10 +510,10 @@ document.addEventListener("DOMContentLoaded", function () {
 <p><strong>이렇게 읽었다(가설).</strong> 정합이 약효군 수요 예측을 전반적으로 낫게 했다면, 어긋남이 없는 약효군에서도 이득이 보였어야 한다. 그렇지 않으므로 정합은 <strong>계층 사이의 어긋남을 바로잡는 장치</strong>에 가깝다.</p>
 <ul>
 <li><strong>다중 소속 약효군</strong>에는 2부에서 본 연결 어긋남이 잔차에 섞여 있다. 정합이 이 어긋남을 메웠다면, 이득의 일부는 수요 예측이 나아진 것이 아니라 연결 어긋남을 보정한 것이다.</li>
-<li><strong>공개 상태가 바뀐 약효군</strong>은 복제약 진입 같은 시장 변화가 있었던 곳이다. 그런 약효군에서 약효군 예측과 아래 칸 예측이 크게 어긋나 고칠 여지가 컸을 수 있다.</li>
-<li>실제로 이 약효군들에서는 학습 기간에 성분 칸과 잔차 칸의 오차가 더 강하게 함께 움직였다(상관 중앙값 0.59~0.60, 둘 다 없는 약효군은 0.21~0.26). MinT는 바로 이 상관을 써서 고친다.</li>
+<li><strong>공개 상태가 바뀐 약효군</strong>은 복제약 진입 같은 시장 변화가 있었던 곳이다. 그런 약효군에서 약효군 예측과 아래 계열 예측이 크게 어긋나 고칠 여지가 컸을 수 있다.</li>
+<li>실제로 이 약효군들에서는 학습 기간에 성분 계열과 잔차 계열의 오차가 더 강하게 함께 움직였다(상관 중앙값 0.59~0.60, 둘 다 없는 약효군은 0.21~0.26). MinT는 바로 이 상관을 써서 고친다.</li>
 </ul>
-<p>설계할 때는 반대로 예상했다. 잔차 안의 성분이 공개 상태를 바꾸면 잔차 예측이 어려워져 정합이 오히려 해로울 것이라고 봤다. 이 실험의 잔차는 “공식 합계 − 늘 공개된 성분”이라 공개 상태가 바뀌어도 사용량이 칸 사이를 오가지 않는다. 그래서 해가 생기지 않았던 것으로 보인다.</p>
+<p>설계할 때는 반대로 예상했다. 잔차 안의 성분이 공개 상태를 바꾸면 잔차 예측이 어려워져 정합이 오히려 해로울 것이라고 봤다. 이 실험의 잔차는 “공식 합계 − 늘 공개된 성분”이라 공개 상태가 바뀌어도 사용량이 계열 사이를 오가지 않는다. 그래서 해가 생기지 않았던 것으로 보인다.</p>
 <p>손해를 본 묶음은 없었으므로 정합을 기본으로 쓰는 데 문제는 없다. 다만 기대할 효과는 “모든 약효군의 개선”이 아니라 “어긋남이 있는 약효군의 개선”이다.</p>
 </section>
 <section id="성분이-많아지면-lightgbm이-통할까" class="level2">
@@ -580,23 +580,23 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p>이 표에서 볼 것: LightGBM은 ARIMAX보다 오차가 16% 크다. 근무일수 보정 ETS와 반씩 섞으면 평균은 조금 낮아지지만, ARIMAX보다 나은 성분이 절반이라 가를 수 없다. 섞은 쪽의 구간은 너무 넓다(89%).</p>
+<p>이 표에서 볼 것: LightGBM은 ARIMAX보다 오차가 16% 크다. 근무일수 보정 ETS와 반씩 섞으면 평균은 조금 낮아지지만, ARIMAX보다 나은 성분이 절반이고 통계적으로 유의한 차이가 없다. 섞은 쪽의 구간은 너무 넓다(89%).</p>
 <ul>
 <li>섞은 모델이 ARIMAX에 다가선 이유는 두 모델이 틀리는 방향이 달라서다. 두 모델의 오차 상관은 중앙값 0.16으로 낮아, 섞으면 오차가 서로 상쇄된다.</li>
-<li>LightGBM은 3부 설정을 그대로 썼다(설정 조정 없음). 그래서 “함께 학습하는 모델은 안 된다”가 아니라 “이 설정의 LightGBM은 ARIMAX보다 나쁘다”로 읽는다.</li>
+<li>LightGBM은 3부 설정을 그대로 썼다(설정 조정 없음). 그래서 “global model은 안 된다”가 아니라 “이 설정의 LightGBM은 ARIMAX보다 나쁘다”로 읽는다.</li>
 </ul>
 </section>
 <section id="운영에서는" class="level2">
 <h2 class="anchored" data-anchor-id="운영에서는">6. 운영에서는</h2>
 <ul>
-<li><strong>약효군과 성분의 예측값</strong>: 칸마다 ARIMAX로 예측한 뒤 정합(MinT 수축)한 값을 쓴다.</li>
-<li><strong>80% 예측구간</strong>: 맞추기 전 ARIMAX 구간을 쓴다. 구간의 중심(맞추기 전 예측)과 예측값(맞춘 뒤)이 조금 어긋난다는 점은 감안한다.</li>
+<li><strong>약효군과 성분의 예측값</strong>: 계열마다 ARIMAX로 예측한 뒤 정합(MinT(Shrink))한 값을 쓴다.</li>
+<li><strong>80% 예측구간</strong>: 정합 전 ARIMAX 구간을 쓴다. 구간의 중심(정합 전 예측)과 예측값(정합 후)이 조금 어긋난다는 점은 감안한다.</li>
 </ul>
 </section>
 <section id="이-글의-한계" class="level2">
 <h2 class="anchored" data-anchor-id="이-글의-한계">7. 이 글의 한계</h2>
 <ul>
-<li><strong>이득이 몰린 곳이 연결 어긋남과 겹친다.</strong> 이득의 일부는 수요 예측의 개선이 아니라 연결 어긋남의 보정일 수 있다. 단일 소속 28개만 따로 맞추면 세 수준 모두 맞추기 전과 가를 수 없다(평균은 약효군 3.4%, 성분 1.4% 낮음).</li>
+<li><strong>이득이 몰린 곳이 연결 어긋남과 겹친다.</strong> 이득의 일부는 수요 예측의 개선이 아니라 연결 어긋남의 보정일 수 있다. 단일 소속 28개만 따로 맞추면 세 수준 모두 정합 전과 통계적으로 유의한 차이가 없다(평균은 약효군 3.4%, 성분 1.4% 낮음).</li>
 <li><strong>성분은 96개월 내내 공개된 461개뿐이다.</strong> 운영에서는 앞으로도 공개될지 모른다. 사용량이 가려지는 독과점 성분은 잔차 안에 들어가고, 성분별로는 예측하지 않는다.</li>
 <li><strong>시험 기간이 하나뿐이고, 22개월 중 19개월이 의료 공백 기간이다.</strong></li>
 <li><strong>다중 소속·공개 상태 변화와 함께 움직이는 다른 특성</strong>(예: 성분이 많은 큰 약효군)이 진짜 원인일 수도 있다. 운영 권고는 어느 쪽이든 같아 더 나누지 않았다.</li>

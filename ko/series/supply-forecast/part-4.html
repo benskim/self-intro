@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 호흡기·감염 계열에서는 어떤 모델도 잘 맞지 않았고, 근무일수도 거의 듣지 않았다. 예측 거리가 멀수록 오차가 커지지만 모델 순위는 같았다.">
+<meta name="description" content="3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 호흡기·감염 계열에서는 어떤 모델도 잘 맞지 않았고, 근무일수를 넣어도 오차가 거의 줄지 않았다. horizon(몇 개월 뒤를 예측하는지)이 길수록 오차가 커지지만 모델 순위는 같았다.">
 
 <title>어디서 빗나가나: 호흡기·감염 계열과 먼 달 예측 – Ben’s Notes</title>
 <style>
@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <h2 id="toc-title">목차</h2>
    
   <ul>
-  <li><a href="#한-쪽-요약" id="toc-한-쪽-요약" class="nav-link active" data-scroll-target="#한-쪽-요약">한 쪽 요약</a></li>
+  <li><a href="#요약" id="toc-요약" class="nav-link active" data-scroll-target="#요약">요약</a></li>
   <li><a href="#미리-정해-둔-약효군-묶음" id="toc-미리-정해-둔-약효군-묶음" class="nav-link" data-scroll-target="#미리-정해-둔-약효군-묶음">1. 미리 정해 둔 약효군 묶음</a></li>
   <li><a href="#코로나-시기는-어떻게-보였나" id="toc-코로나-시기는-어떻게-보였나" class="nav-link" data-scroll-target="#코로나-시기는-어떻게-보였나">2. 코로나 시기는 어떻게 보였나</a></li>
   <li><a href="#결과-1-호흡기감염-계열은-모든-모델이-어렵다" id="toc-결과-1-호흡기감염-계열은-모든-모델이-어렵다" class="nav-link" data-scroll-target="#결과-1-호흡기감염-계열은-모든-모델이-어렵다">3. 결과 1: 호흡기·감염 계열은 모든 모델이 어렵다</a></li>
@@ -229,7 +229,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <div>
   <div class="description">
-    3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 호흡기·감염 계열에서는 어떤 모델도 잘 맞지 않았고, 근무일수도 거의 듣지 않았다. 예측 거리가 멀수록 오차가 커지지만 모델 순위는 같았다.
+    3부에서 가장 나았던 ARIMAX도 빗나가는 곳이 있다. 호흡기·감염 계열에서는 어떤 모델도 잘 맞지 않았고, 근무일수를 넣어도 오차가 거의 줄지 않았다. horizon(몇 개월 뒤를 예측하는지)이 길수록 오차가 커지지만 모델 순위는 같았다.
   </div>
 </div>
 
@@ -291,7 +291,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <div class="leaflet-row">
 <p><span class="k">답</span></p>
 <div class="v">
-<p>호흡기·감염 계열 13개는 모든 모델이 어렵고, 근무일수도 거의 듣지 않는다. 3개월 뒤 예측은 1개월 뒤보다 오차가 약 36% 크지만, 어느 거리에서나 ARIMAX가 가장 낫다.</p>
+<p>호흡기·감염 계열 13개는 모든 모델이 어렵고, 근무일수를 넣어도 오차가 거의 줄지 않는다. 3개월 뒤 예측은 1개월 뒤보다 오차가 약 36% 크지만, 어느 horizon에서나 ARIMAX가 가장 낫다.</p>
 </div>
 </div>
 <div class="leaflet-row">
@@ -307,12 +307,12 @@ document.addEventListener("DOMContentLoaded", function () {
 </div>
 </div>
 </div>
-<section id="한-쪽-요약" class="level2">
-<h2 class="anchored" data-anchor-id="한-쪽-요약">한 쪽 요약</h2>
+<section id="요약" class="level2">
+<h2 class="anchored" data-anchor-id="요약">요약</h2>
 <ul>
 <li><strong>호흡기·감염 계열 13개는 어떤 모델로도 잘 맞지 않는다.</strong> ARIMAX도 오차가 0.89로, 지난달 값 그대로 쓰는 예측과 크게 다르지 않다. ETS를 이긴 약효군이 13개 중 5개뿐이다.</li>
-<li><strong>근무일수도 호흡기·감염 계열에는 거의 듣지 않는다.</strong> 다른 약효군에서는 오차가 25% 줄었지만, 이 계열에서는 2%다.</li>
-<li><strong>예측 거리가 멀수록 오차가 커진다.</strong> ARIMAX 기준 1개월 뒤 0.55, 3개월 뒤 0.75다. 하지만 어느 거리에서나 ARIMAX가 가장 낫다.</li>
+<li><strong>근무일수도 호흡기·감염 계열의 오차는 거의 줄이지 못한다.</strong> 다른 약효군에서는 오차가 25% 줄었지만, 이 계열에서는 2%다.</li>
+<li><strong>horizon(몇 개월 뒤를 예측하는지)이 길수록 오차가 커진다.</strong> ARIMAX 기준 1개월 뒤 0.55, 3개월 뒤 0.75다. 하지만 어느 horizon에서나 ARIMAX가 가장 낫다.</li>
 <li><strong>모델 비교의 평균은 한두 약효군의 이상한 달에 크게 흔들린다.</strong> LightGBM이 ETS를 가장 크게 이긴 약효군은 모델이 나아서가 아니라 과거의 이상한 한 달 때문이었다.</li>
 </ul>
 </section>
@@ -337,7 +337,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <tbody>
 <tr class="odd">
 <td>호흡기·감염</td>
-<td>해열·진통·소염제(114), 항히스타민제(141), 진해거담제(222), 기타 호흡기관용약(229), 항생물질 등 병원 미생물에 듣는 약(61X)</td>
+<td>해열·진통·소염제(114), 항히스타민제(141), 진해거담제(222), 기타 호흡기관용약(229), 항생물질 등 병원성 미생물에 작용하는 약(61X)</td>
 <td>13</td>
 <td>감염병 유행에 따라 크게 흔들린다</td>
 </tr>
@@ -446,7 +446,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>이 표에서 볼 것: 호흡기·감염 계열은 모델을 바꿔도, 근무일수를 넣어도 오차가 0.9 안팎에 머문다. 만성질환에서는 근무일수가 오차를 절반으로 줄였다.</p>
 <ul>
 <li><strong>호흡기·감염 계열에서 ARIMAX가 ETS를 이긴 약효군은 13개 중 5개다.</strong> LightGBM도 5개다. 평균으로는 ARIMAX가 낮지만, 약효군별로는 어느 모델도 확실히 낫지 않다.</li>
-<li><strong>근무일수가 이 계열에 듣지 않는 이유</strong>는 짐작할 수 있다. 감기약과 항생제 처방은 병원 문을 여는 날보다 유행의 시기와 크기에 따라 움직인다. 근무일수 효과가 유행의 변동에 묻힌다.</li>
+<li><strong>근무일수가 이 계열의 오차를 줄이지 못하는 이유</strong>는 짐작할 수 있다. 감기약과 항생제 처방은 병원 문을 여는 날보다 유행의 시기와 크기에 따라 움직인다. 근무일수 효과가 유행의 변동에 묻힌다.</li>
 <li><strong>만성질환은 근무일수의 효과가 가장 크다.</strong> 매달 처방을 받으러 오는 환자가 대부분이라, 병원이 문을 연 날만큼 처방이 나간다. 다만 4개뿐이다.</li>
 </ul>
 <p><strong>왜 이 계열이 어려운지는 확인하지 않았다.</strong> 두 가지를 의심한다.</p>
@@ -461,12 +461,12 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>LightGBM과 ETS를 약효군별로 비교하면 LightGBM이 107개 중 66%에서 낫다(난수 시드 하나 기준). 그런데 두 모델의 오차 비율이 가장 크게 벌어진 약효군을 보면 조심해야 할 점이 보인다.</p>
 <p><strong>LightGBM이 가장 크게 이긴 곳: 247 난포·황체호르몬제.</strong> LightGBM의 오차가 ETS의 20분의 1이다. 이유는 모델의 실력이 아니라 2021년 4월 한 달이다. 그 달 사용량이 평소의 약 6배였다. ETS는 계절성을 잡는 모델이라 이 한 달을 “4월에는 늘 많다”로 배웠다. 그 결과 2024년과 2025년 4월에 평소의 3배쯤 되는 값을 예측했고, 4월 오차가 다른 달의 20~150배였다. LightGBM과 ARIMAX는 이 함정에 빠지지 않았다.</p>
 <p><strong>LightGBM이 가장 크게 진 곳: 141 항히스타민제.</strong> 호흡기·감염 계열이다. LightGBM의 오차가 ETS의 1.7배다. 2024년과 2025년 모두 4~6월에 실제보다 21~23% 높게 예측했다. ETS도 같은 시기에 높게 예측했지만 그 폭이 절반(약 11%)이었다.</p>
-<p>이런 약효군 한두 개가 평균을 크게 움직인다. 그래서 3부와 이 글은 평균 하나로 판정하지 않고, 약효군별 차이의 중앙값과 승률을 함께 봤다(3-1부 5절). 이상한 달이 있었던 약효군 세 개(247, 244, 그리고 2017년 1월 값이 튀었던 235)를 빼고 104개로 다시 봐도 ARIMAX의 평균이 가장 낮았다(0.667). 가장 가까운 반씩 섞기(0.677)와의 차이는 신뢰구간 하한이 0에 닿아 가를 수 없었고, 그때는 단순한 ARIMAX를 쓰므로 결론은 같다.</p>
+<p>이런 약효군 한두 개가 평균을 크게 움직인다. 그래서 3부와 이 글은 평균 하나로 판정하지 않고, 약효군별 차이의 중앙값과 승률을 함께 봤다(3-1부 5절). 이상한 달이 있었던 약효군 세 개(247, 244, 그리고 2017년 1월 값이 튀었던 235)를 빼고 104개로 다시 봐도 ARIMAX의 평균이 가장 낮았다(0.667). 가장 가까운 반씩 섞기(0.677)와의 차이는 신뢰구간 하한이 0에 닿아 통계적으로 유의한 차이가 없었고, 그때는 단순한 ARIMAX를 쓰므로 결론은 같다.</p>
 </section>
 <section id="결과-3-먼-달일수록-오차가-커지지만-순위는-같다" class="level2">
 <h2 class="anchored" data-anchor-id="결과-3-먼-달일수록-오차가-커지지만-순위는-같다">5. 결과 3: 먼 달일수록 오차가 커지지만 순위는 같다</h2>
-<p><img src="images/p4_by_horizon.png" class="img-fluid" alt="예측 거리별 오차와 80% 구간 적중률. 모든 모델의 오차가 1개월 뒤에서 3개월 뒤로 갈수록 커지고, ARIMAX가 세 거리 모두 가장 낮다. ARIMAX 구간 적중률은 78~81%."></p>
-<p><em>그림 2. 1·2·3개월 뒤 예측을 따로 평가한 오차(왼쪽)와 80% 예측구간에 실제 값이 든 비율(오른쪽). 시험 기간이다. 모델은 거리마다 따로 학습하지 않았다. 1개월 뒤 예측을 다시 입력으로 넣어 2·3개월 뒤를 예측했다.</em></p>
+<p><img src="images/p4_by_horizon.png" class="img-fluid" alt="horizon별 오차와 80% 구간 적중률. 모든 모델의 오차가 1개월 뒤에서 3개월 뒤로 갈수록 커지고, ARIMAX가 세 horizon 모두 가장 낮다. ARIMAX 구간 적중률은 78~81%."></p>
+<p><em>그림 2. 1·2·3개월 뒤 예측을 따로 평가한 오차(왼쪽)와 80% 예측구간에 실제 값이 든 비율(오른쪽). 시험 기간이다. 모델은 horizon마다 따로 학습하지 않았다. 1개월 뒤 예측을 다시 입력으로 넣어 2·3개월 뒤를 예측했다.</em></p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -500,7 +500,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <td>89% / 90% / 90%</td>
 </tr>
 <tr class="odd">
-<td>한 식 선형 모델 (3-2부 4절)</td>
+<td>선형 global model (3-2부 4절)</td>
 <td>0.674</td>
 <td>0.797</td>
 <td>0.887</td>
@@ -522,10 +522,10 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p>이 표에서 볼 것: 모든 모델의 오차가 거리에 따라 커지지만, 순서는 세 거리 모두 같다. ARIMAX의 3개월 뒤 오차(0.745)가 LightGBM의 1개월 뒤 오차(0.724)와 비슷하다.</p>
+<p>이 표에서 볼 것: 모든 모델의 오차가 horizon에 따라 커지지만, 순서는 세 horizon 모두 같다. ARIMAX의 3개월 뒤 오차(0.745)가 LightGBM의 1개월 뒤 오차(0.724)와 비슷하다.</p>
 <ul>
 <li><strong>ARIMAX의 오차는 1개월 뒤에서 3개월 뒤로 가며 36% 커진다.</strong> 1개월 뒤 예측을 다시 입력으로 넣으므로, 앞 달의 오차가 뒤로 쌓인다.</li>
-<li><strong>ARIMAX의 구간은 세 거리 모두 80% 근처다.</strong> 거리가 멀수록 구간도 넓어져 적중률이 유지된다. 반씩 섞은 쪽은 모든 거리에서 너무 넓다.</li>
+<li><strong>ARIMAX의 구간은 세 horizon 모두 80% 근처다.</strong> horizon이 길수록 구간도 넓어져 적중률이 유지된다. 반씩 섞은 쪽은 모든 horizon에서 너무 넓다.</li>
 <li>운영에서 3개월 뒤 예측을 쓴다면, 1개월 뒤보다 덜 믿을 만하다는 점을 구간 폭으로 함께 보여 주는 것이 좋다.</li>
 </ul>
 </section>

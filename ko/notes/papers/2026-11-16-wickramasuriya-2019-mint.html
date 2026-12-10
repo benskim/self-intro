@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 수축 추정(MinT Shrink)을 정리했다.">
+<meta name="description" content="계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다.">
 
 <title>Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합 – Ben’s Notes</title>
 <style>
@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -273,9 +273,9 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#기본-틀-y-sb" id="toc-기본-틀-y-sb" class="nav-link" data-scroll-target="#기본-틀-y-sb">2.1 기본 틀: y = S·b</a></li>
   <li><a href="#불편성-조건" id="toc-불편성-조건" class="nav-link" data-scroll-target="#불편성-조건">2.2 불편성 조건</a></li>
-  <li><a href="#lemma-1-조정-예측-오차의-분산" id="toc-lemma-1-조정-예측-오차의-분산" class="nav-link" data-scroll-target="#lemma-1-조정-예측-오차의-분산">2.3 Lemma 1: 조정 예측 오차의 분산</a></li>
+  <li><a href="#lemma-1-정합-예측-오차의-분산" id="toc-lemma-1-정합-예측-오차의-분산" class="nav-link" data-scroll-target="#lemma-1-정합-예측-오차의-분산">2.3 Lemma 1: 정합 예측 오차의 분산</a></li>
   <li><a href="#theorem-1-mint-해" id="toc-theorem-1-mint-해" class="nav-link" data-scroll-target="#theorem-1-mint-해">2.4 Theorem 1: MinT 해</a></li>
-  <li><a href="#기본-예측보다-나빠지지-않는다" id="toc-기본-예측보다-나빠지지-않는다" class="nav-link" data-scroll-target="#기본-예측보다-나빠지지-않는다">2.5 “기본 예측보다 나빠지지 않는다”</a></li>
+  <li><a href="#base-forecast보다-나빠지지-않는다" id="toc-base-forecast보다-나빠지지-않는다" class="nav-link" data-scroll-target="#base-forecast보다-나빠지지-않는다">2.5 “base forecast보다 나빠지지 않는다”</a></li>
   <li><a href="#ols와-bu는-mint의-특수한-경우" id="toc-ols와-bu는-mint의-특수한-경우" class="nav-link" data-scroll-target="#ols와-bu는-mint의-특수한-경우">2.6 OLS와 BU는 MinT의 특수한 경우</a></li>
   </ul></li>
   <li><a href="#w_h를-어떻게-추정할까-다섯-가지-선택지" id="toc-w_h를-어떻게-추정할까-다섯-가지-선택지" class="nav-link" data-scroll-target="#w_h를-어떻게-추정할까-다섯-가지-선택지">3. <span class="math inline">\(W_{h}\)</span>를 어떻게 추정할까: 다섯 가지 선택지</a></li>
@@ -291,7 +291,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#데이터와-구조" id="toc-데이터와-구조" class="nav-link" data-scroll-target="#데이터와-구조">5.1 데이터와 구조</a></li>
   <li><a href="#평가-설계" id="toc-평가-설계" class="nav-link" data-scroll-target="#평가-설계">5.2 평가 설계</a></li>
-  <li><a href="#결과-표-8-발췌-112-평균-기본-대비-rmse-변화" id="toc-결과-표-8-발췌-112-평균-기본-대비-rmse-변화" class="nav-link" data-scroll-target="#결과-표-8-발췌-112-평균-기본-대비-rmse-변화">5.3 결과 (표 8 발췌, 1–12 평균, 기본 대비 RMSE 변화 %)</a></li>
+  <li><a href="#결과-표-8-발췌-112-평균-base-forecast-대비-rmse-변화" id="toc-결과-표-8-발췌-112-평균-base-forecast-대비-rmse-변화" class="nav-link" data-scroll-target="#결과-표-8-발췌-112-평균-base-forecast-대비-rmse-변화">5.3 결과 (표 8 발췌, 1–12 평균, base forecast 대비 RMSE 변화 %)</a></li>
   <li><a href="#왜-bu가-지는가-표-9" id="toc-왜-bu가-지는가-표-9" class="nav-link" data-scroll-target="#왜-bu가-지는가-표-9">5.4 왜 BU가 지는가: 표 9</a></li>
   </ul></li>
   <li><a href="#결론과-저자가-밝힌-한계" id="toc-결론과-저자가-밝힌-한계" class="nav-link" data-scroll-target="#결론과-저자가-밝힌-한계">6. 결론과 저자가 밝힌 한계</a></li>
@@ -313,7 +313,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 수축 추정(MinT Shrink)을 정리했다.
+    계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다.
   </div>
 </div>
 
@@ -340,10 +340,10 @@ window.Quarto = {
 <section id="한눈에-요약" class="level2">
 <h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
 <ul>
-<li><strong>문제</strong>: 계층·그룹 시계열(전체 → 지역 → 품목처럼 합산 관계가 있는 계열 묶음)에서 계열마다 따로 예측하면 합이 맞지 않는다(incoherent). 이를 맞추는 기존 방법(상향식 BU, 하향식 TD, OLS 조정)은 계열 사이의 <strong>오차 상관</strong>을 쓰지 못했다.</li>
-<li><strong>핵심 아이디어</strong>: 조정된 예측 오차의 분산 합(=공분산행렬의 trace)을 <strong>불편성 조건 아래에서 최소화</strong>하는 조정행렬 P를 구한다. 이것이 <strong>MinT</strong>(minimum trace)다.</li>
-<li><strong>해</strong>: <span class="math inline">\(P = (S'W_h^{-1}S)^{-1} S'W_h^{-1}\)</span>. 여기서 <span class="math inline">\(W_{h}\)</span>는 <em>기본(base) 예측 오차</em>의 공분산행렬이다. 기존 GLS 해와 모양은 같지만, GLS가 요구하던 식별 불가능한 행렬 대신 <strong>추정 가능한 <span class="math inline">\(W_{h}\)</span></strong>를 쓴다는 점이 핵심이다.</li>
-<li><strong><span class="math inline">\(W_{h}\)</span> 추정</strong>: OLS(항등행렬), WLS_v(잔차 분산 대각), WLS_s(구조 기반 대각), MinT(Sample)(표본공분산), <strong>MinT(Shrink)</strong>(표본공분산을 대각 쪽으로 수축) 다섯 가지를 비교한다.</li>
+<li><strong>문제</strong>: 계층·그룹 시계열(전체 → 지역 → 품목처럼 합산 관계가 있는 계열 묶음)에서 계열마다 따로 예측하면 합이 맞지 않는다(incoherent). 이를 맞추는 기존 방법(bottom-up BU, top-down TD, OLS 정합)은 계열 사이의 <strong>오차 상관</strong>을 쓰지 못했다.</li>
+<li><strong>핵심 아이디어</strong>: 정합(reconciliation)된 예측 오차의 분산 합(=공분산행렬의 trace)을 <strong>불편성 조건 아래에서 최소화</strong>하는 정합행렬 P를 구한다. 이것이 <strong>MinT</strong>(minimum trace)다.</li>
+<li><strong>해</strong>: <span class="math inline">\(P = (S'W_h^{-1}S)^{-1} S'W_h^{-1}\)</span>. 여기서 <span class="math inline">\(W_{h}\)</span>는 <em>base forecast 오차</em>의 공분산행렬이다. 기존 GLS 해와 모양은 같지만, GLS가 요구하던 식별 불가능한 행렬 대신 <strong>추정 가능한 <span class="math inline">\(W_{h}\)</span></strong>를 쓴다는 점이 핵심이다.</li>
+<li><strong><span class="math inline">\(W_{h}\)</span> 추정</strong>: OLS(항등행렬), WLS_v(잔차 분산 대각), WLS_s(구조 기반 대각), MinT(Sample)(표본공분산), <strong>MinT(Shrink)</strong>(표본공분산의 비대각을 0 쪽으로 당긴 shrinkage 추정) 다섯 가지를 비교한다.</li>
 <li><strong>결과</strong>: 5종의 시뮬레이션과 호주 국내관광 555계열 실증에서 <strong>MinT(Shrink)가 대체로 가장 정확</strong>했다. BU는 집계 수준에서 크게 손해를 봤고, 계열 길이가 계열 수보다 짧으면 MinT(Sample)는 아예 계산이 안 된다.</li>
 </ul>
 </section>
@@ -366,28 +366,28 @@ window.Quarto = {
 </thead>
 <tbody>
 <tr class="odd">
-<td>상향식(BU)</td>
+<td>bottom-up(BU)</td>
 <td>최하위 계열만 예측해서 더한다</td>
 <td>최하위는 잡음이 커서 계절성·추세를 놓친다</td>
 </tr>
 <tr class="even">
-<td>하향식(TD)</td>
+<td>top-down(TD)</td>
 <td>최상위만 예측하고 비율로 나눈다</td>
-<td>기본 예측이 불편이어도 각 수준에 <strong>편향</strong>이 생긴다</td>
+<td>base forecast가 불편이어도 각 수준에 <strong>편향</strong>이 생긴다</td>
 </tr>
 <tr class="odd">
-<td>최적결합(OLS)</td>
-<td>모든 수준을 예측한 뒤 회귀로 조정한다 (Hyndman 외 2011)</td>
+<td>optimal combination(OLS)</td>
+<td>모든 수준을 예측한 뒤 회귀로 정합한다 (Hyndman 외 2011)</td>
 <td>오차가 서로 독립이고 분산이 같다고 가정한다</td>
 </tr>
 </tbody>
 </table>
 <p>Hyndman 외(2011)는 원래 <strong>GLS</strong>(일반화 최소제곱) 해를 제안했지만, 그 안의 공분산행렬 <span class="math inline">\(\Sigma _{h}\)</span>를 실제로는 알 수 없어서 OLS로 대체했다. 이 논문은 바로 그 지점을 파고든다.</p>
 <ul>
-<li><span class="math inline">\(\Sigma _{h}\)</span>는 “기본 예측과 조정 예측의 차이(coherency error)”의 공분산인데, 이 행렬은 <strong>원리적으로 식별 불가능</strong>하다. 저자들은 (I − SP)가 멱등행렬이고 계수(rank)가 m − n이라 역행렬이 없으므로 <span class="math inline">\(\Sigma _{h}\)</span>를 복원할 수 없다는 것을 보인다.</li>
-<li>그리고 Hyndman 외(2011)가 <strong>두 종류의 오차를 혼동했다</strong>고 지적한다. 조정 예측의 <em>예측 오차</em> ẽ = y − ỹ와, 기본 예측의 <em>비정합 오차</em> ε̃ = ŷ − ỹ는 개념이 다르다.</li>
+<li><span class="math inline">\(\Sigma _{h}\)</span>는 “base forecast와 정합 예측의 차이(coherency error)”의 공분산인데, 이 행렬은 <strong>원리적으로 식별 불가능</strong>하다. 저자들은 (I − SP)가 멱등행렬이고 계수(rank)가 m − n이라 역행렬이 없으므로 <span class="math inline">\(\Sigma _{h}\)</span>를 복원할 수 없다는 것을 보인다.</li>
+<li>그리고 Hyndman 외(2011)가 <strong>두 종류의 오차를 혼동했다</strong>고 지적한다. 정합 예측의 <em>예측 오차</em> ẽ = y − ỹ와, base forecast의 <em>비정합 오차</em> ε̃ = ŷ − ỹ는 개념이 다르다.</li>
 </ul>
-<p>저자들의 접근은 문제를 “조정된 예측 오차의 분산 합을 최소로 하는 불편 추정량 찾기”로 다시 세우는 것이다. 이렇게 하면 해에 들어가는 행렬이 <strong>기본 예측 오차의 공분산 <span class="math inline">\(W_{h}\)</span></strong>가 되고, 이것은 잔차로 추정할 수 있다. 시간 방향의 계층(월→분기→연)을 다루는 temporal hierarchy 연구(Athanasopoulos 외 2017)도 관련 흐름으로 소개한다.</p>
+<p>저자들의 접근은 문제를 “정합된 예측 오차의 분산 합을 최소로 하는 불편 추정량 찾기”로 다시 세우는 것이다. 이렇게 하면 해에 들어가는 행렬이 <strong>base forecast 오차의 공분산 <span class="math inline">\(W_{h}\)</span></strong>가 되고, 이것은 잔차로 추정할 수 있다. 시간 방향의 계층(월→분기→연)을 다루는 temporal hierarchy 연구(Athanasopoulos 외 2017)도 관련 흐름으로 소개한다.</p>
 </section>
 <section id="표기법과-mint-정리" class="level2">
 <h2 class="anchored" data-anchor-id="표기법과-mint-정리">2. 표기법과 MinT 정리</h2>
@@ -398,32 +398,32 @@ window.Quarto = {
 <li>S: m × n <strong>합산행렬</strong>(summing matrix). 행 하나가 “어떤 최하위 계열들을 더하면 이 계열이 되는가”를 나타낸다.</li>
 <li>예: 전체 1개 → A, B 2개 → AA, AB, AC, BA, BB 5개인 트리라면 n = 5, m = 8이고, S는 맨 위 행 [1 1 1 1 1], 다음 두 행 [1 1 1 0 0]과 [0 0 0 1 1], 그 아래 5×5 항등행렬로 이루어진다.</li>
 </ul>
-<p>어떤 방법으로 만든 기본 예측 <span class="math inline">\(\hat y _{T}\)</span>(h)든, <strong>모든 선형 조정 방법</strong>은 다음 한 줄로 쓸 수 있다.</p>
+<p>어떤 방법으로 만든 base forecast <span class="math inline">\(\hat y _{T}\)</span>(h)든, <strong>모든 선형 정합 방법</strong>은 다음 한 줄로 쓸 수 있다.</p>
 <p><span class="math display">\[
 \tilde y_T(h) = S P \hat y_T(h)
 \]</span></p>
-<p>P(n × m)는 기본 예측을 최하위 예측으로 “투영”하고, S가 그걸 다시 위로 더한다. 그래서 결과는 <strong>구조상 반드시 합이 맞는다</strong>.</p>
+<p>P(n × m)는 base forecast를 최하위 예측으로 사영(projection)하고, S가 그걸 다시 위로 더한다. 그래서 결과는 <strong>구조상 반드시 합이 맞는다</strong>.</p>
 <ul>
-<li>BU: P = [0 | <span class="math inline">\(I_{n}\)</span>] — 최하위 기본 예측만 골라낸다.</li>
+<li>BU: P = [0 | <span class="math inline">\(I_{n}\)</span>] — 최하위 base forecast만 골라낸다.</li>
 <li>TD: P = [p | 0] — 최상위 예측을 비율 p로 나눠 준다.</li>
 </ul>
 </section>
 <section id="불편성-조건" class="level3">
 <h3 class="anchored" data-anchor-id="불편성-조건">2.2 불편성 조건</h3>
-<p>기본 예측이 불편(조건부 기댓값이 같음)하다고 하자. 이때 조정 예측도 불편하려면 <strong>SPS = S</strong>(동치로 PS = <span class="math inline">\(I_{n}\)</span>)이어야 한다. TD는 이 조건을 만족하지 못하므로 편향이 생긴다.</p>
+<p>base forecast가 불편(조건부 기댓값이 같음)하다고 하자. 이때 정합 예측도 불편하려면 <strong>SPS = S</strong>(동치로 PS = <span class="math inline">\(I_{n}\)</span>)이어야 한다. TD는 이 조건을 만족하지 못하므로 편향이 생긴다.</p>
 </section>
-<section id="lemma-1-조정-예측-오차의-분산" class="level3">
-<h3 class="anchored" data-anchor-id="lemma-1-조정-예측-오차의-분산">2.3 Lemma 1: 조정 예측 오차의 분산</h3>
+<section id="lemma-1-정합-예측-오차의-분산" class="level3">
+<h3 class="anchored" data-anchor-id="lemma-1-정합-예측-오차의-분산">2.3 Lemma 1: 정합 예측 오차의 분산</h3>
 <p>SPS = S인 어떤 P에 대해서도</p>
 <p><span class="math display">\[
 \operatorname{Var}[y_{t+h} - \tilde y_t(h)] = S P W_h P' S'
 \]</span></p>
-<p>이다. <span class="math inline">\(W_{h}\)</span>는 h단계 <strong>기본 예측 오차의 공분산</strong>이다. 증명은 간단하다: ẽ = ê + (I − SP)ŷ = SPê + (I − SP)y이고, y = Sb이므로 (I − SP)S = 0이 되어 ẽ = SPê가 남는다.</p>
-<p>이 식은 정규성을 가정하면 <strong>어떤 조정 방법이든 예측구간</strong>을 만드는 데 쓸 수 있다(단 <span class="math inline">\(W_{h}\)</span>의 좋은 추정이 필요하다).</p>
+<p>이다. <span class="math inline">\(W_{h}\)</span>는 h단계 <strong>base forecast 오차의 공분산</strong>이다. 증명은 간단하다: ẽ = ê + (I − SP)ŷ = SPê + (I − SP)y이고, y = Sb이므로 (I − SP)S = 0이 되어 ẽ = SPê가 남는다.</p>
+<p>이 식은 정규성을 가정하면 <strong>어떤 정합 방법이든 예측구간</strong>을 만드는 데 쓸 수 있다(단 <span class="math inline">\(W_{h}\)</span>의 좋은 추정이 필요하다).</p>
 </section>
 <section id="theorem-1-mint-해" class="level3">
 <h3 class="anchored" data-anchor-id="theorem-1-mint-해">2.4 Theorem 1: MinT 해</h3>
-<p>목표: SPS = S 조건에서 tr(S P <span class="math inline">\(W_{h}\)</span> P’ S’)를 최소화하는 P 찾기. 즉 <strong>모든 계열의 오차 분산 합이 가장 작은 선형 불편 조정</strong>이다. 해는</p>
+<p>목표: SPS = S 조건에서 tr(S P <span class="math inline">\(W_{h}\)</span> P’ S’)를 최소화하는 P 찾기. 즉 <strong>모든 계열의 오차 분산 합이 가장 작은 선형 불편 정합</strong>이다. 해는</p>
 <p><span class="math display">\[
 P = (S' W_h^{-1} S)^{-1} S' W_h^{-1}
 \]</span></p>
@@ -434,17 +434,17 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <p>여기서 S’ = [C’ <span class="math inline">\(I_{n}\)</span>], J = [0 | <span class="math inline">\(I_{n}\)</span>], U’ = [<span class="math inline">\(I_{q}\)</span> −C], q = m − n(집계 계열 수, 논문 표기로는 m 위에 별표). 원식은 n×n, m×m 역행렬이 필요하지만 동치식은 <strong>q×q 행렬 하나</strong>만 뒤집으면 된다. 대부분의 응용에서 q &lt; n이라 대규모 계층에서 훨씬 빠르다.</p>
 <p>증명의 뼈대: tr(S’S P W P’) ≥ <span class="math inline">\(\lambda _{min}\)</span>(S’S)·tr(P W P’) ≥ tr(P W P’)(S’S = C’C + I의 최소 고유값이 1 이상이므로)를 이용해 문제를 “PS = I에서 tr(P W P’) 최소화”로 바꾸고, 이는 무어–펜로즈 역행렬로 유일하게 풀린다.</p>
 </section>
-<section id="기본-예측보다-나빠지지-않는다" class="level3">
-<h3 class="anchored" data-anchor-id="기본-예측보다-나빠지지-않는다">2.5 “기본 예측보다 나빠지지 않는다”</h3>
-<p>MinT 조정 예측은 다음 문제의 해이기도 하다: 합이 맞는 벡터들의 집합(U’y̌ = 0인 볼록집합) 안에서, 기본 예측과의 <span class="math inline">\(W_{h}\)</span>⁻¹-가중 거리가 가장 가까운 점. 이것은 <strong>사영(projection)</strong>이므로 일반화 피타고라스 부등식(van Erven &amp; Cugliari 2014의 논리)에 의해, 실제값이 합 제약을 만족하는 한</p>
+<section id="base-forecast보다-나빠지지-않는다" class="level3">
+<h3 class="anchored" data-anchor-id="base-forecast보다-나빠지지-않는다">2.5 “base forecast보다 나빠지지 않는다”</h3>
+<p>MinT 정합 예측은 다음 문제의 해이기도 하다: 합이 맞는 벡터들의 집합(U’y̌ = 0인 볼록집합) 안에서, base forecast와의 <span class="math inline">\(W_{h}\)</span>⁻¹-가중 거리가 가장 가까운 점. 이것은 <strong>사영(projection)</strong>이므로 일반화 피타고라스 부등식(van Erven &amp; Cugliari 2014의 논리)에 의해, 실제값이 합 제약을 만족하는 한</p>
 <blockquote class="blockquote">
 <p>(y − ŷ)’ W⁻¹ (y − ŷ) ≥ (y − ỹ)’ W⁻¹ (y − ỹ)</p>
 </blockquote>
-<p>가 늘 성립한다. 즉 <strong>W⁻¹ 가중 오차 기준으로는 조정 예측이 기본 예측보다 나쁠 수 없다</strong>.</p>
+<p>가 늘 성립한다. 즉 <strong>W⁻¹ 가중 오차 기준으로는 정합 예측이 base forecast보다 나쁠 수 없다</strong>.</p>
 </section>
 <section id="ols와-bu는-mint의-특수한-경우" class="level3">
 <h3 class="anchored" data-anchor-id="ols와-bu는-mint의-특수한-경우">2.6 OLS와 BU는 MinT의 특수한 경우</h3>
-<p>Hyndman 외(2011)는 OLS를 정당화하려고 “최하위 오차가 데이터처럼 더해진다”(오차 가법성, ê = S·â)고 가정했다. 이 경우 <span class="math inline">\(W_{h}\)</span> = S <span class="math inline">\(V_{h}\)</span> S’가 특이(singular)하고, 조정 오차 분산이 P와 무관해져 SPS = S인 <strong>모든 P가 최소분산 해</strong>가 된다. 무어–펜로즈 역행렬을 원식에 넣으면 OLS, 동치식에 넣으면 BU가 나온다. 즉 OLS와 BU는 같은 가정에서 나온 두 해일 뿐이다.</p>
+<p>Hyndman 외(2011)는 OLS를 정당화하려고 “최하위 오차가 데이터처럼 더해진다”(오차 가법성, ê = S·â)고 가정했다. 이 경우 <span class="math inline">\(W_{h}\)</span> = S <span class="math inline">\(V_{h}\)</span> S’가 특이(singular)하고, 정합 오차 분산이 P와 무관해져 SPS = S인 <strong>모든 P가 최소분산 해</strong>가 된다. 무어–펜로즈 역행렬을 원식에 넣으면 OLS, 동치식에 넣으면 BU가 나온다. 즉 OLS와 BU는 같은 가정에서 나온 두 해일 뿐이다.</p>
 </section>
 </section>
 <section id="w_h를-어떻게-추정할까-다섯-가지-선택지" class="level2">
@@ -470,12 +470,12 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <td>모든 계열 오차가 무상관·등분산. 현실에서는 성립 불가</td>
 </tr>
 <tr class="even">
-<td><strong>WLS_v</strong> (분산 스케일링)</td>
+<td><strong>WLS_v</strong> (variance scaling)</td>
 <td><span class="math inline">\(k_{h}\)</span> · diag(Ŵ₁)</td>
 <td>1단계 표본내 잔차 분산만 대각에 쓴다. Hyndman, Lee &amp; Wang(2016)에서 이론적 근거 없이 쓰던 것</td>
 </tr>
 <tr class="odd">
-<td><strong>WLS_s</strong> (구조 스케일링)</td>
+<td><strong>WLS_s</strong> (structural scaling)</td>
 <td><span class="math inline">\(k_{h}\)</span> · Λ, Λ = diag(S·1)</td>
 <td>각 계열 아래 최하위 계열의 <strong>개수</strong>를 대각에 둔다. 최하위만 등분산·무상관이라 가정. <strong>잔차가 없어도 쓸 수 있다</strong>(예: 판단 예측)</td>
 </tr>
@@ -487,11 +487,11 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <tr class="odd">
 <td><strong>MinT(Shrink)</strong></td>
 <td><span class="math inline">\(k_{h}\)</span> · Ŵ*₁,D</td>
-<td>Ŵ*₁,D = λ·Ŵ₁,D + (1 − λ)·Ŵ₁. 비대각(공분산)을 0 쪽으로 수축하고 대각(분산)은 그대로 둔다</td>
+<td>Ŵ*₁,D = λ·Ŵ₁,D + (1 − λ)·Ŵ₁. 비대각(공분산)을 0 쪽으로 당기고(shrinkage) 대각(분산)은 그대로 둔다</td>
 </tr>
 </tbody>
 </table>
-<p>MinT(Shrink)의 수축 강도 λ는 Schäfer &amp; Strimmer(2005) 방식으로 데이터에서 정한다.</p>
+<p>MinT(Shrink)의 shrinkage 강도 λ는 Schäfer &amp; Strimmer(2005) 방식으로 데이터에서 정한다.</p>
 <p><span class="math display">\[
 \hat\lambda_D = \frac{\sum_{i \ne j} \widehat{\operatorname{Var}}(\hat r_{ij})}{\sum_{i \ne j} \hat r_{ij}^2}
 \]</span></p>
@@ -500,17 +500,17 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 </section>
 <section id="몬테카를로-실험-언제-mint가-이기는가" class="level2">
 <h2 class="anchored" data-anchor-id="몬테카를로-실험-언제-mint가-이기는가">4. 몬테카를로 실험: 언제 MinT가 이기는가</h2>
-<p>다섯 가지 설계로 “상관 구조”, “집계의 평활 효과”, “계절성”, “대규모 계층”을 각각 따로 시험한다. 표의 숫자는 모두 <strong>기본 예측 대비 평균 RMSE 변화율(%)</strong>이다. 음수면 조정이 개선했다는 뜻이다.</p>
+<p>다섯 가지 설계로 “상관 구조”, “집계의 평활 효과”, “계절성”, “대규모 계층”을 각각 따로 시험한다. 표의 숫자는 모두 <strong>base forecast 대비 평균 RMSE 변화율(%)</strong>이다. 음수면 정합이 개선했다는 뜻이다.</p>
 <section id="가장-단순한-계층-상관의-효과" class="level3">
 <h3 class="anchored" data-anchor-id="가장-단순한-계층-상관의-효과">4.1 (3.1) 가장 단순한 계층: 상관의 효과</h3>
 <ul>
 <li>구조: 최하위 2개(A, B) → 전체 1개.</li>
-<li>생성: 이변량 VAR(1). 동시점 오차 상관 ρ를 −0.8~0.8로 조절. 파라미터 {α=0.8, β=0.4}와 {α=0.4, β=0.8}, <span class="math inline">\(\sigma^2 _{A}\)</span> = 2, <span class="math inline">\(\sigma^2 _{B}\)</span> = 4. 192개 관측 중 180개 학습, 12개 검증. 기본 예측은 자동 ARIMA.</li>
+<li>생성: 이변량 VAR(1). 동시점 오차 상관 ρ를 −0.8~0.8로 조절. 파라미터 {α=0.8, β=0.4}와 {α=0.4, β=0.8}, <span class="math inline">\(\sigma^2 _{A}\)</span> = 2, <span class="math inline">\(\sigma^2 _{B}\)</span> = 4. 192개 관측 중 180개 학습, 12개 검증. base forecast는 자동 ARIMA.</li>
 <li>관찰:
 <ul>
 <li>최하위 두 계열의 오차 상관이 <strong>음수일수록 전체 계열이 예측하기 쉬워진다</strong>(서로 상쇄되어 평활). 상관이 −0.8에서 0.8로 갈수록 전체 RMSE가 거의 단조 증가한다.</li>
 <li>최하위 RMSE는 상관의 절댓값이 커질수록 나빠지는 U자형이다. 단변량 모형이 다변량 동학을 못 잡기 때문으로 해석한다.</li>
-<li>h=1, ρ=−0.8에서 MinT(Shrink)는 전체 수준 RMSE를 기본 예측보다 <strong>약 30%</strong> 낮췄다. 거의 모든 상관 범위에서 MinT가 상위권이었다.</li>
+<li>h=1, ρ=−0.8에서 MinT(Shrink)는 전체 수준 RMSE를 base forecast보다 <strong>약 30%</strong> 낮췄다. 거의 모든 상관 범위에서 MinT가 상위권이었다.</li>
 </ul></li>
 </ul>
 </section>
@@ -519,7 +519,7 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <ul>
 <li>구조: 전체 → A, B → AA, AB, BA, BB (m = 7).</li>
 <li>생성: 최하위를 ARIMA(p,d,q)로 무작위 생성(p,q ∈ {0,1,2}, d ∈ {0,1}). 오차 공분산은 같은 부모끼리 강한 양의 상관, 다른 부모끼리 중간 양의 상관이 되도록 고정했다.</li>
-<li>기본 예측은 일부러 <strong>ETS</strong>로 만든다(실제처럼 모형을 잘못 지정한 상황을 흉내). T = 60, 180, 300, 1000회 반복.</li>
+<li>base forecast는 일부러 <strong>ETS</strong>로 만든다(실제처럼 모형을 잘못 지정한 상황을 흉내). T = 60, 180, 300, 1000회 반복.</li>
 </ul>
 </section>
 <section id="집계의-평활-효과" class="level3">
@@ -527,7 +527,7 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <ul>
 <li>같은 7계열 구조에 잡음항(ν, ω)을 더해 <strong>최하위가 상위보다 훨씬 시끄럽게</strong> 만든다(van Erven &amp; Cugliari 2014 설계). σ²₀=1, σ²₁=10, σ²₂=6.</li>
 </ul>
-<p><strong>표 2 발췌 (Average 행, 기본 대비 RMSE 변화 %)</strong></p>
+<p><strong>표 2 발췌 (Average 행, base forecast 대비 RMSE 변화 %)</strong></p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 14%">
@@ -607,7 +607,7 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 </tbody>
 </table>
 <ul>
-<li>3.2: MinT(Shrink)가 전반적으로 최고. MinT(Sample)는 표본이 커질수록 Shrink에 접근한다. 대각만 쓰는 방법 중에서는 WLS_v가 h=1에서 가장 좋고 h&gt;1에서는 Shrink와 비슷하다. 저자들은 h=1만 비교하면(<span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정의 영향이 없음) <strong>비대각 공분산을 수축 추정하는 것이 뚜렷한 이득</strong>이라고 본다.</li>
+<li>3.2: MinT(Shrink)가 전반적으로 최고. MinT(Sample)는 표본이 커질수록 Shrink에 접근한다. 대각만 쓰는 방법 중에서는 WLS_v가 h=1에서 가장 좋고 h&gt;1에서는 Shrink와 비슷하다. 저자들은 h=1만 비교하면(<span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정의 영향이 없음) <strong>비대각 공분산을 shrinkage로 추정하는 것이 뚜렷한 이득</strong>이라고 본다.</li>
 <li><strong>BU는 표본이 작을 때(T=60) 강하다.</strong> 공분산 추정이 불안정하기 때문이다. 최하위에서는 BU가 개선 여지가 없어 0.0이다.</li>
 <li>3.3: 최하위가 시끄러우면 <strong>BU는 크게 손해</strong>(전체 수준 h=1에서 +42.8~+51.4%). MinT(Shrink)가 최고, WLS_v가 둘째.</li>
 </ul>
@@ -615,10 +615,10 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <section id="계절-데이터" class="level3">
 <h3 class="anchored" data-anchor-id="계절-데이터">4.4 (3.4) 계절 데이터</h3>
 <ul>
-<li>기본 구조시계열 모형(추세 + 분기 계절 s=4 + ARIMA 오차)으로 최하위 생성, 500회 반복. 기본 예측은 ARIMA와 ETS 두 가지.</li>
-<li>모든 조정 방법이 두 기본 예측 모두를 개선했다. <strong>MinT(Shrink)가 일관되게 가장 큰 개선</strong>. MinT(Sample)는 T=300에서 좋다.</li>
-<li>ETS 기본 예측이 ARIMA보다 원래 더 정확했다. 그런데 ARIMA처럼 <strong>모형 오지정이 심할 때 MinT 계열의 보정 효과가 특히 크다</strong>. 예: ARIMA, T=300, 1–24 평균에서 MinT(Shrink) −53.0%, MinT(Sample) −52.6%, BU −5.5%. ETS에서는 MinT(Shrink) −4.7%, WLS_v −4.6%.</li>
-<li>이 설계에서 BU는 기본 예측을 개선하지 못했다(ARIMA T=60 평균 +4.9%).</li>
+<li>기본 구조시계열 모형(추세 + 분기 계절 s=4 + ARIMA 오차)으로 최하위 생성, 500회 반복. base forecast는 ARIMA와 ETS 두 가지.</li>
+<li>모든 정합 방법이 두 base forecast 모두를 개선했다. <strong>MinT(Shrink)가 일관되게 가장 큰 개선</strong>. MinT(Sample)는 T=300에서 좋다.</li>
+<li>ETS base forecast가 ARIMA보다 원래 더 정확했다. 그런데 ARIMA처럼 <strong>model misspecification이 심할 때 MinT 계열의 정합 효과가 특히 크다</strong>. 예: ARIMA, T=300, 1–24 평균에서 MinT(Shrink) −53.0%, MinT(Sample) −52.6%, BU −5.5%. ETS에서는 MinT(Shrink) −4.7%, WLS_v −4.6%.</li>
+<li>이 설계에서 BU는 base forecast를 개선하지 못했다(ARIMA T=60 평균 +4.9%).</li>
 </ul>
 </section>
 <section id="대규모-계층-2047계열" class="level3">
@@ -677,8 +677,8 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 </tbody>
 </table>
 <ul>
-<li>짧은 지평(h=1, 1–4)은 <strong>MinT(Shrink)</strong>, 긴 지평(1–8, 1–16)은 <strong>WLS_v</strong>가 최고. BU는 h=1~4에서 큰 손해(최상위 h=1 +63.3%).</li>
-<li>긴 지평에서 Shrink가 밀리는 것은 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정의 한계로 읽을 수 있다(이 해석은 해설자의 것이다).</li>
+<li>짧은 horizon(h=1, 1–4)은 <strong>MinT(Shrink)</strong>, 긴 horizon(1–8, 1–16)은 <strong>WLS_v</strong>가 최고. BU는 h=1~4에서 큰 손해(최상위 h=1 +63.3%).</li>
+<li>긴 horizon에서 Shrink가 밀리는 것은 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정의 한계로 읽을 수 있다(이 해석은 이 글의 것이다).</li>
 </ul>
 </section>
 </section>
@@ -696,13 +696,13 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <section id="평가-설계" class="level3">
 <h3 class="anchored" data-anchor-id="평가-설계">5.2 평가 설계</h3>
 <ul>
-<li>학습 창 96개월로 1~12단계 기본 예측(자동 ARIMA, 자동 ETS)을 만들고 조정한다.</li>
+<li>학습 창 96개월로 1~12단계 base forecast(자동 ARIMA, 자동 ETS)을 만들고 정합한다.</li>
 <li>창을 한 달씩 굴려 2016-11까지 반복: 1단계 예측 132개, 12단계 예측 121개.</li>
 <li>계열당 관측 수(96)가 계열 수(555)보다 적어 <strong>MinT(Sample)는 쓸 수 없었다</strong>.</li>
 </ul>
 </section>
-<section id="결과-표-8-발췌-112-평균-기본-대비-rmse-변화" class="level3">
-<h3 class="anchored" data-anchor-id="결과-표-8-발췌-112-평균-기본-대비-rmse-변화">5.3 결과 (표 8 발췌, 1–12 평균, 기본 대비 RMSE 변화 %)</h3>
+<section id="결과-표-8-발췌-112-평균-base-forecast-대비-rmse-변화" class="level3">
+<h3 class="anchored" data-anchor-id="결과-표-8-발췌-112-평균-base-forecast-대비-rmse-변화">5.3 결과 (표 8 발췌, 1–12 평균, base forecast 대비 RMSE 변화 %)</h3>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -759,9 +759,9 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 </tbody>
 </table>
 <ul>
-<li><strong>MinT(Shrink)가 모든 수준에서 기본 예측을 개선</strong>했고, 대부분 가장 정확했다. 예외는 ARIMA 기본 예측의 최상위 수준뿐(OLS가 최고).</li>
-<li>개선 폭은 <strong>기본 예측이 덜 정확할수록 크다</strong>(ARIMA &gt; ETS).</li>
-<li><strong>BU가 가장 나빴다.</strong> 거의 모든 수준·지평에서 기본 예측보다 RMSE가 늘었고, 상위 수준일수록 손해가 컸다.</li>
+<li><strong>MinT(Shrink)가 모든 수준에서 base forecast를 개선</strong>했고, 대부분 가장 정확했다. 예외는 ARIMA base forecast의 최상위 수준뿐(OLS가 최고).</li>
+<li>개선 폭은 <strong>base forecast가 덜 정확할수록 크다</strong>(ARIMA &gt; ETS).</li>
+<li><strong>BU가 가장 나빴다.</strong> 거의 모든 수준·horizon에서 base forecast보다 RMSE가 늘었고, 상위 수준일수록 손해가 컸다.</li>
 </ul>
 </section>
 <section id="왜-bu가-지는가-표-9" class="level3">
@@ -808,7 +808,7 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 </tr>
 </tbody>
 </table>
-<p>최하위로 갈수록 계열이 시끄러워 <strong>계절성·추세를 식별하지 못한다</strong>(계절 포함 50% 미만, 추세+계절 5%). BU는 이 신호를 위에서 가져올 길이 없다. MinT·WLS·OLS는 <strong>상위의 신호를 하위로, 하위의 정보를 상위로</strong> 옮겨 준다. 그래서 가장 시끄러운 최하위에서도 개선이 나온다. 저자들은 조정이 계열 간 <strong>공간 자기상관을 암묵적으로 모형화</strong>하는 효과가 있다고도 설명한다.</p>
+<p>최하위로 갈수록 계열이 시끄러워 <strong>계절성·추세를 식별하지 못한다</strong>(계절 포함 50% 미만, 추세+계절 5%). BU는 이 신호를 위에서 가져올 길이 없다. MinT·WLS·OLS는 <strong>상위의 신호를 하위로, 하위의 정보를 상위로</strong> 옮겨 준다. 그래서 가장 시끄러운 최하위에서도 개선이 나온다. 저자들은 정합이 계열 간 <strong>공간 자기상관을 암묵적으로 모형화</strong>하는 효과가 있다고도 설명한다.</p>
 <p>마지막으로 ETS + MinT(Shrink)로 2017년 지역별 성장률 지도를 그려, 관광 당국이 성장·감소 지역을 한눈에 볼 수 있음을 보인다(그림 6).</p>
 </section>
 </section>
@@ -816,12 +816,12 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <h2 class="anchored" data-anchor-id="결론과-저자가-밝힌-한계">6. 결론과 저자가 밝힌 한계</h2>
 <ul>
 <li>Hyndman 외(2011)의 GLS 해는 <strong>식별 문제 때문에 실제로는 계산할 수 없다</strong>. MinT는 같은 모양의 해를 주되 추정 가능한 <span class="math inline">\(W_{h}\)</span>를 쓰므로 <strong>실행 가능한 GLS</strong>가 된다.</li>
-<li>조정은 <strong>기본 예측보다 나쁘지 않음이 보장</strong>되므로(W⁻¹ 가중 기준), 저자들은 조정을 항상 쓰고 BU·TD처럼 정보 일부만 쓰는 방법은 피하라고 권한다.</li>
+<li>정합은 <strong>base forecast보다 나쁘지 않음이 보장</strong>되므로(W⁻¹ 가중 기준), 저자들은 정합을 항상 쓰고 BU·TD처럼 정보 일부만 쓰는 방법은 피하라고 권한다.</li>
 <li>동치식(q×q 역행렬 하나) 덕분에 대규모 계층에도 쓸 수 있다.</li>
-<li>표본공분산은 대규모에서 양정치가 아니거나 잘 추정되지 않으므로 <strong>수축 추정량이 실용적 기본값</strong>이다.</li>
+<li>표본공분산은 대규모에서 양정치가 아니거나 잘 추정되지 않으므로 <strong>shrinkage 추정량이 실용적 기본값</strong>이다.</li>
 <li>한계·향후 과제:
 <ul>
-<li>예측구간(Lemma 1)에 수축 추정량이 적절한지는 다음 논문으로 미뤘다. 상수 <span class="math inline">\(k_{h}\)</span>도 구간에서는 중요하다.</li>
+<li>예측구간(Lemma 1)에 shrinkage 추정량이 적절한지는 다음 논문으로 미뤘다. 상수 <span class="math inline">\(k_{h}\)</span>도 구간에서는 중요하다.</li>
 <li>계층·그룹 구조 자체를 이용하는 더 나은 공분산 추정량이 있는지도 열린 문제다.</li>
 </ul></li>
 <li>구현: R <code>hts</code> 패키지(현재는 후속 패키지 <code>fable</code>의 <code>reconcile(min_trace(method = "mint_shrink"))</code>로 쓰는 경우가 많다).</li>
@@ -829,12 +829,12 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 </section>
 <section id="비판적으로-읽기" class="level2">
 <h2 class="anchored" data-anchor-id="비판적으로-읽기">7. 비판적으로 읽기</h2>
-<p>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</p>
+<p>아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</p>
 <ul>
-<li><strong>“기본 예측보다 나쁘지 않다”는 조건부 보장이다.</strong> 기준이 W⁻¹ 가중 제곱오차 <em>합</em>이고, 실제 <span class="math inline">\(W_{h}\)</span>를 안다고 놓은 결과다. 추정한 <span class="math inline">\(W_{h}\)</span>를 쓰거나, 특정 계열 하나의 RMSE·MASE로 보면 개선이 보장되지 않는다. 실제로 표 8의 ARIMA 최상위(+0.5%)처럼 소폭 나빠지는 칸이 있다.</li>
-<li><strong>h &gt; 1에서 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정.</strong> 2,047계열 실험에서 긴 지평은 WLS_v가 이겼다. 다단계 오차 공분산을 1단계로 대신하는 단순화가 지평이 길수록 불리할 수 있다는 신호로 읽힌다.</li>
+<li><strong>“base forecast보다 나쁘지 않다”는 조건부 보장이다.</strong> 기준이 W⁻¹ 가중 제곱오차 <em>합</em>이고, 실제 <span class="math inline">\(W_{h}\)</span>를 안다고 놓은 결과다. 추정한 <span class="math inline">\(W_{h}\)</span>를 쓰거나, 특정 계열 하나의 RMSE·MASE로 보면 개선이 보장되지 않는다. 실제로 표 8의 ARIMA 최상위(+0.5%)처럼 소폭 나빠지는 칸이 있다.</li>
+<li><strong>h &gt; 1에서 <span class="math inline">\(W_{h}\)</span> ∝ Ŵ₁ 가정.</strong> 2,047계열 실험에서 긴 horizon은 WLS_v가 이겼다. 다단계 오차 공분산을 1단계로 대신하는 단순화가 horizon이 길수록 불리할 수 있다는 신호로 읽힌다.</li>
 <li><strong>오차 측도가 RMSE 하나다.</strong> 척도가 다른 계열의 RMSE를 평균하면 큰 계열이 결과를 좌우한다. 간헐 수요처럼 0이 많은 계열, 척도 독립 측도(MASE 등)에서의 성능은 이 논문만으로는 알 수 없다.</li>
-<li><strong>기본 예측이 불편하다는 가정.</strong> 간헐 수요에 Croston류를 쓰면 기본 예측이 ’수요율’이라 이 가정과 해석이 어긋날 수 있다. 음수 예측이 생기는 문제도 다루지 않는다(비음수 조정은 후속 연구 주제).</li>
+<li><strong>base forecast가 불편하다는 가정.</strong> 간헐 수요에 Croston류를 쓰면 base forecast가 ’수요율’이라 이 가정과 해석이 어긋날 수 있다. 음수 예측이 생기는 문제도 다루지 않는다(비음수 정합은 후속 연구 주제).</li>
 <li><strong>실증이 관광 한 영역이다.</strong> 계열 수(555)가 크고 신호가 뚜렷한 데이터다. 수천~수만 개의 희소한 품목 수준 계층에서도 같은 순위가 나온다는 근거는 아니다. 이후 문헌(Athanasopoulos 외 2024 리뷰, M5)이 이 일반화를 더 다룬다.</li>
 <li><strong>표본 크기와 BU.</strong> 3.2에서 T=60일 때 BU가 거의 MinT(Shrink)만큼 좋았다. 짧은 이력에서는 공분산 추정 이득이 줄어든다는 점을 실험 설계에 반영해야 한다.</li>
 </ul>
@@ -843,9 +843,9 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <h2 class="anchored" data-anchor-id="이-연재에-적용한-것">이 연재에 적용한 것</h2>
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
-<li><strong>적용한 것:</strong> MinT(수축)를 기본 정합으로 쓴다.</li>
+<li><strong>적용한 것:</strong> MinT(Shrink)를 주 정합 방법으로 쓴다.</li>
 <li><strong>계획과 달라진 점:</strong> 없다.</li>
-<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. 칸마다 예측한 뒤 MinT 수축으로 합을 맞췄다. 그 결과 시험 기간 오차가 약효군 5.1%, 성분 3.2% 줄었고 검증 기간에도 같은 방향이었다. .</li>
+<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. 계열마다 예측한 뒤 MinT(Shrink)로 정합했다. 그 결과 시험 기간 오차가 약효군 5.1%, 성분 3.2% 줄었고 검증 기간에도 같은 방향이었다. .</li>
 </ul>
 
 
@@ -1383,7 +1383,7 @@ P = J - J W_h U (U' W_h U)^{-1} U'
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 수축 추정(MinT Shrink)을 정리했다."</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-16"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [계층 정합]</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
@@ -1393,10 +1393,10 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**문제**: 계층·그룹 시계열(전체 → 지역 → 품목처럼 합산 관계가 있는 계열 묶음)에서 계열마다 따로 예측하면 합이 맞지 않는다(incoherent). 이를 맞추는 기존 방법(상향식 BU, 하향식 TD, OLS 조정)은 계열 사이의 **오차 상관**을 쓰지 못했다.</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**핵심 아이디어**: 조정된 예측 오차의 분산 합(=공분산행렬의 trace)을 **불편성 조건 아래에서 최소화**하는 조정행렬 P를 구한다. 이것이 **MinT**(minimum trace)다.</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**해**: $P = (S'W_h^{-1}S)^{-1} S'W_h^{-1}$. 여기서 $W_{h}$는 *기본(base) 예측 오차*의 공분산행렬이다. 기존 GLS 해와 모양은 같지만, GLS가 요구하던 식별 불가능한 행렬 대신 **추정 가능한 $W_{h}$**를 쓴다는 점이 핵심이다.</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$W_{h}$ 추정**: OLS(항등행렬), WLS\_v(잔차 분산 대각), WLS\_s(구조 기반 대각), MinT(Sample)(표본공분산), **MinT(Shrink)**(표본공분산을 대각 쪽으로 수축) 다섯 가지를 비교한다.</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**문제**: 계층·그룹 시계열(전체 → 지역 → 품목처럼 합산 관계가 있는 계열 묶음)에서 계열마다 따로 예측하면 합이 맞지 않는다(incoherent). 이를 맞추는 기존 방법(bottom-up BU, top-down TD, OLS 정합)은 계열 사이의 **오차 상관**을 쓰지 못했다.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**핵심 아이디어**: 정합(reconciliation)된 예측 오차의 분산 합(=공분산행렬의 trace)을 **불편성 조건 아래에서 최소화**하는 정합행렬 P를 구한다. 이것이 **MinT**(minimum trace)다.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**해**: $P = (S'W_h^{-1}S)^{-1} S'W_h^{-1}$. 여기서 $W_{h}$는 *base forecast 오차*의 공분산행렬이다. 기존 GLS 해와 모양은 같지만, GLS가 요구하던 식별 불가능한 행렬 대신 **추정 가능한 $W_{h}$**를 쓴다는 점이 핵심이다.</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**$W_{h}$ 추정**: OLS(항등행렬), WLS\_v(잔차 분산 대각), WLS\_s(구조 기반 대각), MinT(Sample)(표본공분산), **MinT(Shrink)**(표본공분산의 비대각을 0 쪽으로 당긴 shrinkage 추정) 다섯 가지를 비교한다.</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**결과**: 5종의 시뮬레이션과 호주 국내관광 555계열 실증에서 **MinT(Shrink)가 대체로 가장 정확**했다. BU는 집계 수준에서 크게 손해를 봤고, 계열 길이가 계열 수보다 짧으면 MinT(Sample)는 아예 계산이 안 된다.</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. 배경: 왜 MinT가 필요했나</span></span>
@@ -1407,16 +1407,16 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 방법 <span class="pp">|</span> 방식 <span class="pp">|</span> 약점 <span class="pp">|</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 상향식(BU) <span class="pp">|</span> 최하위 계열만 예측해서 더한다 <span class="pp">|</span> 최하위는 잡음이 커서 계절성·추세를 놓친다 <span class="pp">|</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 하향식(TD) <span class="pp">|</span> 최상위만 예측하고 비율로 나눈다 <span class="pp">|</span> 기본 예측이 불편이어도 각 수준에 **편향**이 생긴다 <span class="pp">|</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 최적결합(OLS) <span class="pp">|</span> 모든 수준을 예측한 뒤 회귀로 조정한다 (Hyndman 외 2011) <span class="pp">|</span> 오차가 서로 독립이고 분산이 같다고 가정한다 <span class="pp">|</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> bottom-up(BU) <span class="pp">|</span> 최하위 계열만 예측해서 더한다 <span class="pp">|</span> 최하위는 잡음이 커서 계절성·추세를 놓친다 <span class="pp">|</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> top-down(TD) <span class="pp">|</span> 최상위만 예측하고 비율로 나눈다 <span class="pp">|</span> base forecast가 불편이어도 각 수준에 **편향**이 생긴다 <span class="pp">|</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> optimal combination(OLS) <span class="pp">|</span> 모든 수준을 예측한 뒤 회귀로 정합한다 (Hyndman 외 2011) <span class="pp">|</span> 오차가 서로 독립이고 분산이 같다고 가정한다 <span class="pp">|</span></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>Hyndman 외(2011)는 원래 **GLS**(일반화 최소제곱) 해를 제안했지만, 그 안의 공분산행렬 $\Sigma _{h}$를 실제로는 알 수 없어서 OLS로 대체했다. 이 논문은 바로 그 지점을 파고든다.</span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\Sigma _{h}$는 "기본 예측과 조정 예측의 차이(coherency error)"의 공분산인데, 이 행렬은 **원리적으로 식별 불가능**하다. 저자들은 (I − SP)가 멱등행렬이고 계수(rank)가 m − n이라 역행렬이 없으므로 $\Sigma _{h}$를 복원할 수 없다는 것을 보인다.</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그리고 Hyndman 외(2011)가 **두 종류의 오차를 혼동했다**고 지적한다. 조정 예측의 *예측 오차* ẽ = y − ỹ와, 기본 예측의 *비정합 오차* ε̃ = ŷ − ỹ는 개념이 다르다.</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\Sigma _{h}$는 "base forecast와 정합 예측의 차이(coherency error)"의 공분산인데, 이 행렬은 **원리적으로 식별 불가능**하다. 저자들은 (I − SP)가 멱등행렬이고 계수(rank)가 m − n이라 역행렬이 없으므로 $\Sigma _{h}$를 복원할 수 없다는 것을 보인다.</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>그리고 Hyndman 외(2011)가 **두 종류의 오차를 혼동했다**고 지적한다. 정합 예측의 *예측 오차* ẽ = y − ỹ와, base forecast의 *비정합 오차* ε̃ = ŷ − ỹ는 개념이 다르다.</span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>저자들의 접근은 문제를 "조정된 예측 오차의 분산 합을 최소로 하는 불편 추정량 찾기"로 다시 세우는 것이다. 이렇게 하면 해에 들어가는 행렬이 **기본 예측 오차의 공분산 $W_{h}$**가 되고, 이것은 잔차로 추정할 수 있다. 시간 방향의 계층(월→분기→연)을 다루는 temporal hierarchy 연구(Athanasopoulos 외 2017)도 관련 흐름으로 소개한다.</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>저자들의 접근은 문제를 "정합된 예측 오차의 분산 합을 최소로 하는 불편 추정량 찾기"로 다시 세우는 것이다. 이렇게 하면 해에 들어가는 행렬이 **base forecast 오차의 공분산 $W_{h}$**가 되고, 이것은 잔차로 추정할 수 있다. 시간 방향의 계층(월→분기→연)을 다루는 temporal hierarchy 연구(Athanasopoulos 외 2017)도 관련 흐름으로 소개한다.</span>
 <span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. 표기법과 MinT 정리</span></span>
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
@@ -1426,22 +1426,22 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>S: m × n **합산행렬**(summing matrix). 행 하나가 "어떤 최하위 계열들을 더하면 이 계열이 되는가"를 나타낸다.</span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>예: 전체 1개 → A, B 2개 → AA, AB, AC, BA, BB 5개인 트리라면 n = 5, m = 8이고, S는 맨 위 행 <span class="sc">\[</span>1 1 1 1 1<span class="sc">\]</span>, 다음 두 행 <span class="sc">\[</span>1 1 1 0 0<span class="sc">\]</span>과 <span class="sc">\[</span>0 0 0 1 1<span class="sc">\]</span>, 그 아래 5×5 항등행렬로 이루어진다.</span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>어떤 방법으로 만든 기본 예측 $\hat y _{T}$(h)든, **모든 선형 조정 방법**은 다음 한 줄로 쓸 수 있다.</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>어떤 방법으로 만든 base forecast $\hat y _{T}$(h)든, **모든 선형 정합 방법**은 다음 한 줄로 쓸 수 있다.</span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>\tilde y_T(h) = S P \hat y_T(h)</span>
 <span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>P(n × m)는 기본 예측을 최하위 예측으로 "투영"하고, S가 그걸 다시 위로 더한다. 그래서 결과는 **구조상 반드시 합이 맞는다**.</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>P(n × m)는 base forecast를 최하위 예측으로 사영(projection)하고, S가 그걸 다시 위로 더한다. 그래서 결과는 **구조상 반드시 합이 맞는다**.</span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>BU: P = <span class="sc">\[</span>0 | $I_{n}$<span class="sc">\]</span> — 최하위 기본 예측만 골라낸다.</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>BU: P = <span class="sc">\[</span>0 | $I_{n}$<span class="sc">\]</span> — 최하위 base forecast만 골라낸다.</span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>TD: P = <span class="sc">\[</span>p | 0<span class="sc">\]</span> — 최상위 예측을 비율 p로 나눠 준다.</span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.2 불편성 조건</span></span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>기본 예측이 불편(조건부 기댓값이 같음)하다고 하자. 이때 조정 예측도 불편하려면 **SPS = S**(동치로 PS = $I_{n}$)이어야 한다. TD는 이 조건을 만족하지 못하므로 편향이 생긴다.</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>base forecast가 불편(조건부 기댓값이 같음)하다고 하자. 이때 정합 예측도 불편하려면 **SPS = S**(동치로 PS = $I_{n}$)이어야 한다. TD는 이 조건을 만족하지 못하므로 편향이 생긴다.</span>
 <span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.3 Lemma 1: 조정 예측 오차의 분산</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.3 Lemma 1: 정합 예측 오차의 분산</span></span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>SPS = S인 어떤 P에 대해서도</span>
 <span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
@@ -1449,13 +1449,13 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>\operatorname{Var}<span class="co">[</span><span class="ot">y_{t+h} - \tilde y_t(h)</span><span class="co">]</span> = S P W_h P' S'</span>
 <span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>이다. $W_{h}$는 h단계 **기본 예측 오차의 공분산**이다. 증명은 간단하다: ẽ = ê + (I − SP)ŷ = SPê + (I − SP)y이고, y = Sb이므로 (I − SP)S = 0이 되어 ẽ = SPê가 남는다.</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>이다. $W_{h}$는 h단계 **base forecast 오차의 공분산**이다. 증명은 간단하다: ẽ = ê + (I − SP)ŷ = SPê + (I − SP)y이고, y = Sb이므로 (I − SP)S = 0이 되어 ẽ = SPê가 남는다.</span>
 <span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>이 식은 정규성을 가정하면 **어떤 조정 방법이든 예측구간**을 만드는 데 쓸 수 있다(단 $W_{h}$의 좋은 추정이 필요하다).</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>이 식은 정규성을 가정하면 **어떤 정합 방법이든 예측구간**을 만드는 데 쓸 수 있다(단 $W_{h}$의 좋은 추정이 필요하다).</span>
 <span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.4 Theorem 1: MinT 해</span></span>
 <span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>목표: SPS = S 조건에서 tr(S P $W_{h}$ P' S')를 최소화하는 P 찾기. 즉 **모든 계열의 오차 분산 합이 가장 작은 선형 불편 조정**이다. 해는</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>목표: SPS = S 조건에서 tr(S P $W_{h}$ P' S')를 최소화하는 P 찾기. 즉 **모든 계열의 오차 분산 합이 가장 작은 선형 불편 정합**이다. 해는</span>
 <span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>P = (S' W_h^{-1} S)^{-1} S' W_h^{-1}</span>
@@ -1471,17 +1471,17 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>증명의 뼈대: tr(S'S P W P') ≥ $\lambda _{min}$(S'S)·tr(P W P') ≥ tr(P W P')(S'S = C'C + I의 최소 고유값이 1 이상이므로)를 이용해 문제를 "PS = I에서 tr(P W P') 최소화"로 바꾸고, 이는 무어–펜로즈 역행렬로 유일하게 풀린다.</span>
 <span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.5 "기본 예측보다 나빠지지 않는다"</span></span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.5 "base forecast보다 나빠지지 않는다"</span></span>
 <span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>MinT 조정 예측은 다음 문제의 해이기도 하다: 합이 맞는 벡터들의 집합(U'y̌ = 0인 볼록집합) 안에서, 기본 예측과의 $W_{h}$⁻¹-가중 거리가 가장 가까운 점. 이것은 **사영(projection)**이므로 일반화 피타고라스 부등식(van Erven &amp; Cugliari 2014의 논리)에 의해, 실제값이 합 제약을 만족하는 한</span>
+<span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a>MinT 정합 예측은 다음 문제의 해이기도 하다: 합이 맞는 벡터들의 집합(U'y̌ = 0인 볼록집합) 안에서, base forecast와의 $W_{h}$⁻¹-가중 거리가 가장 가까운 점. 이것은 **사영(projection)**이므로 일반화 피타고라스 부등식(van Erven &amp; Cugliari 2014의 논리)에 의해, 실제값이 합 제약을 만족하는 한</span>
 <span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; (y − ŷ)' W⁻¹ (y − ŷ) ≥ (y − ỹ)' W⁻¹ (y − ỹ)</span></span>
 <span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>가 늘 성립한다. 즉 **W⁻¹ 가중 오차 기준으로는 조정 예측이 기본 예측보다 나쁠 수 없다**.</span>
+<span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a>가 늘 성립한다. 즉 **W⁻¹ 가중 오차 기준으로는 정합 예측이 base forecast보다 나쁠 수 없다**.</span>
 <span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.6 OLS와 BU는 MinT의 특수한 경우</span></span>
 <span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>Hyndman 외(2011)는 OLS를 정당화하려고 "최하위 오차가 데이터처럼 더해진다"(오차 가법성, ê = S·â)고 가정했다. 이 경우 $W_{h}$ = S $V_{h}$ S'가 특이(singular)하고, 조정 오차 분산이 P와 무관해져 SPS = S인 **모든 P가 최소분산 해**가 된다. 무어–펜로즈 역행렬을 원식에 넣으면 OLS, 동치식에 넣으면 BU가 나온다. 즉 OLS와 BU는 같은 가정에서 나온 두 해일 뿐이다.</span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>Hyndman 외(2011)는 OLS를 정당화하려고 "최하위 오차가 데이터처럼 더해진다"(오차 가법성, ê = S·â)고 가정했다. 이 경우 $W_{h}$ = S $V_{h}$ S'가 특이(singular)하고, 정합 오차 분산이 P와 무관해져 SPS = S인 **모든 P가 최소분산 해**가 된다. 무어–펜로즈 역행렬을 원식에 넣으면 OLS, 동치식에 넣으면 BU가 나온다. 즉 OLS와 BU는 같은 가정에서 나온 두 해일 뿐이다.</span>
 <span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. $W_{h}$를 어떻게 추정할까: 다섯 가지 선택지</span></span>
 <span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a></span>
@@ -1490,12 +1490,12 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 이름 <span class="pp">|</span> $W_{h}$ <span class="pp">|</span> 가정·특징 <span class="pp">|</span></span>
 <span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
 <span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **OLS** <span class="pp">|</span> $k_{h}$ · I <span class="pp">|</span> 모든 계열 오차가 무상관·등분산. 현실에서는 성립 불가 <span class="pp">|</span></span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **WLS\_v** (분산 스케일링) <span class="pp">|</span> $k_{h}$ · diag(Ŵ₁) <span class="pp">|</span> 1단계 표본내 잔차 분산만 대각에 쓴다. Hyndman, Lee &amp; Wang(2016)에서 이론적 근거 없이 쓰던 것 <span class="pp">|</span></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **WLS\_s** (구조 스케일링) | $k_{h}$ · Λ, Λ = diag(S·1) | 각 계열 아래 최하위 계열의 **개수**를 대각에 둔다. 최하위만 등분산·무상관이라 가정. **잔차가 없어도 쓸 수 있다**(예: 판단 예측) <span class="pp">|</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **WLS\_v** (variance scaling) <span class="pp">|</span> $k_{h}$ · diag(Ŵ₁) <span class="pp">|</span> 1단계 표본내 잔차 분산만 대각에 쓴다. Hyndman, Lee &amp; Wang(2016)에서 이론적 근거 없이 쓰던 것 <span class="pp">|</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **WLS\_s** (structural scaling) | $k_{h}$ · Λ, Λ = diag(S·1) | 각 계열 아래 최하위 계열의 **개수**를 대각에 둔다. 최하위만 등분산·무상관이라 가정. **잔차가 없어도 쓸 수 있다**(예: 판단 예측) <span class="pp">|</span></span>
 <span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **MinT(Sample)** <span class="pp">|</span> $k_{h}$ · Ŵ₁ <span class="pp">|</span> 1단계 잔차의 표본공분산 전체. m &gt; T이거나 m이 T와 비슷하면 나쁘다 <span class="pp">|</span></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **MinT(Shrink)** <span class="pp">|</span> $k_{h}$ · Ŵ<span class="sc">\*</span>₁,D <span class="pp">|</span> Ŵ<span class="sc">\*</span>₁,D = λ·Ŵ₁,D + (1 − λ)·Ŵ₁. 비대각(공분산)을 0 쪽으로 수축하고 대각(분산)은 그대로 둔다 <span class="pp">|</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **MinT(Shrink)** <span class="pp">|</span> $k_{h}$ · Ŵ<span class="sc">\*</span>₁,D <span class="pp">|</span> Ŵ<span class="sc">\*</span>₁,D = λ·Ŵ₁,D + (1 − λ)·Ŵ₁. 비대각(공분산)을 0 쪽으로 당기고(shrinkage) 대각(분산)은 그대로 둔다 <span class="pp">|</span></span>
 <span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>MinT(Shrink)의 수축 강도 λ는 Schäfer &amp; Strimmer(2005) 방식으로 데이터에서 정한다.</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>MinT(Shrink)의 shrinkage 강도 λ는 Schäfer &amp; Strimmer(2005) 방식으로 데이터에서 정한다.</span>
 <span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>\hat\lambda_D = \frac{\sum_{i \ne j} \widehat{\operatorname{Var}}(\hat r_{ij})}{\sum_{i \ne j} \hat r_{ij}^2}</span>
@@ -1507,28 +1507,28 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. 몬테카를로 실험: 언제 MinT가 이기는가</span></span>
 <span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>다섯 가지 설계로 "상관 구조", "집계의 평활 효과", "계절성", "대규모 계층"을 각각 따로 시험한다. 표의 숫자는 모두 **기본 예측 대비 평균 RMSE 변화율(%)**이다. 음수면 조정이 개선했다는 뜻이다.</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>다섯 가지 설계로 "상관 구조", "집계의 평활 효과", "계절성", "대규모 계층"을 각각 따로 시험한다. 표의 숫자는 모두 **base forecast 대비 평균 RMSE 변화율(%)**이다. 음수면 정합이 개선했다는 뜻이다.</span>
 <span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.1 (3.1) 가장 단순한 계층: 상관의 효과</span></span>
 <span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>구조: 최하위 2개(A, B) → 전체 1개.</span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>생성: 이변량 VAR(1). 동시점 오차 상관 ρ를 −0.8\~0.8로 조절. 파라미터 {α=0.8, β=0.4}와 {α=0.4, β=0.8}, $\sigma^2 _{A}$ = 2, $\sigma^2 _{B}$ = 4. 192개 관측 중 180개 학습, 12개 검증. 기본 예측은 자동 ARIMA.</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>생성: 이변량 VAR(1). 동시점 오차 상관 ρ를 −0.8\~0.8로 조절. 파라미터 {α=0.8, β=0.4}와 {α=0.4, β=0.8}, $\sigma^2 _{A}$ = 2, $\sigma^2 _{B}$ = 4. 192개 관측 중 180개 학습, 12개 검증. base forecast는 자동 ARIMA.</span>
 <span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>관찰:</span>
 <span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>최하위 두 계열의 오차 상관이 **음수일수록 전체 계열이 예측하기 쉬워진다**(서로 상쇄되어 평활). 상관이 −0.8에서 0.8로 갈수록 전체 RMSE가 거의 단조 증가한다.</span>
 <span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>최하위 RMSE는 상관의 절댓값이 커질수록 나빠지는 U자형이다. 단변량 모형이 다변량 동학을 못 잡기 때문으로 해석한다.</span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>h=1, ρ=−0.8에서 MinT(Shrink)는 전체 수준 RMSE를 기본 예측보다 **약 30%** 낮췄다. 거의 모든 상관 범위에서 MinT가 상위권이었다.</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>h=1, ρ=−0.8에서 MinT(Shrink)는 전체 수준 RMSE를 base forecast보다 **약 30%** 낮췄다. 거의 모든 상관 범위에서 MinT가 상위권이었다.</span>
 <span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.2 (3.2) 7개 계열 계층: 상관 구조</span></span>
 <span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>구조: 전체 → A, B → AA, AB, BA, BB (m = 7).</span>
 <span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>생성: 최하위를 ARIMA(p,d,q)로 무작위 생성(p,q ∈ {0,1,2}, d ∈ {0,1}). 오차 공분산은 같은 부모끼리 강한 양의 상관, 다른 부모끼리 중간 양의 상관이 되도록 고정했다.</span>
-<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기본 예측은 일부러 **ETS**로 만든다(실제처럼 모형을 잘못 지정한 상황을 흉내). T = 60, 180, 300, 1000회 반복.</span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>base forecast는 일부러 **ETS**로 만든다(실제처럼 모형을 잘못 지정한 상황을 흉내). T = 60, 180, 300, 1000회 반복.</span>
 <span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.3 (3.3) 집계의 평활 효과</span></span>
 <span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>같은 7계열 구조에 잡음항(ν, ω)을 더해 **최하위가 상위보다 훨씬 시끄럽게** 만든다(van Erven &amp; Cugliari 2014 설계). σ²₀=1, σ²₁=10, σ²₂=6.</span>
 <span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>**표 2 발췌 (Average 행, 기본 대비 RMSE 변화 %)**</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>**표 2 발췌 (Average 행, base forecast 대비 RMSE 변화 %)**</span>
 <span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 방법 <span class="pp">|</span> 3.2 T=60 h=1 <span class="pp">|</span> 3.2 T=300 h=1 <span class="pp">|</span> 3.2 T=300 1–24 <span class="pp">|</span> 3.3 T=60 h=1 <span class="pp">|</span> 3.3 T=300 h=1 <span class="pp">|</span> 3.3 T=300 1–24 <span class="pp">|</span></span>
 <span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
@@ -1539,16 +1539,16 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MinT(Sample) <span class="pp">|</span> −2.4 <span class="pp">|</span> −3.4 <span class="pp">|</span> −0.8 <span class="pp">|</span> −3.1 <span class="pp">|</span> −3.8 <span class="pp">|</span> −1.6 <span class="pp">|</span></span>
 <span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MinT(Shrink) <span class="pp">|</span> **−4.2** | **−3.5** | **−1.2** | **−4.3** | **−3.9** | **−1.8** <span class="pp">|</span></span>
 <span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>3.2: MinT(Shrink)가 전반적으로 최고. MinT(Sample)는 표본이 커질수록 Shrink에 접근한다. 대각만 쓰는 방법 중에서는 WLS<span class="sc">\_</span>v가 h=1에서 가장 좋고 h&gt;1에서는 Shrink와 비슷하다. 저자들은 h=1만 비교하면($W_{h}$ ∝ Ŵ₁ 가정의 영향이 없음) **비대각 공분산을 수축 추정하는 것이 뚜렷한 이득**이라고 본다.</span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>3.2: MinT(Shrink)가 전반적으로 최고. MinT(Sample)는 표본이 커질수록 Shrink에 접근한다. 대각만 쓰는 방법 중에서는 WLS<span class="sc">\_</span>v가 h=1에서 가장 좋고 h&gt;1에서는 Shrink와 비슷하다. 저자들은 h=1만 비교하면($W_{h}$ ∝ Ŵ₁ 가정의 영향이 없음) **비대각 공분산을 shrinkage로 추정하는 것이 뚜렷한 이득**이라고 본다.</span>
 <span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**BU는 표본이 작을 때(T=60) 강하다.** 공분산 추정이 불안정하기 때문이다. 최하위에서는 BU가 개선 여지가 없어 0.0이다.</span>
 <span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>3.3: 최하위가 시끄러우면 **BU는 크게 손해**(전체 수준 h=1에서 +42.8\~+51.4%). MinT(Shrink)가 최고, WLS<span class="sc">\_</span>v가 둘째.</span>
 <span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.4 (3.4) 계절 데이터</span></span>
 <span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기본 구조시계열 모형(추세 + 분기 계절 s=4 + ARIMA 오차)으로 최하위 생성, 500회 반복. 기본 예측은 ARIMA와 ETS 두 가지.</span>
-<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>모든 조정 방법이 두 기본 예측 모두를 개선했다. **MinT(Shrink)가 일관되게 가장 큰 개선**. MinT(Sample)는 T=300에서 좋다.</span>
-<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ETS 기본 예측이 ARIMA보다 원래 더 정확했다. 그런데 ARIMA처럼 **모형 오지정이 심할 때 MinT 계열의 보정 효과가 특히 크다**. 예: ARIMA, T=300, 1–24 평균에서 MinT(Shrink) −53.0%, MinT(Sample) −52.6%, BU −5.5%. ETS에서는 MinT(Shrink) −4.7%, WLS<span class="sc">\_</span>v −4.6%.</span>
-<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>이 설계에서 BU는 기본 예측을 개선하지 못했다(ARIMA T=60 평균 +4.9%).</span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>기본 구조시계열 모형(추세 + 분기 계절 s=4 + ARIMA 오차)으로 최하위 생성, 500회 반복. base forecast는 ARIMA와 ETS 두 가지.</span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>모든 정합 방법이 두 base forecast 모두를 개선했다. **MinT(Shrink)가 일관되게 가장 큰 개선**. MinT(Sample)는 T=300에서 좋다.</span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>ETS base forecast가 ARIMA보다 원래 더 정확했다. 그런데 ARIMA처럼 **model misspecification이 심할 때 MinT 계열의 정합 효과가 특히 크다**. 예: ARIMA, T=300, 1–24 평균에서 MinT(Shrink) −53.0%, MinT(Sample) −52.6%, BU −5.5%. ETS에서는 MinT(Shrink) −4.7%, WLS<span class="sc">\_</span>v −4.6%.</span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>이 설계에서 BU는 base forecast를 개선하지 못했다(ARIMA T=60 평균 +4.9%).</span>
 <span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a><span class="fu">### 4.5 (3.5) 대규모 계층 (2,047계열)</span></span>
 <span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a></span>
@@ -1565,8 +1565,8 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WLS<span class="sc">\_</span>s <span class="pp">|</span> −1.8 <span class="pp">|</span> −5.3 <span class="pp">|</span> −1.1 <span class="pp">|</span> −3.9 <span class="pp">|</span></span>
 <span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> MinT(Shrink) <span class="pp">|</span> **−2.9** | −4.0 | **−2.3** <span class="pp">|</span> −3.0 <span class="pp">|</span></span>
 <span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>짧은 지평(h=1, 1–4)은 **MinT(Shrink)**, 긴 지평(1–8, 1–16)은 **WLS\_v**가 최고. BU는 h=1\~4에서 큰 손해(최상위 h=1 +63.3%).</span>
-<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>긴 지평에서 Shrink가 밀리는 것은 $W_{h}$ ∝ Ŵ₁ 가정의 한계로 읽을 수 있다(이 해석은 해설자의 것이다).</span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>짧은 horizon(h=1, 1–4)은 **MinT(Shrink)**, 긴 horizon(1–8, 1–16)은 **WLS\_v**가 최고. BU는 h=1\~4에서 큰 손해(최상위 h=1 +63.3%).</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>긴 horizon에서 Shrink가 밀리는 것은 $W_{h}$ ∝ Ŵ₁ 가정의 한계로 읽을 수 있다(이 해석은 이 글의 것이다).</span>
 <span id="cb1-187"><a href="#cb1-187" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-188"><a href="#cb1-188" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. 실증: 호주 국내관광 555계열</span></span>
 <span id="cb1-189"><a href="#cb1-189" aria-hidden="true" tabindex="-1"></a></span>
@@ -1579,11 +1579,11 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-196"><a href="#cb1-196" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-197"><a href="#cb1-197" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.2 평가 설계</span></span>
 <span id="cb1-198"><a href="#cb1-198" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>학습 창 96개월로 1\~12단계 기본 예측(자동 ARIMA, 자동 ETS)을 만들고 조정한다.</span>
+<span id="cb1-199"><a href="#cb1-199" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>학습 창 96개월로 1\~12단계 base forecast(자동 ARIMA, 자동 ETS)을 만들고 정합한다.</span>
 <span id="cb1-200"><a href="#cb1-200" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>창을 한 달씩 굴려 2016-11까지 반복: 1단계 예측 132개, 12단계 예측 121개.</span>
 <span id="cb1-201"><a href="#cb1-201" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>계열당 관측 수(96)가 계열 수(555)보다 적어 **MinT(Sample)는 쓸 수 없었다**.</span>
 <span id="cb1-202"><a href="#cb1-202" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.3 결과 (표 8 발췌, 1–12 평균, 기본 대비 RMSE 변화 %)</span></span>
+<span id="cb1-203"><a href="#cb1-203" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.3 결과 (표 8 발췌, 1–12 평균, base forecast 대비 RMSE 변화 %)</span></span>
 <span id="cb1-204"><a href="#cb1-204" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-205"><a href="#cb1-205" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 수준 <span class="pp">|</span> ARIMA BU <span class="pp">|</span> ARIMA MinT(Shrink) <span class="pp">|</span> ETS BU <span class="pp">|</span> ETS MinT(Shrink) <span class="pp">|</span></span>
 <span id="cb1-206"><a href="#cb1-206" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
@@ -1594,9 +1594,9 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-211"><a href="#cb1-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 전체 × 목적 <span class="pp">|</span> +7.2 <span class="pp">|</span> **−12.4** | +5.1 | **−0.2** <span class="pp">|</span></span>
 <span id="cb1-212"><a href="#cb1-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 지역 × 목적(최하위) <span class="pp">|</span> 0.0 <span class="pp">|</span> **−3.7** | 0.0 | **−1.2** <span class="pp">|</span></span>
 <span id="cb1-213"><a href="#cb1-213" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MinT(Shrink)가 모든 수준에서 기본 예측을 개선**했고, 대부분 가장 정확했다. 예외는 ARIMA 기본 예측의 최상위 수준뿐(OLS가 최고).</span>
-<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>개선 폭은 **기본 예측이 덜 정확할수록 크다**(ARIMA &gt; ETS).</span>
-<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**BU가 가장 나빴다.** 거의 모든 수준·지평에서 기본 예측보다 RMSE가 늘었고, 상위 수준일수록 손해가 컸다.</span>
+<span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MinT(Shrink)가 모든 수준에서 base forecast를 개선**했고, 대부분 가장 정확했다. 예외는 ARIMA base forecast의 최상위 수준뿐(OLS가 최고).</span>
+<span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>개선 폭은 **base forecast가 덜 정확할수록 크다**(ARIMA &gt; ETS).</span>
+<span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**BU가 가장 나빴다.** 거의 모든 수준·horizon에서 base forecast보다 RMSE가 늘었고, 상위 수준일수록 손해가 컸다.</span>
 <span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a><span class="fu">### 5.4 왜 BU가 지는가: 표 9</span></span>
 <span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a></span>
@@ -1609,29 +1609,29 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ETS 계절항 포함 비율 <span class="pp">|</span> 1.00 <span class="pp">|</span> 1.00 <span class="pp">|</span> 0.84 <span class="pp">|</span> 0.48 <span class="pp">|</span></span>
 <span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ETS 추세+계절 <span class="pp">|</span> 0.80 <span class="pp">|</span> 0.32 <span class="pp">|</span> 0.14 <span class="pp">|</span> 0.05 <span class="pp">|</span></span>
 <span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a>최하위로 갈수록 계열이 시끄러워 **계절성·추세를 식별하지 못한다**(계절 포함 50% 미만, 추세+계절 5%). BU는 이 신호를 위에서 가져올 길이 없다. MinT·WLS·OLS는 **상위의 신호를 하위로, 하위의 정보를 상위로** 옮겨 준다. 그래서 가장 시끄러운 최하위에서도 개선이 나온다. 저자들은 조정이 계열 간 **공간 자기상관을 암묵적으로 모형화**하는 효과가 있다고도 설명한다.</span>
+<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a>최하위로 갈수록 계열이 시끄러워 **계절성·추세를 식별하지 못한다**(계절 포함 50% 미만, 추세+계절 5%). BU는 이 신호를 위에서 가져올 길이 없다. MinT·WLS·OLS는 **상위의 신호를 하위로, 하위의 정보를 상위로** 옮겨 준다. 그래서 가장 시끄러운 최하위에서도 개선이 나온다. 저자들은 정합이 계열 간 **공간 자기상관을 암묵적으로 모형화**하는 효과가 있다고도 설명한다.</span>
 <span id="cb1-230"><a href="#cb1-230" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-231"><a href="#cb1-231" aria-hidden="true" tabindex="-1"></a>마지막으로 ETS + MinT(Shrink)로 2017년 지역별 성장률 지도를 그려, 관광 당국이 성장·감소 지역을 한눈에 볼 수 있음을 보인다(그림 6).</span>
 <span id="cb1-232"><a href="#cb1-232" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-233"><a href="#cb1-233" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. 결론과 저자가 밝힌 한계</span></span>
 <span id="cb1-234"><a href="#cb1-234" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-235"><a href="#cb1-235" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Hyndman 외(2011)의 GLS 해는 **식별 문제 때문에 실제로는 계산할 수 없다**. MinT는 같은 모양의 해를 주되 추정 가능한 $W_{h}$를 쓰므로 **실행 가능한 GLS**가 된다.</span>
-<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>조정은 **기본 예측보다 나쁘지 않음이 보장**되므로(W⁻¹ 가중 기준), 저자들은 조정을 항상 쓰고 BU·TD처럼 정보 일부만 쓰는 방법은 피하라고 권한다.</span>
+<span id="cb1-236"><a href="#cb1-236" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>정합은 **base forecast보다 나쁘지 않음이 보장**되므로(W⁻¹ 가중 기준), 저자들은 정합을 항상 쓰고 BU·TD처럼 정보 일부만 쓰는 방법은 피하라고 권한다.</span>
 <span id="cb1-237"><a href="#cb1-237" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>동치식(q×q 역행렬 하나) 덕분에 대규모 계층에도 쓸 수 있다.</span>
-<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>표본공분산은 대규모에서 양정치가 아니거나 잘 추정되지 않으므로 **수축 추정량이 실용적 기본값**이다.</span>
+<span id="cb1-238"><a href="#cb1-238" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>표본공분산은 대규모에서 양정치가 아니거나 잘 추정되지 않으므로 **shrinkage 추정량이 실용적 기본값**이다.</span>
 <span id="cb1-239"><a href="#cb1-239" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>한계·향후 과제:</span>
-<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>예측구간(Lemma 1)에 수축 추정량이 적절한지는 다음 논문으로 미뤘다. 상수 $k_{h}$도 구간에서는 중요하다.</span>
+<span id="cb1-240"><a href="#cb1-240" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>예측구간(Lemma 1)에 shrinkage 추정량이 적절한지는 다음 논문으로 미뤘다. 상수 $k_{h}$도 구간에서는 중요하다.</span>
 <span id="cb1-241"><a href="#cb1-241" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>계층·그룹 구조 자체를 이용하는 더 나은 공분산 추정량이 있는지도 열린 문제다.</span>
 <span id="cb1-242"><a href="#cb1-242" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>구현: R <span class="in">`hts`</span> 패키지(현재는 후속 패키지 <span class="in">`fable`</span>의 <span class="in">`reconcile(min_trace(method = "mint_shrink"))`</span>로 쓰는 경우가 많다).</span>
 <span id="cb1-243"><a href="#cb1-243" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-244"><a href="#cb1-244" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. 비판적으로 읽기</span></span>
 <span id="cb1-245"><a href="#cb1-245" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a>아래는 이 해설을 쓴 쪽의 검토 의견이다. 논문의 주장이 아니다.</span>
+<span id="cb1-246"><a href="#cb1-246" aria-hidden="true" tabindex="-1"></a>아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
 <span id="cb1-247"><a href="#cb1-247" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**"기본 예측보다 나쁘지 않다"는 조건부 보장이다.** 기준이 W⁻¹ 가중 제곱오차 *합*이고, 실제 $W_{h}$를 안다고 놓은 결과다. 추정한 $W_{h}$를 쓰거나, 특정 계열 하나의 RMSE·MASE로 보면 개선이 보장되지 않는다. 실제로 표 8의 ARIMA 최상위(+0.5%)처럼 소폭 나빠지는 칸이 있다.</span>
-<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**h &gt; 1에서 $W_{h}$ ∝ Ŵ₁ 가정.** 2,047계열 실험에서 긴 지평은 WLS<span class="sc">\_</span>v가 이겼다. 다단계 오차 공분산을 1단계로 대신하는 단순화가 지평이 길수록 불리할 수 있다는 신호로 읽힌다.</span>
+<span id="cb1-248"><a href="#cb1-248" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**"base forecast보다 나쁘지 않다"는 조건부 보장이다.** 기준이 W⁻¹ 가중 제곱오차 *합*이고, 실제 $W_{h}$를 안다고 놓은 결과다. 추정한 $W_{h}$를 쓰거나, 특정 계열 하나의 RMSE·MASE로 보면 개선이 보장되지 않는다. 실제로 표 8의 ARIMA 최상위(+0.5%)처럼 소폭 나빠지는 칸이 있다.</span>
+<span id="cb1-249"><a href="#cb1-249" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**h &gt; 1에서 $W_{h}$ ∝ Ŵ₁ 가정.** 2,047계열 실험에서 긴 horizon은 WLS<span class="sc">\_</span>v가 이겼다. 다단계 오차 공분산을 1단계로 대신하는 단순화가 horizon이 길수록 불리할 수 있다는 신호로 읽힌다.</span>
 <span id="cb1-250"><a href="#cb1-250" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**오차 측도가 RMSE 하나다.** 척도가 다른 계열의 RMSE를 평균하면 큰 계열이 결과를 좌우한다. 간헐 수요처럼 0이 많은 계열, 척도 독립 측도(MASE 등)에서의 성능은 이 논문만으로는 알 수 없다.</span>
-<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**기본 예측이 불편하다는 가정.** 간헐 수요에 Croston류를 쓰면 기본 예측이 '수요율'이라 이 가정과 해석이 어긋날 수 있다. 음수 예측이 생기는 문제도 다루지 않는다(비음수 조정은 후속 연구 주제).</span>
+<span id="cb1-251"><a href="#cb1-251" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**base forecast가 불편하다는 가정.** 간헐 수요에 Croston류를 쓰면 base forecast가 '수요율'이라 이 가정과 해석이 어긋날 수 있다. 음수 예측이 생기는 문제도 다루지 않는다(비음수 정합은 후속 연구 주제).</span>
 <span id="cb1-252"><a href="#cb1-252" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**실증이 관광 한 영역이다.** 계열 수(555)가 크고 신호가 뚜렷한 데이터다. 수천\~수만 개의 희소한 품목 수준 계층에서도 같은 순위가 나온다는 근거는 아니다. 이후 문헌(Athanasopoulos 외 2024 리뷰, M5)이 이 일반화를 더 다룬다.</span>
 <span id="cb1-253"><a href="#cb1-253" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**표본 크기와 BU.** 3.2에서 T=60일 때 BU가 거의 MinT(Shrink)만큼 좋았다. 짧은 이력에서는 공분산 추정 이득이 줄어든다는 점을 실험 설계에 반영해야 한다.</span>
 <span id="cb1-254"><a href="#cb1-254" aria-hidden="true" tabindex="-1"></a></span>
@@ -1639,9 +1639,9 @@ P = J - J W_h U (U' W_h U)^{-1} U'
 <span id="cb1-256"><a href="#cb1-256" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-257"><a href="#cb1-257" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-258"><a href="#cb1-258" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** MinT(수축)를 기본 정합으로 쓴다.</span>
+<span id="cb1-259"><a href="#cb1-259" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** MinT(Shrink)를 주 정합 방법으로 쓴다.</span>
 <span id="cb1-260"><a href="#cb1-260" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
-<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. 칸마다 예측한 뒤 MinT 수축으로 합을 맞췄다. 그 결과 시험 기간 오차가 약효군 5.1%, 성분 3.2% 줄었고 검증 기간에도 같은 방향이었다.</span>
+<span id="cb1-261"><a href="#cb1-261" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. 계열마다 예측한 뒤 MinT(Shrink)로 정합했다. 그 결과 시험 기간 오차가 약효군 5.1%, 성분 3.2% 줄었고 검증 기간에도 같은 방향이었다.</span>
 <span id="cb1-262"><a href="#cb1-262" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

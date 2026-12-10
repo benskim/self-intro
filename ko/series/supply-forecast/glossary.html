@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="연재에 나오는 의약품 제도·자료 용어와 평가·모델 용어를 한곳에 모았다. 의약품 분야를 처음 보는 사람을 위한 쪽이다.">
+<meta name="description" content="연재에 나오는 의약품 제도·자료 용어와 평가·모델 용어를 한곳에 모았다. 의약품 분야를 처음 보는 사람을 위한 글이다.">
 
 <title>용어집 – Ben’s Notes</title>
 <style>
@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -221,7 +221,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <div>
   <div class="description">
-    연재에 나오는 의약품 제도·자료 용어와 평가·모델 용어를 한곳에 모았다. 의약품 분야를 처음 보는 사람을 위한 쪽이다.
+    연재에 나오는 의약품 제도·자료 용어와 평가·모델 용어를 한곳에 모았다. 의약품 분야를 처음 보는 사람을 위한 글이다.
   </div>
 </div>
 
@@ -257,15 +257,15 @@ document.addEventListener("DOMContentLoaded", function () {
 <tbody>
 <tr class="odd">
 <td>급여목록</td>
-<td>건강보험이 적용되는 약과 그 상한금액의 공식 목록. 심평원이 매달 새 파일로 낸다. 업체, 제품, 가격, 메모 칸(비고)이 있다 (<a href="../../../ko/series/supply-forecast/part-1.html">1부</a>)</td>
+<td>건강보험이 적용되는 약과 그 상한금액의 공식 목록. 심평원이 매달 새 파일로 낸다. 업체, 제품, 가격, 비고 칸이 있다 (<a href="../../../ko/series/supply-forecast/part-1.html">1부</a>)</td>
 </tr>
 <tr class="even">
 <td>상한금액</td>
 <td>건강보험이 그 약에 대해 인정하는 최고 가격. “약값”이라고 하면 보통 이것이다</td>
 </tr>
 <tr class="odd">
-<td>메모 칸(비고)</td>
-<td>급여목록의 메모 칸. 앞으로의 인하, 급여정지·집행정지 같은 처분이 적힌다 (<a href="../../../ko/series/price-list/part-2.html">「약가인하, 약국은 언제 알 수 있나」 2부</a>)</td>
+<td>비고</td>
+<td>급여목록의 비고 칸. 앞으로의 인하, 급여정지·집행정지 같은 처분이 적힌다 (<a href="../../../ko/series/price-list/part-2.html">「약가인하, 약국은 언제 알 수 있나」 2부</a>)</td>
 </tr>
 <tr class="even">
 <td>급여정지</td>
@@ -374,8 +374,8 @@ document.addEventListener("DOMContentLoaded", function () {
 <td>처방량 예측의 주 지표. 예측 오차를 “지난달 값 그대로 쓰는 예측”의 평소 오차로 나눈 값. 1보다 작으면 그보다 낫다 (<a href="../../../ko/series/supply-forecast/part-3-1.html">3-1부</a>)</td>
 </tr>
 <tr class="even">
-<td>MASE, 분위수 손실</td>
-<td>처방량 예측의 보조 지표. MASE는 RMSSE의 절대오차 판, 분위수 손실은 예측구간의 위치와 폭을 함께 잰다</td>
+<td>MASE, 분위수 손실(pinball loss)</td>
+<td>처방량 예측의 보조 지표. MASE는 RMSSE에서 제곱오차 대신 절대오차를 쓴 지표, 분위수 손실은 예측구간의 위치와 폭을 함께 잰다</td>
 </tr>
 <tr class="odd">
 <td>예측구간, 적중률</td>
@@ -383,7 +383,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 <tr class="even">
 <td>신뢰구간 (부트스트랩)</td>
-<td>약효군이나 성분을 중복을 허락해 다시 뽑아 같은 계산을 수천 번 되풀이한 값의 가운데 95% 범위. 0을 포함하면 “가를 수 없다”고 쓴다</td>
+<td>약효군이나 성분을 중복을 허락해 다시 뽑아 같은 계산을 수천 번 되풀이한 값의 가운데 95% 범위. 0을 포함하면 “통계적으로 유의한 차이가 없다”고 쓴다</td>
 </tr>
 <tr class="odd">
 <td>기저율</td>
@@ -391,23 +391,23 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 <tr class="even">
 <td>PR-AUC</td>
-<td>경보를 위험 순서대로 늘려 갈 때 “맞는 비율”의 평균. 무작위로 순서를 매기면 기저율과 같다 (<a href="../../../ko/series/supply-forecast/part-6-1.html">6-1부</a>)</td>
+<td>경보를 위험 순서대로 늘려 갈 때 정밀도의 평균. 위험 순위를 얼마나 잘 매겼는지(순위 품질)를 잰다. 무작위로 순서를 매기면 기저율과 같다 (<a href="../../../ko/series/supply-forecast/part-6-1.html">6-1부</a>)</td>
 </tr>
 <tr class="odd">
-<td>무작위 대비 배수</td>
-<td>PR-AUC ÷ 기저율. 1 ÷ 기저율보다 클 수 없어 다른 연구와 직접 비교할 수 없다</td>
+<td>무작위 대비 배수 (lift)</td>
+<td>PR-AUC ÷ 기저율. 무작위로 순서를 매길 때보다 몇 배 나은지다. 1 ÷ 기저율보다 클 수 없어 다른 연구와 직접 비교할 수 없다</td>
 </tr>
 <tr class="even">
 <td>상위 10% 경보</td>
 <td>매달 위험 순위 상위 10% 성분에 경보를 내는 운영 방식</td>
 </tr>
 <tr class="odd">
-<td>잡는 비율 (재현율)</td>
+<td>재현율 (recall)</td>
 <td>실제 공급부족 중 경보 목록에 미리 오른 비율. 무엇을 분모로 세느냐에 따라 20~37%로 달라진다 (<a href="../../../ko/series/supply-forecast/part-6-2.html">6-2부</a>)</td>
 </tr>
 <tr class="even">
-<td>맞는 비율 (정밀도)</td>
-<td>경보 중 실제로 공급부족이 난 비율. “경보 100개 중 맞는 개수”로 적는다</td>
+<td>정밀도 (precision)</td>
+<td>경보 중 실제로 공급부족이 난 비율. “경보 100개 중 맞은 개수”로 적는다</td>
 </tr>
 </tbody>
 </table>
@@ -432,15 +432,19 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 <tr class="odd">
 <td>LightGBM</td>
-<td>의사결정나무를 여러 개 쌓는 머신러닝 모델. 처방량 예측에서는 약효군 107개를 한 모델로 함께 학습했다</td>
+<td>의사결정나무를 여러 개 쌓는 머신러닝 모델. 처방량 예측에서는 약효군 107개를 하나의 global model로 학습했다</td>
 </tr>
 <tr class="even">
+<td>global model</td>
+<td>여러 시계열을 한 모델로 함께 학습하는 방식. 계열마다 따로 맞추는 방식(local model)과 대비된다</td>
+</tr>
+<tr class="odd">
 <td>로지스틱 회귀</td>
 <td>사건이 일어날 확률을 정보의 가중합으로 예측하는 모델. 공급부족 경보의 판단 모델이다 (<a href="../../../ko/series/supply-forecast/part-6-1.html">6-1부</a>)</td>
 </tr>
-<tr class="odd">
-<td>정합, MinT</td>
-<td>따로 낸 약효군 예측과 성분 예측의 합이 맞도록 고치는 방법. MinT는 오차가 함께 움직인 정도를 써서 고친다 (<a href="../../../ko/series/supply-forecast/part-5.html">5부</a>)</td>
+<tr class="even">
+<td>정합 (reconciliation), MinT</td>
+<td>따로 낸 약효군 예측과 성분 예측의 합이 맞도록 고치는 방법. bottom-up은 하위 계열 예측을 그대로 더한다. MinT는 계열끼리 오차가 함께 움직인 정도(공분산)를 써서 고치고, MinT(Shrink)는 그 공분산의 비대각 값을 0 쪽으로 당겨 안정시킨 방법이다 (<a href="../../../ko/series/supply-forecast/part-5.html">5부</a>)</td>
 </tr>
 </tbody>
 </table>

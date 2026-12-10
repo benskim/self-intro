@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -208,7 +208,7 @@ document.addEventListener("DOMContentLoaded", function () {
   <ul class="collapse">
   <li><a href="#빗나간-것" id="toc-빗나간-것" class="nav-link" data-scroll-target="#빗나간-것">빗나간 것</a></li>
   <li><a href="#맞은-것" id="toc-맞은-것" class="nav-link" data-scroll-target="#맞은-것">맞은 것</a></li>
-  <li><a href="#가를-수-없었던-것" id="toc-가를-수-없었던-것" class="nav-link" data-scroll-target="#가를-수-없었던-것">가를 수 없었던 것</a></li>
+  <li><a href="#통계적으로-확인하지-못한-것" id="toc-통계적으로-확인하지-못한-것" class="nav-link" data-scroll-target="#통계적으로-확인하지-못한-것">통계적으로 확인하지 못한 것</a></li>
   <li><a href="#예상-없이-나온-것" id="toc-예상-없이-나온-것" class="nav-link" data-scroll-target="#예상-없이-나온-것">예상 없이 나온 것</a></li>
   </ul></li>
   <li><a href="#평가-방법은-어디에" id="toc-평가-방법은-어디에" class="nav-link" data-scroll-target="#평가-방법은-어디에">2. 평가 방법은 어디에</a></li>
@@ -328,17 +328,17 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 <tr class="odd">
 <td>5부</td>
-<td>잔차 비율이 낮을수록(공개된 성분이 많을수록) 합 맞추기의 이득이 크다</td>
+<td>잔차 비율이 낮을수록(공개된 성분이 많을수록) 정합의 이득이 크다</td>
 <td>관계가 없었다(순위 상관 −0.05)</td>
 </tr>
 <tr class="even">
 <td>5부</td>
-<td>성분이 461개로 많으면 함께 학습하는 LightGBM이 ARIMAX만큼 잘한다</td>
+<td>성분이 461개로 많으면 global model인 LightGBM이 ARIMAX만큼 잘한다</td>
 <td>오차가 16% 컸다</td>
 </tr>
 <tr class="odd">
 <td>5부 (설계 때)</td>
-<td>공개 상태가 바뀐 약효군에서는 합 맞추기가 오히려 해롭다</td>
+<td>공개 상태가 바뀐 약효군에서는 정합이 오히려 해롭다</td>
 <td>반대로 이득이 가장 컸다</td>
 </tr>
 <tr class="even">
@@ -349,7 +349,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <tr class="odd">
 <td>8부</td>
 <td>9자리 코드로 나누면 경보가 6부보다 낫다</td>
-<td>구분되지 않았고, 상위 10% 경보가 잡은 비율은 오히려 낮았다(27% 대 37%)</td>
+<td>통계적으로 유의한 차이가 없었고, 상위 10% 경보의 재현율은 오히려 낮았다(27% 대 37%)</td>
 </tr>
 </tbody>
 </table>
@@ -388,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <tr class="even">
 <td>6부</td>
 <td>사용량 공개 상태는 업체 수 외에 정보를 더하지 않는다</td>
-<td>더하지 않는 것으로 보였다. 효과가 있어도 무작위 대비 약 0.8배 이하</td>
+<td>더하지 않는 것으로 보였다. 효과가 있어도 무작위 대비 배수로 약 0.8배 이하</td>
 </tr>
 <tr class="odd">
 <td>8부</td>
@@ -398,8 +398,8 @@ document.addEventListener("DOMContentLoaded", function () {
 </tbody>
 </table>
 </section>
-<section id="가를-수-없었던-것" class="level3">
-<h3 class="anchored" data-anchor-id="가를-수-없었던-것">가를 수 없었던 것</h3>
+<section id="통계적으로-확인하지-못한-것" class="level3">
+<h3 class="anchored" data-anchor-id="통계적으로-확인하지-못한-것">통계적으로 확인하지 못한 것</h3>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -421,8 +421,8 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 <tr class="even">
 <td>6부</td>
-<td>독과점 성분에서는 경보 성능이 경쟁 성분보다 떨어진다</td>
-<td>3.4배 대 5.5배였지만 경쟁 쪽 사례가 적어 가를 수 없었다</td>
+<td>독과점 성분에서는 경보 성능이 경쟁 성분(업체 3개 이상)보다 떨어진다</td>
+<td>3.4배 대 5.5배였지만 경쟁 쪽 사례가 적어 차이가 통계적으로 유의하지 않았다</td>
 </tr>
 <tr class="odd">
 <td>8부</td>
@@ -442,7 +442,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <ul>
 <li><strong>3부: 복잡한 모델은 오차를 줄이지 못했고, 근무일수가 단순한 모델의 오차를 크게 줄였다.</strong> 이 비교는 실행 전 계획에 없었다. LightGBM의 성적이 모델 덕인지 달력 정보 덕인지 가리려고 추가했다. 그래서 다음 실험(5부)에서는 ARIMAX를 미리 정한 기본 모델로 두고 다시 확인했다. 근무일수가 LightGBM의 검증 오차는 오히려 키웠다는 것도 예상하지 못한 결과다.</li>
 <li><strong>6부: 신호는 가격과 과거 공급부족 이력에서 나왔다.</strong> 사후 분석이라, 7부의 다음 실험에서 미리 정한 가설로 확인한다.</li>
-<li><strong>6부: 잡는 비율은 분모를 어디까지로 잡느냐에 따라 20~37%로 달라졌다.</strong> 실행 전 판정 기준은 모델이 맞히도록 정한 대상만 분모로 했다. 사용량이 공개된 성분으로 좁혀도 기준은 넘었다. 공급중단은 거의 잡지 못했다(14%, 무작위 8%).</li>
+<li><strong>6부: 재현율은 분모를 어디까지로 잡느냐에 따라 20~37%로 달라졌다.</strong> 실행 전 판정 기준은 모델이 맞히도록 정한 대상만 분모로 했다. 사용량이 공개된 성분으로 좁혀도 기준은 넘었다. 공급중단은 거의 잡지 못했다(14%, 무작위 8%).</li>
 </ul>
 <p>예상이 빗나간 것이 실패는 아니다. 미리 적어 두지 않았다면, 빗나갔다는 사실 자체를 알 수 없었다.</p>
 </section>
@@ -452,7 +452,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>판정에 쓴 지표와 그 지표를 고른 이유는 쓰인 편으로 옮겼다.</p>
 <ul>
 <li>수요 예측의 RMSSE, 짝지은 비교와 신뢰구간, 예측구간 적중률, 시간 순서 분할: <a href="../../../ko/series/supply-forecast/part-3-1.html">3-1부</a> 5절</li>
-<li>공급부족 경보의 PR-AUC와 무작위 대비 배수, 상위 10% 경보, 성분 단위 신뢰구간, 잡는 비율의 분모 구분: <a href="../../../ko/series/supply-forecast/part-6-1.html">6-1부</a> 5·6절</li>
+<li>공급부족 경보의 PR-AUC와 무작위 대비 배수, 상위 10% 경보, 성분 단위 신뢰구간, 재현율의 분모 구분: <a href="../../../ko/series/supply-forecast/part-6-1.html">6-1부</a> 5·6절</li>
 </ul>
 </section>
 <section id="근거가-남지-않은-선택도-있다" class="level2">
@@ -468,7 +468,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </thead>
 <tbody>
 <tr class="odd">
-<td>예측 거리</td>
+<td>horizon</td>
 <td>1~3개월</td>
 <td>기록 없음</td>
 </tr>
@@ -535,7 +535,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <tr class="even">
 <td>① 맞히는 것이 약국 품절이 아니라 업체 보고다</td>
 <td>플랫폼 품절 표시, 주문했지만 공급되지 않은 기록(결품)</td>
-<td>맞힐 대상을 실제 품절로 정할 수 있다. 사례가 늘어 기저율이 오르고, 경보가 맞는 비율도 함께 오른다. Lee 외는 수량으로 정한 공급 불안정의 기저율이 4.58%였다(이 연재 약 0.5%)</td>
+<td>맞힐 대상을 실제 품절로 정할 수 있다. 사례가 늘어 기저율이 오르고, 경보의 정밀도도 함께 오른다. Lee 외는 수량으로 정한 공급 불안정의 기저율이 4.58%였다(이 연재 약 0.5%)</td>
 </tr>
 <tr class="odd">
 <td>② 분석 단위가 성분이라 주사와 먹는 약이 섞인다</td>
@@ -545,7 +545,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <tr class="even">
 <td>③ 공급 쪽 수량 정보가 없다</td>
 <td>공급처별 입고량, 주문 대비 공급률, 입고 지연 일수</td>
-<td>비슷한 연구에서 중요했던 공급일수(Pall 2023)와 수급 비율(Lee 외)에 해당하는 정보다. 이 연재가 “공개 자료로는 큰 개선이 어렵다”고 본 바로 그 빈칸이다</td>
+<td>비슷한 연구에서 중요했던 제품별 조제량(Pall 2023의 투약일수)과 수급 비율(Lee 외)처럼, 공개 통계보다 잘게 나뉜 수량 정보다. 이 연재가 “공개 자료로는 큰 개선이 어렵다”고 본 바로 그 빈칸이다</td>
 </tr>
 <tr class="odd">
 <td>④ 알려진 위험 변수 일부가 빠졌다</td>
@@ -598,7 +598,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <td><a href="../../../ko/series/supply-forecast/part-6-1.html">6-1부</a></td>
 </tr>
 <tr class="odd">
-<td>잡는 비율의 분모를 함께 적는다</td>
+<td>재현율의 분모를 함께 적는다</td>
 <td>같은 모델이 분모에 따라 20~37%로 읽힌다</td>
 <td><a href="../../../ko/series/supply-forecast/part-6-2.html">6-2부</a></td>
 </tr>

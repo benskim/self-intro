@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-96e7cdb913fa55cb0816f9e453587b79.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -203,11 +203,11 @@ document.addEventListener("DOMContentLoaded", function () {
     <h2 id="toc-title">목차</h2>
    
   <ul>
-  <li><a href="#한-쪽-요약" id="toc-한-쪽-요약" class="nav-link active" data-scroll-target="#한-쪽-요약">한 쪽 요약</a></li>
+  <li><a href="#요약" id="toc-요약" class="nav-link active" data-scroll-target="#요약">요약</a></li>
   <li><a href="#왜-예측-전에-데이터를-의심하나" id="toc-왜-예측-전에-데이터를-의심하나" class="nav-link" data-scroll-target="#왜-예측-전에-데이터를-의심하나">1. 왜 예측 전에 데이터를 의심하나</a></li>
   <li><a href="#성분을-약효군에-잇는-방법" id="toc-성분을-약효군에-잇는-방법" class="nav-link" data-scroll-target="#성분을-약효군에-잇는-방법">2. 성분을 약효군에 잇는 방법</a></li>
   <li><a href="#여러-약효군에-걸친-성분은-얼마나-되나" id="toc-여러-약효군에-걸친-성분은-얼마나-되나" class="nav-link" data-scroll-target="#여러-약효군에-걸친-성분은-얼마나-되나">3. 여러 약효군에 걸친 성분은 얼마나 되나</a></li>
-  <li><a href="#왜-갈리고-어디에-몰려-있나" id="toc-왜-갈리고-어디에-몰려-있나" class="nav-link" data-scroll-target="#왜-갈리고-어디에-몰려-있나">4. 왜 갈리고, 어디에 몰려 있나</a></li>
+  <li><a href="#왜-다른-약효군에-들어가고-어디에-몰려-있나" id="toc-왜-다른-약효군에-들어가고-어디에-몰려-있나" class="nav-link" data-scroll-target="#왜-다른-약효군에-들어가고-어디에-몰려-있나">4. 왜 다른 약효군에 들어가고, 어디에 몰려 있나</a></li>
   <li><a href="#공식-합계에서-공개-성분을-빼면-남는-것-잔차" id="toc-공식-합계에서-공개-성분을-빼면-남는-것-잔차" class="nav-link" data-scroll-target="#공식-합계에서-공개-성분을-빼면-남는-것-잔차">5. 공식 합계에서 공개 성분을 빼면 남는 것: 잔차</a></li>
   <li><a href="#사용량이-가려진-성분은-얼마나-되나" id="toc-사용량이-가려진-성분은-얼마나-되나" class="nav-link" data-scroll-target="#사용량이-가려진-성분은-얼마나-되나">6. 사용량이 가려진 성분은 얼마나 되나</a></li>
   <li><a href="#공개-상태가-바뀌면-무슨-뜻일까" id="toc-공개-상태가-바뀌면-무슨-뜻일까" class="nav-link" data-scroll-target="#공개-상태가-바뀌면-무슨-뜻일까">7. 공개 상태가 바뀌면 무슨 뜻일까</a></li>
@@ -309,8 +309,8 @@ document.addEventListener("DOMContentLoaded", function () {
 </div>
 </div>
 </div>
-<section id="한-쪽-요약" class="level2">
-<h2 class="anchored" data-anchor-id="한-쪽-요약">한 쪽 요약</h2>
+<section id="요약" class="level2">
+<h2 class="anchored" data-anchor-id="요약">요약</h2>
 <ul>
 <li><strong>성분과 약효군은 제품 목록으로 잇는다.</strong> 성분마다 제품이 가장 많이 속한 약효군 하나(대표 약효군)에 연결했다.</li>
 <li><strong>여러 약효군에 걸친 성분은 개수로는 3%, 사용량으로는 11%다.</strong> 몇몇 대형 성분이 먹는 약과 안약처럼 투여 경로에 따라 다른 약효군에 들어가기 때문이다. 이 어긋남은 약효군 96개 중 27개에 몰려 있다.</li>
@@ -367,14 +367,19 @@ document.addEventListener("DOMContentLoaded", function () {
 <section id="여러-약효군에-걸친-성분은-얼마나-되나" class="level2">
 <h2 class="anchored" data-anchor-id="여러-약효군에-걸친-성분은-얼마나-되나">3. 여러 약효군에 걸친 성분은 얼마나 되나</h2>
 <p>같은 현상도 무엇으로 세느냐에 따라 크기가 달라 보인다.</p>
-<p><img src="images/p2_mapping.png" class="img-fluid" alt="세는 방법별 다중 약효군 성분 비율 막대그래프. 성분 수 3.2%, 제품 수 12.5%, 사용량 11.4%. 작은 갈림을 빼면 사용량 6.5%."></p>
+<p><img src="images/p2_mapping.png" class="img-fluid" alt="세는 방법별 다중 약효군 성분 비율 막대그래프. 성분 수 3.2%, 제품 수 12.5%, 사용량 11.4%. 다른 약효군 제품 비중이 5% 미만인 경우를 빼면 사용량 6.5%."></p>
 <p><em>그림 1. 두 약효군 이상에 걸친 성분의 비율. 파랑은 제품 하나라도 다른 약효군에 있으면 걸쳤다고 본 것이고, 주황은 다른 약효군 제품이 5% 이상일 때만 걸쳤다고 본 것이다. 막대 끝 선은 연도별 최소~최대다.</em></p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>세는 방법</th>
-<th>모든 갈림</th>
-<th>작은 갈림(5% 미만) 제외</th>
+<th>다른 약효군 제품이 하나라도 있으면 포함</th>
+<th>다른 약효군 제품 비중 5% 미만은 제외</th>
 </tr>
 </thead>
 <tbody>
@@ -398,23 +403,23 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>이 표에서 볼 것: 성분 개수로는 3%지만 사용량으로는 11%다. 걸친 성분 가운데 사용량이 큰 성분이 있기 때문이다.</p>
 <ul>
 <li><strong>사용량을 끌어올린 것은 큰 성분 두 개다.</strong> 위장약·안약으로 쓰이는 레바미피드(전체 사용량의 2.8%)와, 안약과 주사제로 쓰이는 히알루론산나트륨(2.1%)이다.</li>
-<li><strong>2023년에 사용량 기준이 8.1%에서 11.5%로 뛰었다.</strong> 레바미피드 안약이 급여목록에 들어온 해다. 작은 갈림을 빼면 8년 내내 5.7~6.6%로 안정적이다.</li>
+<li><strong>2023년에 사용량 기준이 8.1%에서 11.5%로 뛰었다.</strong> 레바미피드 안약이 급여목록에 들어온 해다. 다른 약효군 제품 비중이 5% 미만인 경우를 빼면 8년 내내 5.7~6.6%로 안정적이다.</li>
 <li><strong>실행 전에 기준을 정해 두었다.</strong> 사용량 기준 10%를 넘으면 처리 방식을 바꾼다. 11.4%로 기준을 넘었으므로 그냥 넘어가지 않고 다음 절에서 어디에 몰려 있는지 봤다.</li>
 </ul>
 </section>
-<section id="왜-갈리고-어디에-몰려-있나" class="level2">
-<h2 class="anchored" data-anchor-id="왜-갈리고-어디에-몰려-있나">4. 왜 갈리고, 어디에 몰려 있나</h2>
+<section id="왜-다른-약효군에-들어가고-어디에-몰려-있나" class="level2">
+<h2 class="anchored" data-anchor-id="왜-다른-약효군에-들어가고-어디에-몰려-있나">4. 왜 다른 약효군에 들어가고, 어디에 몰려 있나</h2>
 <p>걸친 성분을 9자리 코드로 쪼개 보면, 무엇이 달라서 다른 약효군에 들어갔는지 알 수 있다. 9자리는 성분 4자리, 함량 2자리, 투여 경로 1자리, 제형 2자리다.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>갈린 이유</th>
+<th>다른 약효군에 들어간 이유</th>
 <th>사용량 비중</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>갈림 없음</td>
+<td>한 약효군에만 속함</td>
 <td>88.6%</td>
 </tr>
 <tr class="even">
@@ -439,8 +444,8 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p>이 표에서 볼 것: 갈림의 4분의 3이 투여 경로 차이다. 분류 실수에 가까운 “같은 9자리인데 분류가 다른” 경우는 0.6%로 작다.</p>
-<p>1부의 레보플록사신이 바로 이 경우다. 먹는 약과 주사제는 629 기타의 화학요법제, 안약은 131 안과용제로 분류된다. 레바미피드도 먹는 약(232 소화성궤양용제, 986개 제품)과 안약(131 안과용제, 12개 제품)으로 갈린다.</p>
+<p>이 표에서 볼 것: 여러 약효군에 걸친 사용량의 4분의 3이 투여 경로 차이다. 분류 실수에 가까운 “같은 9자리인데 분류가 다른” 경우는 0.6%로 작다.</p>
+<p>1부의 레보플록사신이 바로 이 경우다. 먹는 약과 주사제는 629 기타의 화학요법제, 안약은 131 안과용제로 분류된다. 레바미피드도 먹는 약(232 소화성궤양용제, 986개 제품)과 안약(131 안과용제, 12개 제품)으로 나뉜다.</p>
 <p><strong>약효군 쪽에서 보면 어긋남은 몇 군데에 몰려 있다.</strong> 약효군마다 공개 성분 사용량 중 “다른 약효군에도 걸친 성분”의 몫을 쟀다. 이 몫을 이 글에서는 <strong>오염도</strong>라고 부른다. 다른 약효군 몫이 섞여 들어왔을 수 있는 정도다.</p>
 <table class="caption-top table">
 <thead>
@@ -649,7 +654,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 <tr class="even">
 <td>사용량이 가려진 달</td>
-<td>0이 아니라 빈칸으로 둔다. 0으로 두면 “처방이 없었다”로 잘못 읽히고, 수요가 띄엄띄엄 나는 간헐 수요처럼 보여 예측 방법을 잘못 고르게 된다(<a href="../../../ko/notes/papers/2026-11-07-syntetos-2005.html">Syntetos 외 2005</a>)</td>
+<td>0이 아니라 빈칸으로 둔다. 0으로 두면 “처방이 없었다”로 잘못 읽히고, 수요가 띄엄띄엄 나는 간헐 수요(intermittent demand)처럼 보여 예측 방법을 잘못 고르게 된다(<a href="../../../ko/notes/papers/2026-11-07-syntetos-2005.html">Syntetos 외 2005</a>)</td>
 <td>5·6부</td>
 </tr>
 <tr class="odd">
@@ -659,7 +664,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p><strong>가려진 달을 0으로 채우면 어떻게 보이나 (사후 분석).</strong> 수요 패턴을 넷으로 나누는 Syntetos 외 2005의 기준(수요가 있는 달 사이의 평균 간격 1.32, 수요 크기의 변동계수 제곱 0.49)으로 2018~2025년 성분을 나눠 봤다.</p>
+<p><strong>가려진 달을 0으로 채우면 어떻게 보이나 (사후 분석).</strong> 수요 패턴을 넷으로 나누는 Syntetos 외 2005의 기준(수요가 있는 달 사이의 평균 간격 1.32, 수요 크기의 변동계수 제곱 0.49)으로 2018~2025년 성분을 나눠 봤다. 네 유형은 smooth(거의 매달 수요가 있고 크기도 안정), erratic(거의 매달 있지만 크기 변동이 큼), intermittent(수요가 띄엄띄엄 나지만 크기는 안정), lumpy(띄엄띄엄 나고 크기 변동도 큼)다.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 16%">
@@ -673,10 +678,10 @@ document.addEventListener("DOMContentLoaded", function () {
 <tr class="header">
 <th>성분</th>
 <th>성분 수</th>
-<th>평탄</th>
-<th>불규칙</th>
-<th>간헐</th>
-<th>덩어리</th>
+<th>smooth</th>
+<th>erratic</th>
+<th>intermittent</th>
+<th>lumpy</th>
 </tr>
 </thead>
 <tbody>
@@ -706,13 +711,13 @@ document.addEventListener("DOMContentLoaded", function () {
 </tr>
 </tbody>
 </table>
-<p>이 표에서 볼 것: 실제 사용량은 거의 모두 꾸준한 “평탄” 수요다. 가려진 달을 0으로 채우면 같은 성분 390개 중 289개(74%)가 띄엄띄엄 쓰이는 간헐·덩어리 수요로 보인다. 그러면 간헐 수요용 예측 방법을 고르게 된다. 사용량이 한 번도 공개되지 않은 성분 1,878개는 나눌 수 없었고, 모든 달 공개 성분 중 2개는 값이 있는 달이 너무 적어 뺐다. 약효군 107개도 같은 기준으로 106개가 평탄, 1개가 불규칙이었다.</p>
+<p>이 표에서 볼 것: 실제 사용량은 거의 모두 smooth 수요다. 가려진 달을 0으로 채우면 같은 성분 390개 중 289개(74%)가 띄엄띄엄 쓰이는 intermittent·lumpy 수요로 보인다. 그러면 간헐 수요용 예측 방법(Croston 등)을 고르게 된다. 사용량이 한 번도 공개되지 않은 성분 1,878개는 나눌 수 없었고, 모든 달 공개 성분 중 2개는 값이 있는 달이 너무 적어 뺐다. 약효군 107개도 같은 기준으로 106개가 smooth, 1개가 erratic이었다.</p>
 </section>
 <section id="이-글의-한계" class="level2">
 <h2 class="anchored" data-anchor-id="이-글의-한계">9. 이 글의 한계</h2>
 <ul>
 <li><strong>잔차를 나눠 재지 못했다.</strong> 가려진 성분, 통계 범위 차이, 연결 어긋남, 반올림이 섞여 있다.</li>
-<li><strong>제품 수로 사용량을 대신했다.</strong> 대표 약효군과 “작은 갈림”은 제품 수로 정했다. 레바미피드처럼 제품은 많아도 사용량이 한쪽에 몰린 성분은 어긋남이 실제보다 크게 잡힌다.</li>
+<li><strong>제품 수로 사용량을 대신했다.</strong> 대표 약효군과 “다른 약효군 제품 비중 5% 미만”은 제품 수로 정했다. 레바미피드처럼 제품은 많아도 사용량이 한쪽에 몰린 성분은 어긋남이 실제보다 크게 잡힌다.</li>
 <li><strong>수량 단위가 섞여 있다.</strong> 의료용 산소 하나가 공식 합계의 10%다.</li>
 <li><strong>2018년 3월에 제품이 한꺼번에 빠진 이유를 확인하지 않았다.</strong> 이 달의 공개 상태 변화는 시장 변화가 아니라 목록 정리일 수 있다.</li>
 </ul>
