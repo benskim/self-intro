@@ -68,6 +68,10 @@ $$
 E_{out} < E_{in} + \sqrt{\frac{\log|H| + \log(2/\delta)}{2N}}
 $$
 
+- $E_{out}$(out-of-sample error): 처음 보는 데이터에서의 오차다. 실제로 낮추고 싶은 값이다.
+- $E_{in}$(in-sample error): 학습 데이터에서의 오차다. 모델을 복잡하게 만들면 보통 줄어든다.
+- 제곱근 항(complexity·표본 페널티): hypothesis class가 클수록(|H|가 클수록) 커진다. 후보 함수가 많을수록 우연히 학습 데이터에 딱 맞는 함수를 고를 가능성이 커져 overfitting 위험이 커지기 때문이다. 표본 수 N이 커질수록 작아진다.
+
 분포 가정이 없는 worst-case 경계다. 시계열은 i.i.d.가 아니므로 N을 effective sample size로 본다. local과 global의 상대 비교가 목적이라 정확한 N은 필요 없고, "경계가 좋으면 더 좋은 방법"이라는 heuristic을 쓴다.
 
 ### 계열 하나만 보면 local이 유리하다
