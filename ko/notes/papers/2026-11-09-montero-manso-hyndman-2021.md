@@ -199,14 +199,18 @@ MASE를 쓴다. scale-free이고 0으로 나눌 일이 드물어 sMAPE보다 안
 
 global linear는 숫자 12개로 10만 개 계열을 예측하면서도 seasonal naïve(MASE 약 1)를 크게 앞섰다. 주기별로 나누면 좋아지고, 나누지 않은 채 주기와 시계열 feature를 넣은 deep network가 모든 local과 cluster 방식을 앞섰다. clustering에 쓰는 정보는 feature로 넣어 모델이 배우게 하는 편이 낫다는 주장의 근거다.
 
-**scale normalization**: deep network AR(12)로 normalization 없음 대비 상대 오차를 봤다(1보다 작으면 개선). linear model은 scale invariant라 이 실험에서 뺐다.
+**scale normalization.** 계열마다 크기(scale)를 나눠 없앤 뒤 학습하고 예측을 되돌리는 전처리다. global model에서 흔히 쓰지만, 저자들은 scale 자체가 예측 정보일 수 있다고 본다. 예컨대 traffic은 차선 점유율이라 최대값이 1인데, 계열별로 나누면 1 근처의 계열과 중간 값의 계열이 똑같아 보인다.
 
-| 지표 | scale normalization | scale normalization + scale을 feature로 |
+실험은 AR(12) 입력의 global deep network 하나로 세 가지를 비교했다: normalization 없음, normalization, normalization 후 scale을 feature로 다시 넣기. linear AR은 입력을 나눠도 예측이 같은 비율로 바뀌기만 해서(scale invariant) 뺐다. 값은 데이터셋마다 normalization 없음의 오차로 나눈 뒤 평균한 것이다(1보다 작으면 개선, 1단계 앞 예측).
+
+| 지표 | normalization | normalization + scale feature |
 | --- | --- | --- |
 | relative MASE | 0.9497 | 0.9479 |
 | relative MAE | **1.0213** | 0.9959 |
 
-MASE로는 scale normalization이 도움이 됐지만, **scale을 그대로 재는 MAE로는 2% 나빠졌다.** 지운 scale을 feature로 다시 넣으면 MAE도 normalization 없음과 비슷해졌다. MASE 같은 scale-free 지표가 scale normalization의 효과를 부풀린다는 저자들의 지적과 맞는 결과다. 예컨대 traffic은 최대값이 1(차선 점유율 100%)이라는 정보가 있는데, 계열별 scale normalization은 이를 지운다.
+저자들의 결론: normalization은 도움이 되고, scale을 feature로 다시 넣으면 조금 더 낫다. 다만 normalization 없는 모델은 큰 계열이 loss를 지배해 불리했을 수 있어, scale을 어떻게 다룰지에 대한 처방은 아니라고 덧붙인다.
+
+검토 의견: 지표에 따라 결과가 갈린다. 계열마다 scale로 나눈 MASE로는 normalization이 5% 나았지만, scale을 그대로 재는 MAE로는 2% 나빴다. normalization은 MASE와 같은 기준으로 학습하는 셈이라 MASE에서 유리하다. 저자들이 실험 앞에서 "scale-free 지표가 normalization의 효과를 부풀린다"고 한 지적과 맞는다. scale을 feature로 다시 넣으면 MAE도 normalization 없음과 비슷해진다(0.9959).
 
 ## 무엇이 달라지나
 
