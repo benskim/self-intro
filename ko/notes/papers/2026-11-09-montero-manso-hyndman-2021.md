@@ -108,6 +108,8 @@ $$
 | memory | AR order마다 parameter 하나라면 $\lvert J\rvert$는 order로 정해진다 | parameter가 64비트 실수면 $\prod 2^{64L_i} = 2^{64G}$, 곧 $\sum_i L_i = G$. 같은 성능이면 **총 memory가 같다** | 그림 1 |
 | partitioning | S를 P개로 나눠 묶음마다 global을 맞추면 complexity 항이 묶음별 $\lvert H\rvert$의 곱이 된다. P = 1이 global, P = K가 local | — | 그림 4 |
 
+$L_i$는 계열 $i$의 local AR order(memory, 곧 parameter 수), $G$는 global AR order다. parameter 하나가 64비트 실수면 가질 수 있는 값이 $2^{64}$가지이므로 $|H_i| = 2^{64L_i}$, $|J| = 2^{64G}$다. 이를 ②의 조건 $\prod|H_i| = |J|$에 넣으면 $\sum_i L_i = G$가 된다.
+
 memory는 ①과 ②가 함께 가리키는 방법이다. ①은 global에 긴 memory가 **필요하다**고 했고, ②는 global이 긴 memory를 **써도 된다**고 말한다.
 
 partitioning에서 데이터를 보고 나누는 clustering은 나누는 방법의 선택 자체가 complexity를 폭발적으로 늘려 worst-case 경계가 무의미해진다. 그래서 저자들은 가장 단순한 random partitioning만 시험한다.
@@ -240,7 +242,7 @@ global과 local은 똑같이 일반적이고, global은 더 복잡해도 general
 「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.
 
 - **적용한 것:** 약효군 107개를 한 모델로 학습하는 global model(LightGBM)을 후보로 둔다.
-- **계획과 달라진 점:** global model보다 약효군별 local model인 통계 모델(근무일수를 넣은 ARIMA)이 나았다([3-2부](../../series/supply-forecast/part-3-2.qmd)). **확인된 이유:** 같은 근무일수 정보를 주자 ARIMA는 오차가 검증 10%, 시험 23% 줄었지만 LightGBM은 검증에서 오히려 5% 늘었다. 달력 효과를 약효군마다 계수로 직접 맞추는 통계 모델이 이 정보를 더 잘 썼다. **추정(확인 안 함):** 학습 자료가 약효군 107개 × 월 5\~8년으로 적어, 여러 계열을 함께 학습해 얻는 이점이 작았다.
+- **계획과 달라진 점:** global model보다 약효군별 local model인 통계 모델(근무일수를 넣은 ARIMA)이 나았다([3-2부](../../series/supply-forecast/part-3-2.qmd)). **확인된 이유:** 같은 근무일수 정보를 주자 ARIMA는 오차가 검증 10%, 시험 23% 줄었지만 LightGBM은 검증에서 오히려 5% 늘었다. 달력 효과를 약효군마다 계수로 직접 맞추는 통계 모델이 이 정보를 더 잘 썼다. **추정(확인 안 함):** 학습 자료가 약효군 107개 × 월 5\~8년으로 적어, 여러 계열을 함께 학습해 얻는 이점이 작았다. **사후 분석:** memory와 model class를 바꿔 봤다. 약효군 107개를 함께 맞춘 global 선형 AR은 lag를 25개월로 늘리면 13개월보다 나빴다(검증 1.099 대 0.866). 선형과 LightGBM은 구분되지 않았고, 둘 다 약효군별 ARIMAX에 졌다. 계열이 짧아 긴 lag를 쓰면 학습할 달이 줄었다. partitioning은 시험하지 않았다.
 
 ## 부록: pooled regression {#appendix-pooled}
 
