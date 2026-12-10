@@ -35,7 +35,7 @@ code-tools: false
 
 ## 수급 예측을 위해 읽은 것 {#forecast-notes}
 
-[약국 고충 시장조사](subjects/drug_store.md)의 1위 고충(품절·수급 불안정)을 다룬 [「공개 데이터로 의약품 수급 예측하기」](series/supply-forecast/part-1.qmd)를 설계하며 읽은 논문이다. 예측을 어떻게 평가할지, 여러 계열을 어떻게 예측할지, 합계를 어떻게 맞출지, 공급부족을 어떻게 미리 알지의 순서로 읽었다.
+[약국 고충 시장조사](subjects/drug_store.md)의 1위 고충(품절·수급 불안정)을 다룬 [「공개 데이터로 의약품 수급 예측하기」](series/supply-forecast/part-1.qmd)를 설계하며 읽은 논문이다. 예측을 어떻게 평가할지, 여러 계열을 어떻게 예측할지, 계층의 합을 어떻게 정합할지, 공급부족을 어떻게 미리 알지의 순서로 읽었다.
 
 ### 논문 읽기 지도
 
@@ -43,12 +43,12 @@ code-tools: false
 
 | 과제 | 논문 | 적용한 부분 |
 | --- | --- | --- |
-| ① 데이터 진단 | [Syntetos 외 2005](notes/papers/2026-11-07-syntetos-2005.md) | 가려진 달은 빈칸 |
-| ② 기본 예측 | [Montero-Manso & Hyndman 2021](notes/papers/2026-11-09-montero-manso-hyndman-2021.md) | 전역 LightGBM 후보 |
+| ① 데이터 진단 | [Syntetos 외 2005](notes/papers/2026-11-07-syntetos-2005.md) | 사용량이 가려진 달은 0이 아닌 빈칸 |
+| ② 기본 예측 | [Montero-Manso & Hyndman 2021](notes/papers/2026-11-09-montero-manso-hyndman-2021.md) | global model(LightGBM) 후보 |
 | ② 기본 예측 | [M5 정확도 대회](notes/papers/2026-11-11-m5-accuracy.md) | 기준 예측, RMSSE |
-| ③ 합 맞추기 | [Athanasopoulos 외 2024](notes/papers/2026-11-14-forecast-reconciliation-review.md) | 정합 방법 후보 |
-| ③ 합 맞추기 | [Wickramasuriya 외 2019](notes/papers/2026-11-16-wickramasuriya-2019-mint.md) | MinT(수축) |
-| ④ 평가 | [Hyndman & Koehler 2006](notes/papers/2026-11-03-hyndman-koehler-2006.md) | 척도 없는 오차 지표 |
+| ③ 정합(reconciliation) | [Athanasopoulos 외 2024](notes/papers/2026-11-14-forecast-reconciliation-review.md) | 정합 방법 후보 |
+| ③ 정합(reconciliation) | [Wickramasuriya 외 2019](notes/papers/2026-11-16-wickramasuriya-2019-mint.md) | MinT(Shrink) |
+| ④ 평가 | [Hyndman & Koehler 2006](notes/papers/2026-11-03-hyndman-koehler-2006.md) | scaled error(MASE) |
 | ④ 평가 | [Bergmeir 외 2018](notes/papers/2026-11-05-bergmeir-2018.md) | 시간 순서 분할 |
 | ④ 평가 | [M5 불확실성 대회](notes/papers/2026-11-12-m5-uncertainty.md) | 예측구간 평가 |
 | ⑤ 공급부족 | [Pall 외 2023](notes/papers/2026-11-19-pall-2023.md) | 공급부족 크기, 이웃 약의 공급부족 |
