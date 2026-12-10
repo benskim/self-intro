@@ -210,7 +210,7 @@ global linear는 숫자 12개로 10만 개 계열을 예측하면서도 seasonal
 
 저자들의 결론: normalization은 도움이 되고, scale을 feature로 다시 넣으면 조금 더 낫다. 다만 normalization 없는 모델은 큰 계열이 loss를 지배해 불리했을 수 있어, scale을 어떻게 다룰지에 대한 처방은 아니라고 덧붙인다.
 
-검토 의견: 지표에 따라 결과가 갈린다. 계열마다 scale로 나눈 MASE로는 normalization이 5% 나았지만, scale을 그대로 재는 MAE로는 2% 나빴다. normalization은 MASE와 같은 기준으로 학습하는 셈이라 MASE에서 유리하다. 저자들이 실험 앞에서 "scale-free 지표가 normalization의 효과를 부풀린다"고 한 지적과 맞는다. scale을 feature로 다시 넣으면 MAE도 normalization 없음과 비슷해진다(0.9959).
+지표에 따라 결과가 갈린다. 계열마다 scale로 나눈 MASE로는 normalization이 5% 나았지만, scale을 그대로 재는 MAE로는 2% 나빴다. normalization은 MASE와 같은 기준으로 학습하는 셈이라 MASE에서 유리하다. 저자들이 실험 앞에서 "scale-free 지표가 normalization의 효과를 부풀린다"고 한 지적과 맞는다. scale을 feature로 다시 넣으면 MAE도 normalization 없음과 비슷해진다(0.9959).
 
 ## 논의: 기존 관행과 무엇이 다른가 (원문 6절)
 
@@ -235,16 +235,9 @@ global linear는 숫자 12개로 10만 개 계열을 예측하면서도 seasonal
 
 ## 비판적으로 읽기
 
-아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.
-
-1. **명제 1은 존재 결과다.** global 함수가 '존재한다'는 것이지, 주어진 model class와 데이터로 찾을 수 있다는 뜻은 아니다. 실무 판단은 실험과 cross-validation에 기대야 한다.
-2. **경계는 매우 느슨하다.** "경계가 좋으면 성능도 좋다"는 heuristic이고, 계열 간 독립과 effective sample size라는 가정이 있다. 같은 약효군의 의약품처럼 서로 영향을 주는 계열에서는 이 가정이 약해진다.
-3. **잘 튜닝한 모델과의 비교가 아니다.** 각 방법의 효과만 보려고 global model을 일부러 단순하게 썼고, local 쪽 ensembling도 뺐다. 튜닝 없는 regression tree가 나빴던 것도 이 때문일 수 있다.
-4. **memory 실험은 memory level마다 분석한 계열이 다르다.** 긴 memory일수록 긴 계열만 남으므로, memory 효과와 계열 구성 변화가 섞일 수 있다.
-5. **원문 본문과 그림이 어긋나는 곳이 있다.** M1 월별 lag 12→13의 "거의 30%"는 그림으로 9% 남짓이고, partitioning 그림에서 ARIMA를 앞서는 것은 order 38 이후다. 숫자를 인용할 때는 그림과 함께 확인해야 한다.
-6. **one-step-ahead만 본 실험이 많다.** in-sample·out-of-sample 비교(그림 4), M4 전체 실험, scale normalization 실험이 모두 one-step-ahead다. 여러 달 앞을 보는 수급 예측에서는 recursive forecasting의 오차 누적을 따로 확인해야 한다.
-7. **intermittent demand 예외는 설명되지 않았다.** dominick과 car parts에서 memory를 늘리면 나빠진 이유를 저자들도 모른다. 성분 단위 의약품 수요에도 intermittent 계열이 있을 수 있다.
-8. **워킹페이퍼판이다.** IJF 게재본과 숫자나 구성이 다를 수 있으므로, 인용할 때는 게재본을 확인해야 한다.
+1. **계열이 서로 독립이라는 가정이 있다.** global이 평균 오차에서 유리하다는 ②의 결과(명제 2)는 계열들이 서로 독립이라고 가정한다. 한 약이 품절되면 대체약 사용량이 느는 같은 약효군 의약품처럼 서로 영향을 주는 계열에서는 이 가정이 맞지 않아, global이 유리하다는 보장도 약해진다.
+2. **잘 튜닝한 모델끼리의 비교가 아니다.** 저자들은 각 처치의 효과만 보려고 global model을 일부러 단순하게 두었다. 튜닝하지 않은 regression tree가 linear보다 나빴던 것도 이 때문일 수 있다. 실험 결과를 "잘 만든 global이 잘 만든 local을 이긴다"로 읽으면 안 된다.
+3. **대부분 한 단계 앞만 예측했다.** in-sample·out-of-sample 비교(그림 4), M4 전체 실험, scale normalization 실험은 모두 one-step-ahead다. 이 연재처럼 1~3개월 앞을 recursive로 예측하면 오차가 쌓이므로, 결과가 그대로 이어진다고 볼 수 없다.
 
 ## 이 연재에 적용한 것
 
@@ -255,7 +248,7 @@ global linear는 숫자 12개로 10만 개 계열을 예측하면서도 seasonal
 
 ## 부록: pooled regression {#appendix-pooled}
 
-이 논문은 global model을 pooled regression이라고도 부른다. 이 말은 패널 데이터 계량경제학에서 온 것이라, 그쪽의 기본 비교인 **pooled OLS와 fixed effects(FE) 모형**으로 뜻을 정리하고 이 논문의 global·local과 이어 본다. 논문에 없는 일반적인 설명이며, 3절은 검토 의견이다.
+이 논문은 global model을 pooled regression이라고도 부른다. 이 말은 패널 데이터 계량경제학에서 온 것이라, 그쪽의 기본 비교인 **pooled OLS와 fixed effects(FE) 모형**으로 뜻을 정리하고 이 논문의 global·local과 이어 본다. 논문에 없는 일반적인 설명이다.
 
 ### 1. Pooled OLS와 fixed effects
 
@@ -291,7 +284,7 @@ $$
 
 local은 FE보다 한 걸음 더 나가 기울기까지 계열마다 따로 둔다. 그래서 모수가 계열 수 $K$에 비례해 늘고, 이 논문의 generalization bound에서 local의 복잡도가 계열 수에 따라 커지는 것과 같은 이야기다. 이 논문이 계열마다 MASE의 scale로 나누는 scale normalization([오차 지표와 전처리](#오차-지표와-전처리))는 계열 사이의 차이를 모형 밖에서 미리 줄인다는 점에서 FE와 닮았다. 다만 FE는 개체별 평균 수준을 빼고(절편), scale normalization은 scale을 나눈다는 점이 다르다.
 
-### 3. 목적이 다르다 (검토 의견)
+### 3. 목적이 다르다
 
 - **계량경제학은 $\hat\beta$의 편향을, 예측은 out-of-sample error를 본다.** 패널 분석에서 pooled OLS가 문제인 것은 기울기를 인과 효과로 읽을 때 편향되기 때문이다. 예측에서는 계수 해석이 목적이 아니므로, 계수가 다소 편향되더라도 분산이 크게 줄어 out-of-sample error가 작아지면 pooled가 낫다. 이 논문의 주장도 이 bias-variance 관점이다.
 - **시차 종속변수가 있으면 FE도 편향된다.** 위 AR처럼 $y_{i,t-1}$을 설명변수로 쓰는 dynamic panel에서 within 추정은 계열이 짧을 때 $1/T$ 정도의 편향(Nickell bias)을 갖는다. "FE를 쓰면 깨끗하다"는 직관은 AR 예측 모형에서는 그대로 성립하지 않는다.
