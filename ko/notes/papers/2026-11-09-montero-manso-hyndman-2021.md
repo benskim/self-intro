@@ -212,14 +212,16 @@ global linear는 숫자 12개로 10만 개 계열을 예측하면서도 seasonal
 
 검토 의견: 지표에 따라 결과가 갈린다. 계열마다 scale로 나눈 MASE로는 normalization이 5% 나았지만, scale을 그대로 재는 MAE로는 2% 나빴다. normalization은 MASE와 같은 기준으로 학습하는 셈이라 MASE에서 유리하다. 저자들이 실험 앞에서 "scale-free 지표가 normalization의 효과를 부풀린다"고 한 지적과 맞는다. scale을 feature로 다시 넣으면 MAE도 normalization 없음과 비슷해진다(0.9959).
 
-## 무엇이 달라지나
+## 논의: 기존 관행과 무엇이 다른가 (원문 6절)
 
-- **global은 "비슷한 계열"에만 쓰는 것이 아니다.** 명제 1로 similarity 가정이 필요 없고, 계열별 dummy를 넣어야 한다는 관행도 필수가 아니다(interaction 있는 linear model에 계열 dummy를 넣으면 사실상 local linear가 된다). 아무 계열이나 더해 집합을 만들 수 있으니 data augmentation에도 쓸 수 있다.
+아래는 원문 6절(Discussion and related work)의 정리다. 앞 절과 겹치는 내용(similarity 가정, global의 memory, scale normalization)은 뺐다.
+
+- **계열 dummy는 필수가 아니다.** 계열을 구분하는 dummy를 넣는 관행은 근사에 필요하지 않다(interaction 있는 global linear model에 계열 dummy를 넣으면 local linear와 같아진다). 아무 계열이나 더해 집합을 만들 수 있으니 data augmentation에도 쓸 수 있다.
 - **고전적 global 방법**은 global을 local만큼 단순하게 쓰라고 했다. 이 논문은 반대로 더 복잡해도 된다고 말한다. **현대적 global 방법**(DeepAR 등)은 복잡한 모델이 계열 간 complex pattern을 잡아서 잘 된다고 설명했다. 이 논문은 global의 강점이 pattern이 아니라 generalization에 있다고 본다. 서로 관련 없는 단순한 pattern이 많을 때도 global을 쓸 수 있다.
 - **relatedness를 정의한다.** "관련 있는 계열"은 예시로만 설명돼 왔다. 저자들은 두 partition 중 경계가 더 좋은 쪽(묶음 크기가 같다면 in-sample error가 더 작은 쪽)을 더 related한 partition으로 정의한다. model과 loss function 없이는 relatedness를 잴 수 없다.
 - **model class를 특정하지 않는다.** complexity를 특정 모델과 분리했으므로 tree·kernel·nearest neighbor도 정당화된다. gradient boosting은 GEFCom2014와 M5에서 좋은 성적을 냈다.
-- **memory와 LSTM.** LSTM은 이름과 달리 긴 memory를 배우기 어렵고, non-recurrent global AR도 긴 memory를 잘 맞춘다. convolution은 capacity를 줄여서 잘 되지만 크고 heterogeneous한 데이터에서는 underfitting 위험이 있다.
-- **scale normalization과 seasonality 제거는 정보를 버릴 수 있다.** 둘 다 complexity를 줄이는 강한 가정이다. outlier 계열과 학습 속도에는 도움이 되지만, 실제 문제는 scale invariant가 아닌 경우가 많다.
+- **LSTM과 convolution.** LSTM은 이름과 달리 긴 memory를 배우기 어렵다. convolution은 capacity를 줄여서 잘 되지만 크고 heterogeneous한 데이터에서는 underfitting 위험이 있다.
+- **seasonality 제거도 정보를 버릴 수 있다.** 계열마다 계절 패턴을 빼고 나머지만 global로 맞추는 전처리는 "신경망은 서로 다른 seasonality를 배우지 못한다"는 근거로 권장돼 왔다. 저자들의 실험에서 global 신경망은 계절 패턴을 잘 잡았고, 이 전처리는 scale normalization(④ 그 밖의 실험)처럼 global이 쓸 정보를 지울 수 있다.
 - **multivariate와는 다른 축이다.** global은 "같은 방식으로 움직인다", multivariate는 "서로 의존하며 움직인다"를 가정한다. 계열 간 dependence가 강하면 이 논문의 보장은 사라진다. 대상 계열을 빼고 covariate만으로 예측하면 일반 회귀가 되어 명제 1이 성립하지 않는다(아이스크림과 우산 판매를 기온만으로 함께 예측할 수는 없다). 대상 계열을 입력에 넣어야 명제 1이 돌아온다.
 
 ## 결론
