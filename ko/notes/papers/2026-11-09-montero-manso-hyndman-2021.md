@@ -88,7 +88,7 @@ E^{Local}_{out} < E^{Local}_{in} + \sqrt{\frac{\log\left(\prod_{i=1}^{K}|H_i|\ri
 E^{Global}_{out} < E^{Global}_{in} + \sqrt{\frac{\log|J| + \log(2/\delta)}{2NK}}
 $$
 
-local은 계열마다 함수를 고르므로, 만약 계열 $i$마다 선택할 수 있는 후보 함수가 3개($|H_i| = 3$)라고 가정하면, 계열마다 3개 중 하나를 고르면 전체로는 $3^K$개 중 하나를 고르는 셈이다(union bound). Hoeffding 부등식은 동일 분포를 요구하지 않으므로, 계열들이 heterogeneous해도 독립이기만 하면 된다.
+local은 계열마다 함수를 고르므로, 만약 계열 $i$마다 선택할 수 있는 후보 함수가 3개($|H_i| = 3$)라고 가정하면, 전체로는 $3^K$개 중 하나를 고르는 셈이다(union bound). Hoeffding 부등식은 동일 분포를 요구하지 않으므로, 계열들이 heterogeneous해도 독립이기만 하면 된다.
 
 **핵심 결과.** 두 방식의 in-sample error가 같다고 두면, 같은 경계가 되는 조건은
 
