@@ -1,6 +1,6 @@
 ---
 title: "Athanasopoulos 외 2024: 예측 정합(Forecast Reconciliation) 리뷰"
-description: "합계 구조가 있는 시계열의 예측을 서로 맞추는 방법(bottom-up, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다."
+description: "계층(hierarchical)·그룹(grouped) 구조가 있는 시계열의 예측을 합이 맞도록 조정하는 방법(bottom-up, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다."
 date: "2026-11-14"
 categories: [계층 정합]
 toc: true

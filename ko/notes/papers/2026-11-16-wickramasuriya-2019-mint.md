@@ -1,6 +1,6 @@
 ---
 title: "Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합"
-description: "계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다."
+description: "base forecast 오차의 공분산 행렬을 써서 정합하는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다."
 date: "2026-11-16"
 categories: [계층 정합]
 toc: true
