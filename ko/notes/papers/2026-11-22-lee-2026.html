@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", function () {
   </ul></li>
   <li><a href="#결과" id="toc-결과" class="nav-link" data-scroll-target="#결과">결과</a>
   <ul class="collapse">
-  <li><a href="#알고리즘-비교-변수-35개-제품-단위-교차검증" id="toc-알고리즘-비교-변수-35개-제품-단위-교차검증" class="nav-link" data-scroll-target="#알고리즘-비교-변수-35개-제품-단위-교차검증">알고리즘 비교 (변수 35개, 제품 단위 교차검증)</a></li>
+  <li><a href="#알고리즘-비교-변수-35개-제품-단위-cross-validation" id="toc-알고리즘-비교-변수-35개-제품-단위-cross-validation" class="nav-link" data-scroll-target="#알고리즘-비교-변수-35개-제품-단위-cross-validation">알고리즘 비교 (변수 35개, 제품 단위 cross-validation)</a></li>
   <li><a href="#개-변수-기준-모델" id="toc-개-변수-기준-모델" class="nav-link" data-scroll-target="#개-변수-기준-모델">10개 변수 기준 모델</a></li>
   <li><a href="#nested-cross-validation과-운영-지표" id="toc-nested-cross-validation과-운영-지표" class="nav-link" data-scroll-target="#nested-cross-validation과-운영-지표">nested cross-validation과 운영 지표</a></li>
   <li><a href="#robustness" id="toc-robustness" class="nav-link" data-scroll-target="#robustness">robustness</a></li>
@@ -491,8 +491,8 @@ document.addEventListener("DOMContentLoaded", function () {
 </section>
 <section id="결과" class="level2">
 <h2 class="anchored" data-anchor-id="결과">결과</h2>
-<section id="알고리즘-비교-변수-35개-제품-단위-교차검증" class="level3">
-<h3 class="anchored" data-anchor-id="알고리즘-비교-변수-35개-제품-단위-교차검증">알고리즘 비교 (변수 35개, 제품 단위 교차검증)</h3>
+<section id="알고리즘-비교-변수-35개-제품-단위-cross-validation" class="level3">
+<h3 class="anchored" data-anchor-id="알고리즘-비교-변수-35개-제품-단위-cross-validation">알고리즘 비교 (변수 35개, 제품 단위 cross-validation)</h3>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -617,7 +617,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <ol type="1">
 <li><strong>맞히는 대상이 측정값에 가깝다.</strong> 불안정은 공급량과 사용량의 차이로 정의되고, 변수도 같은 두 계열에서 나온다. 저자들이 persistence 효과를 따로 확인했지만, 공급이 줄어드는 흐름을 한 달 먼저 읽는 것에 가깝다. 저자들도 “원인이 아니라 결과에 가까운 신호”라고 적었다.</li>
 <li><strong>상위 10%의 “절반”은 매달 목록의 성과가 아니다.</strong> 여러 달을 모아 순위를 매겼으므로, 위험이 높은 달(코로나19 이후)이 목록을 많이 차지할 수 있다. 매달 상위 10%를 뽑으면 값이 달라질 수 있다. 저자들도 이 점을 밝혔다.</li>
-<li><strong>시간 순서 검증이 엄격하지 않다.</strong> 경계 달이 학습과 시험에 함께 들어가고, 주 결과는 제품 단위 교차검증이다. 미래 기간에 대한 성능으로 읽기에는 낙관적일 수 있다.</li>
+<li><strong>시간 순서 검증이 엄격하지 않다.</strong> 경계 달이 학습과 시험에 함께 들어가고, 주 결과는 제품 단위 cross-validation이다. 미래 기간에 대한 성능으로 읽기에는 낙관적일 수 있다.</li>
 <li><strong>알고리즘 선택이 크게 중요하지 않다.</strong> 상위 앙상블의 차이가 표준편차 안이다. “랜덤 포레스트가 최선”보다 “트리 앙상블이 로지스틱보다 낫다”가 이 자료로 말할 수 있는 범위다.</li>
 <li><strong>공개되지 않은 자료다.</strong> 심평원 수급 모니터링 자료는 계약으로만 받을 수 있어, 같은 분석을 공개 자료로 그대로 따라 할 수 없다.</li>
 <li><strong>기준값이 하나의 운영 정의다.</strong> 수급 비율 0.20은 공식 공급부족 정의가 아니다. 사용량은 공급이 막히면 함께 줄어들어, 실제로 채우지 못한 수요는 일부만 보인다.</li>
@@ -628,7 +628,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
 <li><strong>적용한 것:</strong> 새로 생기는 공급부족만 맞히는 연구와 숫자를 나란히 놓는다.</li>
-<li><strong>계획과 달라진 점:</strong> 없다. 정한 대로 썼다. .</li>
+<li><strong>계획과 달라진 점:</strong> 없다. 정한 대로 썼다.</li>
 </ul>
 
 
@@ -1267,7 +1267,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a><span class="fu">## 결과</span></span>
 <span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="fu">### 알고리즘 비교 (변수 35개, 제품 단위 교차검증)</span></span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a><span class="fu">### 알고리즘 비교 (변수 35개, 제품 단위 cross-validation)</span></span>
 <span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 모델 <span class="pp">|</span> PR-AUC <span class="pp">|</span> ROC-AUC <span class="pp">|</span></span>
 <span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
@@ -1325,7 +1325,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**맞히는 대상이 측정값에 가깝다.** 불안정은 공급량과 사용량의 차이로 정의되고, 변수도 같은 두 계열에서 나온다. 저자들이 persistence 효과를 따로 확인했지만, 공급이 줄어드는 흐름을 한 달 먼저 읽는 것에 가깝다. 저자들도 "원인이 아니라 결과에 가까운 신호"라고 적었다.</span>
 <span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**상위 10%의 "절반"은 매달 목록의 성과가 아니다.** 여러 달을 모아 순위를 매겼으므로, 위험이 높은 달(코로나19 이후)이 목록을 많이 차지할 수 있다. 매달 상위 10%를 뽑으면 값이 달라질 수 있다. 저자들도 이 점을 밝혔다.</span>
-<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**시간 순서 검증이 엄격하지 않다.** 경계 달이 학습과 시험에 함께 들어가고, 주 결과는 제품 단위 교차검증이다. 미래 기간에 대한 성능으로 읽기에는 낙관적일 수 있다.</span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**시간 순서 검증이 엄격하지 않다.** 경계 달이 학습과 시험에 함께 들어가고, 주 결과는 제품 단위 cross-validation이다. 미래 기간에 대한 성능으로 읽기에는 낙관적일 수 있다.</span>
 <span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**알고리즘 선택이 크게 중요하지 않다.** 상위 앙상블의 차이가 표준편차 안이다. "랜덤 포레스트가 최선"보다 "트리 앙상블이 로지스틱보다 낫다"가 이 자료로 말할 수 있는 범위다.</span>
 <span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**공개되지 않은 자료다.** 심평원 수급 모니터링 자료는 계약으로만 받을 수 있어, 같은 분석을 공개 자료로 그대로 따라 할 수 없다.</span>
 <span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**기준값이 하나의 운영 정의다.** 수급 비율 0.20은 공식 공급부족 정의가 아니다. 사용량은 공급이 막히면 함께 줄어들어, 실제로 채우지 못한 수요는 일부만 보인다.</span>
@@ -1335,8 +1335,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 새로 생기는 공급부족만 맞히는 연구와 숫자를 나란히 놓는다.</span>
-<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다. 정한 대로 썼다.</span>
-<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다. 정한 대로 썼다.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

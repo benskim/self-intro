@@ -540,12 +540,12 @@ document.addEventListener("DOMContentLoaded", function () {
 <h2 class="anchored" data-anchor-id="비판적으로-읽기">비판적으로 읽기</h2>
 <p>아래는 논문에 적힌 숫자와 설계를 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</p>
 <ol type="1">
-<li><strong>미리 맞히는 예측이 아니다.</strong> 결과변수와 변수가 같은 2년 안에 있고, 제조사 수는 연구 시작 시점 값이다. “이 약이 앞으로 부족해질까”가 아니라 “어떤 특성의 약이 이 기간 목록에 올랐나”를 가른 것이다. 제목의 “예측”은 이 뜻으로 읽어야 한다.</li>
+<li><strong>미리 맞히는 예측이 아니다.</strong> 결과변수와 변수가 같은 2년 안에 있고, 제조사 수는 연구 시작 시점 값이다. “이 약이 앞으로 부족해질까”가 아니라 “어떤 특성의 약이 이 기간 목록에 올랐나”를 가른 것이다. 제목의 “예측”은 이 뜻으로 읽어야 한다. 기간 표기도 엇갈린다. Methods는 결과변수를 2016~2017년 목록으로 정했지만, Discussion은 포함된 공급부족 약의 공급부족 기록일이 2014~2017년이라고 적었다.</li>
 <li><strong>기저율이 높다.</strong> 공급부족 약이 27.8%라 PPV 0.80이나 accuracy 0.87을 드문 사건을 맞히는 문제와 나란히 비교할 수 없다. 모두 “아니다”로 답해도 accuracy는 0.72다.</li>
-<li><strong>같은 자료로 변수를 고르고 평가했다.</strong> 단순 회귀로 유의한 변수를 고른 뒤 같은 자료로 교차검증했다. 변수 선택이 교차검증 밖에서 일어나 성능이 낙관적일 수 있다.</li>
+<li><strong>같은 자료로 변수를 고르고 평가했다.</strong> 단순 회귀로 유의한 변수를 고른 뒤 같은 자료로 cross-validation했다. 변수 선택이 cross-validation 밖에서 일어나 성능이 낙관적일 수 있다.</li>
 <li><strong>오즈비가 지나치게 크다.</strong> 전해질 101배(신뢰구간 30~482)는 전해질 74개 중 거의 모두가 공급부족이었다는 뜻에 가깝다. 이런 범주는 (quasi-)complete separation에 가까워 계수가 불안정하다.</li>
 <li><strong>제조사 수의 단위가 적혀 있지 않다.</strong> 오즈비 0.11이 “제조사 1개 늘 때”라면 제조사가 2개만 늘어도 공급부족 오즈가 약 80분의 1로 줄어든다는 뜻이라, 평균 4.9개, 표준편차 4.6인 자료에서 그대로 믿기 어렵다. 변수를 변환했거나 표준화했을 수 있지만 본문에 설명이 없다.</li>
-<li><strong>표기 오류.</strong> Table 3에서 “주사만”의 신뢰구간(1.43~4.13)이 바로 위 “둘 다”와 같고 점추정값 3.94를 거의 포함하지 못한다. 옮겨 적는 과정의 오류로 보인다.</li>
+<li><strong>표기 오류.</strong> Table 3에서 “주사만”의 신뢰구간(1.43~4.13)이 바로 위 “둘 다”와 같고 점추정값 3.94를 거의 포함하지 못한다. 옮겨 적는 과정의 오류로 보인다. 또 Key Points는 마약류 3~5등급을 공급부족 위험을 높이는 변수로 적었지만, Table 3에서는 오즈비 2.47(0.96~7.05), P &gt; 0.05로 유의하지 않다.</li>
 <li><strong>한 병원의 목록이다.</strong> 결과변수가 그 병원 팀이 관리한 목록이라, 병원이 쓰지 않는 약의 공급부족은 빠지고 목록 기준이 팀의 판단에 달려 있다.</li>
 </ol>
 </section>
@@ -554,7 +554,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
 <li><strong>적용한 것:</strong> 로지스틱 회귀를 비교 기준으로 두고, 업체 수와 투여 경로를 위험 변수로 본다.</li>
-<li><strong>계획과 달라진 점:</strong> 업체 수 신호가 약했다. <strong>이유:</strong> 성분 단위에서는 업체 1곳뿐인 주사와 업체가 많은 먹는 약이 한 줄로 합쳐져, 업체 수가 대체 가능성을 나타내지 못했다. 9자리 코드로 나누니 업체가 많을수록 공급부족 비율이 한 방향으로 줄었다(<a href="../../../ko/series/supply-forecast/part-8.html">8부</a>). 그래도 경보는 나아지지 않았다. <strong>이유:</strong> 보고된 코드만 정답으로 가르친 학습이 성분 단위 채점과 어긋났고, 성분의 과거 공급부족 이력 같은 강한 신호가 코드마다 흩어졌다(<a href="../../../ko/series/supply-forecast/part-8.html">8부</a>). .</li>
+<li><strong>계획과 달라진 점:</strong> 업체 수 신호가 약했다. <strong>이유:</strong> 성분 단위에서는 업체 1곳뿐인 주사와 업체가 많은 먹는 약이 한 줄로 합쳐져, 업체 수가 대체 가능성을 나타내지 못했다. 9자리 코드로 나누니 업체가 많을수록 공급부족 비율이 한 방향으로 줄었다(<a href="../../../ko/series/supply-forecast/part-8.html">8부</a>). 그래도 경보는 나아지지 않았다. <strong>이유:</strong> 보고된 코드만 정답으로 가르친 학습이 성분 단위 채점과 어긋났고, 성분의 과거 공급부족 이력 같은 강한 신호가 코드마다 흩어졌다(<a href="../../../ko/series/supply-forecast/part-8.html">8부</a>).</li>
 </ul>
 
 
@@ -1209,12 +1209,12 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>아래는 논문에 적힌 숫자와 설계를 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
 <span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**미리 맞히는 예측이 아니다.** 결과변수와 변수가 같은 2년 안에 있고, 제조사 수는 연구 시작 시점 값이다. "이 약이 앞으로 부족해질까"가 아니라 "어떤 특성의 약이 이 기간 목록에 올랐나"를 가른 것이다. 제목의 "예측"은 이 뜻으로 읽어야 한다.</span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**미리 맞히는 예측이 아니다.** 결과변수와 변수가 같은 2년 안에 있고, 제조사 수는 연구 시작 시점 값이다. "이 약이 앞으로 부족해질까"가 아니라 "어떤 특성의 약이 이 기간 목록에 올랐나"를 가른 것이다. 제목의 "예측"은 이 뜻으로 읽어야 한다. 기간 표기도 엇갈린다. Methods는 결과변수를 2016~2017년 목록으로 정했지만, Discussion은 포함된 공급부족 약의 공급부족 기록일이 2014~2017년이라고 적었다.</span>
 <span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**기저율이 높다.** 공급부족 약이 27.8%라 PPV 0.80이나 accuracy 0.87을 드문 사건을 맞히는 문제와 나란히 비교할 수 없다. 모두 "아니다"로 답해도 accuracy는 0.72다.</span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**같은 자료로 변수를 고르고 평가했다.** 단순 회귀로 유의한 변수를 고른 뒤 같은 자료로 교차검증했다. 변수 선택이 교차검증 밖에서 일어나 성능이 낙관적일 수 있다.</span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**같은 자료로 변수를 고르고 평가했다.** 단순 회귀로 유의한 변수를 고른 뒤 같은 자료로 cross-validation했다. 변수 선택이 cross-validation 밖에서 일어나 성능이 낙관적일 수 있다.</span>
 <span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**오즈비가 지나치게 크다.** 전해질 101배(신뢰구간 30~482)는 전해질 74개 중 거의 모두가 공급부족이었다는 뜻에 가깝다. 이런 범주는 (quasi-)complete separation에 가까워 계수가 불안정하다.</span>
 <span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**제조사 수의 단위가 적혀 있지 않다.** 오즈비 0.11이 "제조사 1개 늘 때"라면 제조사가 2개만 늘어도 공급부족 오즈가 약 80분의 1로 줄어든다는 뜻이라, 평균 4.9개, 표준편차 4.6인 자료에서 그대로 믿기 어렵다. 변수를 변환했거나 표준화했을 수 있지만 본문에 설명이 없다.</span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**표기 오류.** Table 3에서 "주사만"의 신뢰구간(1.43~4.13)이 바로 위 "둘 다"와 같고 점추정값 3.94를 거의 포함하지 못한다. 옮겨 적는 과정의 오류로 보인다.</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**표기 오류.** Table 3에서 "주사만"의 신뢰구간(1.43~4.13)이 바로 위 "둘 다"와 같고 점추정값 3.94를 거의 포함하지 못한다. 옮겨 적는 과정의 오류로 보인다. 또 Key Points는 마약류 3~5등급을 공급부족 위험을 높이는 변수로 적었지만, Table 3에서는 오즈비 2.47(0.96~7.05), P &gt; 0.05로 유의하지 않다.</span>
 <span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**한 병원의 목록이다.** 결과변수가 그 병원 팀이 관리한 목록이라, 병원이 쓰지 않는 약의 공급부족은 빠지고 목록 기준이 팀의 판단에 달려 있다.</span>
 <span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
@@ -1222,8 +1222,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 로지스틱 회귀를 비교 기준으로 두고, 업체 수와 투여 경로를 위험 변수로 본다.</span>
-<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 업체 수 신호가 약했다. **이유:** 성분 단위에서는 업체 1곳뿐인 주사와 업체가 많은 먹는 약이 한 줄로 합쳐져, 업체 수가 대체 가능성을 나타내지 못했다. 9자리 코드로 나누니 업체가 많을수록 공급부족 비율이 한 방향으로 줄었다([8부](../../series/supply-forecast/part-8.qmd)). 그래도 경보는 나아지지 않았다. **이유:** 보고된 코드만 정답으로 가르친 학습이 성분 단위 채점과 어긋났고, 성분의 과거 공급부족 이력 같은 강한 신호가 코드마다 흩어졌다(<span class="co">[</span><span class="ot">8부</span><span class="co">](../../series/supply-forecast/part-8.qmd)</span>).</span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 업체 수 신호가 약했다. **이유:** 성분 단위에서는 업체 1곳뿐인 주사와 업체가 많은 먹는 약이 한 줄로 합쳐져, 업체 수가 대체 가능성을 나타내지 못했다. 9자리 코드로 나누니 업체가 많을수록 공급부족 비율이 한 방향으로 줄었다([8부](../../series/supply-forecast/part-8.qmd)). 그래도 경보는 나아지지 않았다. **이유:** 보고된 코드만 정답으로 가르친 학습이 성분 단위 채점과 어긋났고, 성분의 과거 공급부족 이력 같은 강한 신호가 코드마다 흩어졌다(<span class="co">[</span><span class="ot">8부</span><span class="co">](../../series/supply-forecast/part-8.qmd)</span>).</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

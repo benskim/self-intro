@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="0이 섞이고 척도가 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다.">
+<meta name="description" content="0이 섞이고 scale이 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다.">
 
 <title>Hyndman &amp; Koehler 2006: 예측 정확도 지표 다시 보기와 MASE – Ben’s Notes</title>
 <style>
@@ -296,7 +296,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    0이 섞이고 척도가 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다.
+    0이 섞이고 scale이 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다.
   </div>
 </div>
 
@@ -364,7 +364,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>네 가지 단순 방법(과거 평균, naïve, 단순지수평활 SES, Holt)을 적용하고, 표본내(1단계) 성과와 표본외(홀드아웃) 성과를 여러 지표로 계산했다.</p>
+<p>네 가지 단순 방법(과거 평균, naïve, 단순지수평활 SES, Holt)을 적용하고, in-sample(1단계) 성과와 out-of-sample(홀드아웃) 성과를 여러 지표로 계산했다.</p>
 <p><strong>표 3 (윤활유 판매, 예제 C) — 지표별 결과</strong></p>
 <table class="caption-top table">
 <thead>
@@ -438,7 +438,7 @@ window.Quarto = {
 </table>
 <ul>
 <li>간헐 수요에서는 <strong>MASE만 쓸 수 있는 값</strong>을 낸다. sMAPE·sMdAPE는 값은 나오지만 2.00(상한)에 붙어 방법 간 구분이 안 된다.</li>
-<li>예제 A(M3 N0472)에서도 GMRAE는 모든 방법에서 ∞, MdRAE·GMRAE는 naïve에서 정의 불가였다. 예제 B(디즈니)에서는 MAPE가 표본내에서 ∞, <strong>sMAPE가 음수</strong>(−0.80, −2.04 등)로 나왔다. ‘절대’ 백분율 오차라는 이름과 맞지 않는다.</li>
+<li>예제 A(M3 N0472)에서도 GMRAE는 naïve 외 모든 방법에서 ∞, MdRAE·GMRAE는 naïve에서 정의 불가였다. 예제 B(디즈니)에서는 MAPE가 in-sample에서 ∞, <strong>sMAPE가 음수</strong>(−0.80, −2.04 등)로 나왔다. ‘절대’ 백분율 오차라는 이름과 맞지 않는다.</li>
 <li>원인: 0으로 나누기(∞), 0/0(정의 불가, 예: <span class="math inline">\(Y_{t}\)</span>/(<span class="math inline">\(Y_{t}\)</span> − <span class="math inline">\(Y_{t-1}\)</span>)에서 두 값이 모두 0이거나 같을 때), 0에 가까운 수로 나누기(폭주).</li>
 <li>저자들은 순위나 “벤치마크보다 나은 비율”(M-경쟁에서 사용)은 <strong>오차 크기를 말해 주지 않으므로</strong> 비교에서 뺐다.</li>
 </ul>
@@ -450,14 +450,14 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="scale-dependent-measures-mse-rmse-mae-mdae">2.1 scale-dependent measures (MSE, RMSE, MAE, MdAE)</h3>
 <ul>
 <li>정의: MSE = mean(e²), RMSE = √MSE, MAE = mean(|e|), MdAE = median(|e|).</li>
-<li>같은 데이터에서 방법끼리 비교할 때는 좋다. 그러나 <strong>척도가 다른 계열끼리 섞으면 안 된다.</strong> M-경쟁(1982)이 MSE를 계열 간 비교에 써서 크게 비판받았다.</li>
-<li>RMSE·MSE는 이상치에 민감해서 MAE·MdAE를 선호하는 사람도 있다.</li>
+<li>같은 데이터에서 방법끼리 비교할 때는 좋다. 그러나 <strong>scale이 다른 계열끼리 섞으면 안 된다.</strong> M-경쟁(1982)이 MSE를 계열 간 비교에 써서 크게 비판받았다.</li>
+<li>RMSE·MSE는 outlier에 민감해서 MAE·MdAE를 선호하는 사람도 있다.</li>
 </ul>
 </section>
 <section id="percentage-errors-mape-mdape-rmspe-rmdspe" class="level3">
 <h3 class="anchored" data-anchor-id="percentage-errors-mape-mdape-rmspe-rmdspe">2.2 percentage errors (MAPE, MdAPE, RMSPE, RMdSPE)</h3>
 <ul>
-<li><span class="math inline">\(p_{t}\)</span> = 100·<span class="math inline">\(e_{t}\)</span> / <span class="math inline">\(Y_{t}\)</span>. 척도가 없어져 계열 간 비교에 자주 쓴다.</li>
+<li><span class="math inline">\(p_{t}\)</span> = 100·<span class="math inline">\(e_{t}\)</span> / <span class="math inline">\(Y_{t}\)</span>. scale이 없어져 계열 간 비교에 자주 쓴다.</li>
 <li>약점 1: <strong><span class="math inline">\(Y_{t}\)</span> = 0이면 무한대·정의 불가</strong>, 0 근처면 분포가 극단적으로 치우친다. 간헐 수요에서는 아예 쓸 수 없다. M3는 양수 데이터만 넣는 식으로 피했는데 실무에서는 불가능한 우회다.</li>
 <li>약점 2: <strong>의미 있는 0점</strong>을 전제한다(섭씨·화씨 온도에는 무의미).</li>
 <li>약점 3: 양의 오차와 음의 오차를 다르게 벌한다.</li>
@@ -483,7 +483,7 @@ window.Quarto = {
 </section>
 <section id="제안-scaled-error와-mase" class="level2">
 <h2 class="anchored" data-anchor-id="제안-scaled-error와-mase">3. 제안: scaled error와 MASE</h2>
-<p>relative errors와 relative measures는 “벤치마크와 비교해 척도를 없앤다”는 생각은 좋았지만 각각 문제가 있었다. 저자들의 해법은 <strong>분모를 ’학습 구간 naïve 1단계 예측의 평균 절대오차’라는 상수로 고정</strong>하는 것이다.</p>
+<p>relative errors와 relative measures는 “벤치마크와 비교해 scale을 없앤다”는 생각은 좋았지만 각각 문제가 있었다. 저자들의 해법은 <strong>분모를 ’학습 구간 naïve 1단계 예측의 평균 절대오차’라는 상수로 고정</strong>하는 것이다.</p>
 <p><span class="math display">\[
 q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qquad \text{MASE} = \operatorname{mean}(|q_t|)
 \]</span></p>
@@ -491,16 +491,16 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <li>분모는 학습 데이터에서 한 번 계산하는 <strong>상수</strong>다. 시점마다 바뀌는 벤치마크 오차로 나누지 않으므로 0 근처 값으로 나누는 폭주가 없다.</li>
 <li><span class="math inline">\(q_{t}\)</span> &lt; 1: 학습 구간 평균 naïve 1단계 예측보다 나은 예측. <span class="math inline">\(q_{t}\)</span> &gt; 1: 그보다 나쁜 예측.</li>
 <li><strong>정의가 안 되는 유일한 경우</strong>: 학습 구간 값이 전부 같을 때(분모 0).</li>
-<li>같은 방식으로 RMSSE(제곱 평균의 제곱근), MdASE(중앙값)도 정의할 수 있다. 저자들은 MASE를 선호한다. RMSSE보다 이상치에 덜 민감하고 해석이 쉬우며, MdASE보다 작은 표본에서 덜 흔들리기 때문이다. RMSSE를 쓴다면 분모도 naïve의 RMSE로 맞추는 편이 낫다고 덧붙인다.</li>
-<li>왜 표준편차가 아니라 naïve MAE로 나누나: Billah 외(2005)는 학습 구간 표준편차로 나눴는데, <strong>단위근이 있는 비정상 계열에서는 표본이 길수록 분모가 커진다</strong>. naïve MAE는 단위근이 하나 이하라는 약한 가정만 필요하다(실데이터에서는 거의 항상 성립).</li>
+<li>같은 방식으로 RMSSE(제곱 평균의 제곱근), MdASE(중앙값)도 정의할 수 있다. 저자들은 MASE를 선호한다. RMSSE보다 outlier에 덜 민감하고 해석이 쉬우며, MdASE보다 작은 표본에서 덜 흔들리기 때문이다. RMSSE를 쓴다면 분모도 naïve의 RMSE로 맞추는 편이 낫다고 덧붙인다.</li>
+<li>왜 표준편차가 아니라 naïve MAE로 나누나: Billah 외(2005)는 학습 구간 표준편차로 나눴는데, <strong>unit root가 있는 비정상 계열에서는 표본이 길수록 분모가 커진다</strong>. naïve MAE는 unit root가 하나 이하라는 약한 가정만 필요하다(실데이터에서는 거의 항상 성립).</li>
 <li>다단계 예측이면 분모를 <strong>다단계 naïve 오차</strong>로 바꿔도 된다고 언급한다. 1단계 분모를 쓰면 다단계 MASE는 보통 1보다 크다.</li>
 <li>비대칭 손실이 필요하면 scaled error에 비대칭 함수를 씌울 수 있다고도 덧붙인다.</li>
 </ul>
-<p>세 예제 표에서 MASE만 모든 칸에 유한한 값을 냈다. 예제 C(간헐 수요)에서 표본외 MASE는 평균 0.39, naïve 0.15, SES 0.35, Holt 0.20이었다.</p>
+<p>세 예제 표에서 MASE만 모든 칸에 유한한 값을 냈다. 예제 C(간헐 수요)에서 out-of-sample MASE는 평균 0.39, naïve 0.15, SES 0.35, Holt 0.20이었다.</p>
 </section>
 <section id="m3-데이터에-적용과-결론" class="level2">
 <h2 class="anchored" data-anchor-id="m3-데이터에-적용과-결론">4. M3 데이터에 적용과 결론</h2>
-<p>M3 경쟁(3,003계열)의 제출 예측에 MASE를 적용했다. 분모는 1단계 표본내 naïve 오차다. 그래서 다단계 horizon에서는 값이 1보다 큰 것이 보통이다(예: 2는 “표본내 naïve 1단계 오차의 약 두 배”).</p>
+<p>M3 경쟁(3,003계열)의 제출 예측에 MASE를 적용했다. 분모는 1단계 in-sample naïve 오차다. 그래서 다단계 horizon에서는 값이 1보다 큰 것이 보통이다(예: 2는 “in-sample naïve 1단계 오차의 약 두 배”).</p>
 <p><strong>표 4 발췌 (전 horizon 평균 MASE)</strong></p>
 <table class="caption-top table">
 <thead>
@@ -571,8 +571,8 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <p><strong>결론</strong></p>
 <ul>
 <li>20년간의 지표 논쟁이 놓친 근본 문제: M-경쟁·M3와 기존 권고 지표는 <strong>흔한 상황에서 무한대·정의 불가</strong>가 된다.</li>
-<li>scaled error와 MASE를 표준으로 삼자. 거의 항상 정의되고 유한하며 해석이 쉽다(1 초과 = 표본내 naïve 1단계보다 나쁨).</li>
-<li>예외적으로 다른 지표가 나은 경우: 모든 계열이 <strong>같은 척도</strong>면 설명이 쉬운 MAE, 모든 값이 <strong>0보다 훨씬 큰 양수</strong>면 단순한 MAPE도 괜찮다. 그러나 척도가 제각각이고 0 근처·음수 값이 있으면 MASE가 최선이다.</li>
+<li>scaled error와 MASE를 표준으로 삼자. 거의 항상 정의되고 유한하며 해석이 쉽다(1 초과 = in-sample naïve 1단계보다 나쁨).</li>
+<li>예외적으로 다른 지표가 나은 경우: 모든 계열이 <strong>같은 scale</strong>이면 설명이 쉬운 MAE, 모든 값이 <strong>0보다 훨씬 큰 양수</strong>면 단순한 MAPE도 괜찮다. 그러나 scale이 제각각이고 0 근처·음수 값이 있으면 MASE가 최선이다.</li>
 </ul>
 </section>
 <section id="비판적으로-읽기" class="level2">
@@ -591,7 +591,7 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
 <li><strong>적용한 것:</strong> 계열마다 크기가 달라도 비교할 수 있는 scale-free 오차 지표를 쓴다.</li>
-<li><strong>계획과 달라진 점:</strong> 주 지표는 MASE가 아니라 절대오차 대신 제곱오차를 쓰는 RMSSE로 했다. 쓴 모델이 모두 제곱오차로 학습하는 평균 예측이라 평가 기준을 맞췄다. MASE는 보조 지표로 계산했고, 여섯 모델의 순위가 검증·시험 모두 RMSSE와 같았다(<a href="../../../ko/series/supply-forecast/part-3-2.html">3-2부</a> 3절). .</li>
+<li><strong>계획과 달라진 점:</strong> 주 지표는 MASE가 아니라 절대오차 대신 제곱오차를 쓰는 RMSSE로 했다. 쓴 모델이 모두 제곱오차로 학습하는 평균 예측이라 평가 기준을 맞췄다. MASE는 보조 지표로 계산했고, 여섯 모델의 순위가 검증·시험 모두 RMSSE와 같았다(<a href="../../../ko/series/supply-forecast/part-3-2.html">3-2부</a> 3절).</li>
 </ul>
 
 
@@ -1129,7 +1129,7 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Hyndman &amp; Koehler 2006: 예측 정확도 지표 다시 보기와 MASE"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "0이 섞이고 척도가 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다."</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "0이 섞이고 scale이 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-03"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [예측 평가]</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
@@ -1155,7 +1155,7 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> B <span class="pp">|</span> 디즈니 월간 로그수익률(1990–1999) <span class="pp">|</span> **0과 음수**가 있다 <span class="pp">|</span></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> C <span class="pp">|</span> 대형 용기 윤활유 월 판매량(3년) <span class="pp">|</span> **0이 많은 소량 계수 데이터**(간헐 수요) <span class="pp">|</span></span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>네 가지 단순 방법(과거 평균, naïve, 단순지수평활 SES, Holt)을 적용하고, 표본내(1단계) 성과와 표본외(홀드아웃) 성과를 여러 지표로 계산했다.</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>네 가지 단순 방법(과거 평균, naïve, 단순지수평활 SES, Holt)을 적용하고, in-sample(1단계) 성과와 out-of-sample(홀드아웃) 성과를 여러 지표로 계산했다.</span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>**표 3 (윤활유 판매, 예제 C) — 지표별 결과**</span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
@@ -1170,7 +1170,7 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **MASE** <span class="pp">|</span> 0.89 <span class="pp">|</span> 0.39 <span class="pp">|</span> 1.00 <span class="pp">|</span> 0.35 <span class="pp">|</span> 0.20 <span class="pp">|</span></span>
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>간헐 수요에서는 **MASE만 쓸 수 있는 값**을 낸다. sMAPE·sMdAPE는 값은 나오지만 2.00(상한)에 붙어 방법 간 구분이 안 된다.</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>예제 A(M3 N0472)에서도 GMRAE는 모든 방법에서 ∞, MdRAE·GMRAE는 naïve에서 정의 불가였다. 예제 B(디즈니)에서는 MAPE가 표본내에서 ∞, **sMAPE가 음수**(−0.80, −2.04 등)로 나왔다. '절대' 백분율 오차라는 이름과 맞지 않는다.</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>예제 A(M3 N0472)에서도 GMRAE는 naïve 외 모든 방법에서 ∞, MdRAE·GMRAE는 naïve에서 정의 불가였다. 예제 B(디즈니)에서는 MAPE가 in-sample에서 ∞, **sMAPE가 음수**(−0.80, −2.04 등)로 나왔다. '절대' 백분율 오차라는 이름과 맞지 않는다.</span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>원인: 0으로 나누기(∞), 0/0(정의 불가, 예: $Y_{t}$/($Y_{t}$ − $Y_{t-1}$)에서 두 값이 모두 0이거나 같을 때), 0에 가까운 수로 나누기(폭주).</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>저자들은 순위나 "벤치마크보다 나은 비율"(M-경쟁에서 사용)은 **오차 크기를 말해 주지 않으므로** 비교에서 뺐다.</span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
@@ -1181,12 +1181,12 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.1 scale-dependent measures (MSE, RMSE, MAE, MdAE)</span></span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>정의: MSE = mean(e²), RMSE = √MSE, MAE = mean(|e|), MdAE = median(|e|).</span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>같은 데이터에서 방법끼리 비교할 때는 좋다. 그러나 **척도가 다른 계열끼리 섞으면 안 된다.** M-경쟁(1982)이 MSE를 계열 간 비교에 써서 크게 비판받았다.</span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>RMSE·MSE는 이상치에 민감해서 MAE·MdAE를 선호하는 사람도 있다.</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>같은 데이터에서 방법끼리 비교할 때는 좋다. 그러나 **scale이 다른 계열끼리 섞으면 안 된다.** M-경쟁(1982)이 MSE를 계열 간 비교에 써서 크게 비판받았다.</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>RMSE·MSE는 outlier에 민감해서 MAE·MdAE를 선호하는 사람도 있다.</span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2.2 percentage errors (MAPE, MdAPE, RMSPE, RMdSPE)</span></span>
 <span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$p_{t}$ = 100·$e_{t}$ / $Y_{t}$. 척도가 없어져 계열 간 비교에 자주 쓴다.</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$p_{t}$ = 100·$e_{t}$ / $Y_{t}$. scale이 없어져 계열 간 비교에 자주 쓴다.</span>
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>약점 1: **$Y_{t}$ = 0이면 무한대·정의 불가**, 0 근처면 분포가 극단적으로 치우친다. 간헐 수요에서는 아예 쓸 수 없다. M3는 양수 데이터만 넣는 식으로 피했는데 실무에서는 불가능한 우회다.</span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>약점 2: **의미 있는 0점**을 전제한다(섭씨·화씨 온도에는 무의미).</span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>약점 3: 양의 오차와 음의 오차를 다르게 벌한다.</span>
@@ -1206,7 +1206,7 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. 제안: scaled error와 MASE</span></span>
 <span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>relative errors와 relative measures는 "벤치마크와 비교해 척도를 없앤다"는 생각은 좋았지만 각각 문제가 있었다. 저자들의 해법은 **분모를 '학습 구간 naïve 1단계 예측의 평균 절대오차'라는 상수로 고정**하는 것이다.</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>relative errors와 relative measures는 "벤치마크와 비교해 scale을 없앤다"는 생각은 좋았지만 각각 문제가 있었다. 저자들의 해법은 **분모를 '학습 구간 naïve 1단계 예측의 평균 절대오차'라는 상수로 고정**하는 것이다.</span>
 <span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>$$</span>
 <span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qquad \text{MASE} = \operatorname{mean}(|q_t|)</span>
@@ -1215,16 +1215,16 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>분모는 학습 데이터에서 한 번 계산하는 **상수**다. 시점마다 바뀌는 벤치마크 오차로 나누지 않으므로 0 근처 값으로 나누는 폭주가 없다.</span>
 <span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$q_{t}$ &lt; 1: 학습 구간 평균 naïve 1단계 예측보다 나은 예측. $q_{t}$ &gt; 1: 그보다 나쁜 예측.</span>
 <span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**정의가 안 되는 유일한 경우**: 학습 구간 값이 전부 같을 때(분모 0).</span>
-<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>같은 방식으로 RMSSE(제곱 평균의 제곱근), MdASE(중앙값)도 정의할 수 있다. 저자들은 MASE를 선호한다. RMSSE보다 이상치에 덜 민감하고 해석이 쉬우며, MdASE보다 작은 표본에서 덜 흔들리기 때문이다. RMSSE를 쓴다면 분모도 naïve의 RMSE로 맞추는 편이 낫다고 덧붙인다.</span>
-<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>왜 표준편차가 아니라 naïve MAE로 나누나: Billah 외(2005)는 학습 구간 표준편차로 나눴는데, **단위근이 있는 비정상 계열에서는 표본이 길수록 분모가 커진다**. naïve MAE는 단위근이 하나 이하라는 약한 가정만 필요하다(실데이터에서는 거의 항상 성립).</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>같은 방식으로 RMSSE(제곱 평균의 제곱근), MdASE(중앙값)도 정의할 수 있다. 저자들은 MASE를 선호한다. RMSSE보다 outlier에 덜 민감하고 해석이 쉬우며, MdASE보다 작은 표본에서 덜 흔들리기 때문이다. RMSSE를 쓴다면 분모도 naïve의 RMSE로 맞추는 편이 낫다고 덧붙인다.</span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>왜 표준편차가 아니라 naïve MAE로 나누나: Billah 외(2005)는 학습 구간 표준편차로 나눴는데, **unit root가 있는 비정상 계열에서는 표본이 길수록 분모가 커진다**. naïve MAE는 unit root가 하나 이하라는 약한 가정만 필요하다(실데이터에서는 거의 항상 성립).</span>
 <span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>다단계 예측이면 분모를 **다단계 naïve 오차**로 바꿔도 된다고 언급한다. 1단계 분모를 쓰면 다단계 MASE는 보통 1보다 크다.</span>
 <span id="cb1-92"><a href="#cb1-92" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>비대칭 손실이 필요하면 scaled error에 비대칭 함수를 씌울 수 있다고도 덧붙인다.</span>
 <span id="cb1-93"><a href="#cb1-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>세 예제 표에서 MASE만 모든 칸에 유한한 값을 냈다. 예제 C(간헐 수요)에서 표본외 MASE는 평균 0.39, naïve 0.15, SES 0.35, Holt 0.20이었다.</span>
+<span id="cb1-94"><a href="#cb1-94" aria-hidden="true" tabindex="-1"></a>세 예제 표에서 MASE만 모든 칸에 유한한 값을 냈다. 예제 C(간헐 수요)에서 out-of-sample MASE는 평균 0.39, naïve 0.15, SES 0.35, Holt 0.20이었다.</span>
 <span id="cb1-95"><a href="#cb1-95" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-96"><a href="#cb1-96" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. M3 데이터에 적용과 결론</span></span>
 <span id="cb1-97"><a href="#cb1-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>M3 경쟁(3,003계열)의 제출 예측에 MASE를 적용했다. 분모는 1단계 표본내 naïve 오차다. 그래서 다단계 horizon에서는 값이 1보다 큰 것이 보통이다(예: 2는 "표본내 naïve 1단계 오차의 약 두 배").</span>
+<span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>M3 경쟁(3,003계열)의 제출 예측에 MASE를 적용했다. 분모는 1단계 in-sample naïve 오차다. 그래서 다단계 horizon에서는 값이 1보다 큰 것이 보통이다(예: 2는 "in-sample naïve 1단계 오차의 약 두 배").</span>
 <span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>**표 4 발췌 (전 horizon 평균 MASE)**</span>
 <span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a></span>
@@ -1243,8 +1243,8 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>**결론**</span>
 <span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>20년간의 지표 논쟁이 놓친 근본 문제: M-경쟁·M3와 기존 권고 지표는 **흔한 상황에서 무한대·정의 불가**가 된다.</span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>scaled error와 MASE를 표준으로 삼자. 거의 항상 정의되고 유한하며 해석이 쉽다(1 초과 = 표본내 naïve 1단계보다 나쁨).</span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>예외적으로 다른 지표가 나은 경우: 모든 계열이 **같은 척도**면 설명이 쉬운 MAE, 모든 값이 **0보다 훨씬 큰 양수**면 단순한 MAPE도 괜찮다. 그러나 척도가 제각각이고 0 근처·음수 값이 있으면 MASE가 최선이다.</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>scaled error와 MASE를 표준으로 삼자. 거의 항상 정의되고 유한하며 해석이 쉽다(1 초과 = in-sample naïve 1단계보다 나쁨).</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>예외적으로 다른 지표가 나은 경우: 모든 계열이 **같은 scale**이면 설명이 쉬운 MAE, 모든 값이 **0보다 훨씬 큰 양수**면 단순한 MAPE도 괜찮다. 그러나 scale이 제각각이고 0 근처·음수 값이 있으면 MASE가 최선이다.</span>
 <span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. 비판적으로 읽기</span></span>
 <span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
@@ -1261,8 +1261,7 @@ q_t = \frac{e_t}{\dfrac{1}{n-1}\displaystyle\sum_{i=2}^{n} |Y_i - Y_{i-1}|}, \qq
 <span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 계열마다 크기가 달라도 비교할 수 있는 scale-free 오차 지표를 쓴다.</span>
-<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 주 지표는 MASE가 아니라 절대오차 대신 제곱오차를 쓰는 RMSSE로 했다. 쓴 모델이 모두 제곱오차로 학습하는 평균 예측이라 평가 기준을 맞췄다. MASE는 보조 지표로 계산했고, 여섯 모델의 순위가 검증·시험 모두 RMSSE와 같았다(<span class="co">[</span><span class="ot">3-2부</span><span class="co">](../../series/supply-forecast/part-3-2.qmd)</span> 3절).</span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 주 지표는 MASE가 아니라 절대오차 대신 제곱오차를 쓰는 RMSSE로 했다. 쓴 모델이 모두 제곱오차로 학습하는 평균 예측이라 평가 기준을 맞췄다. MASE는 보조 지표로 계산했고, 여섯 모델의 순위가 검증·시험 모두 RMSSE와 같았다(<span class="co">[</span><span class="ot">3-2부</span><span class="co">](../../series/supply-forecast/part-3-2.qmd)</span> 3절).</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

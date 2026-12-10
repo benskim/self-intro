@@ -314,10 +314,10 @@ window.Quarto = {
 <p><a href="../ko/subjects.html">Subjects</a>의 현장 조사에서 고른 질문에 맞춰 읽은 논문과 자료를 정리했다. 연재마다 무엇을 읽었는지 나눠 두었고, 분석 결과는 <a href="../ko/series.html">Series</a>에 있다.</p>
 <section id="forecast-notes" class="level2">
 <h2 class="anchored" data-anchor-id="forecast-notes">수급 예측을 위해 읽은 것</h2>
-<p><a href="../ko/subjects/drug_store.html">약국 고충 시장조사</a>의 1위 고충(품절·수급 불안정)을 다룬 <a href="../ko/series/supply-forecast/part-1.html">「공개 데이터로 의약품 수급 예측하기」</a>를 설계하며 읽은 논문이다. 예측을 어떻게 평가할지, 여러 계열을 어떻게 예측할지, 합계를 어떻게 맞출지, 공급부족을 어떻게 미리 알지의 순서로 읽었다.</p>
+<p><a href="../ko/subjects/drug_store.html">약국 고충 시장조사</a>의 1위 고충(품절·수급 불안정)을 다룬 <a href="../ko/series/supply-forecast/part-1.html">「공개 데이터로 의약품 수급 예측하기」</a>를 설계하며 읽은 논문이다. 읽은 순서는 예측 평가 방법, 여러 계열을 함께 예측하는 방법, 계층의 합을 맞추는 정합(reconciliation), 공급부족을 미리 아는 방법이다.</p>
 <section id="논문-읽기-지도" class="level3">
 <h3 class="anchored" data-anchor-id="논문-읽기-지도">논문 읽기 지도</h3>
-<p>분석을 여섯 과제로 나누고, 논문마다 주로 쓰는 과제를 하나만 정했다. 아래는 본문까지 읽고 정리한 12편이다. 논문마다 연재에 어떻게 적용했고 계획과 무엇이 달라졌는지는 각 정리글 맨 아래 「이 연재에 적용한 것」에 있다.</p>
+<p>분석을 여섯 과제로 나누고, 논문마다 주로 쓰인 과제를 하나씩 정했다. 아래는 본문까지 읽고 정리한 12편이다. 논문마다 연재에 어떻게 적용했고 계획과 무엇이 달라졌는지는 각 정리글 맨 아래 「이 연재에 적용한 것」에 있다.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -330,12 +330,12 @@ window.Quarto = {
 <tr class="odd">
 <td>① 데이터 진단</td>
 <td><a href="../ko/notes/papers/2026-11-07-syntetos-2005.html">Syntetos 외 2005</a></td>
-<td>가려진 달은 빈칸</td>
+<td>사용량이 가려진 달은 0이 아닌 빈칸</td>
 </tr>
 <tr class="even">
 <td>② 기본 예측</td>
 <td><a href="../ko/notes/papers/2026-11-09-montero-manso-hyndman-2021.html">Montero-Manso &amp; Hyndman 2021</a></td>
-<td>전역 LightGBM 후보</td>
+<td>global model(LightGBM) 후보</td>
 </tr>
 <tr class="odd">
 <td>② 기본 예측</td>
@@ -343,19 +343,19 @@ window.Quarto = {
 <td>기준 예측, RMSSE</td>
 </tr>
 <tr class="even">
-<td>③ 합 맞추기</td>
+<td>③ 정합(reconciliation)</td>
 <td><a href="../ko/notes/papers/2026-11-14-forecast-reconciliation-review.html">Athanasopoulos 외 2024</a></td>
 <td>정합 방법 후보</td>
 </tr>
 <tr class="odd">
-<td>③ 합 맞추기</td>
+<td>③ 정합(reconciliation)</td>
 <td><a href="../ko/notes/papers/2026-11-16-wickramasuriya-2019-mint.html">Wickramasuriya 외 2019</a></td>
-<td>MinT(수축)</td>
+<td>MinT(Shrink)</td>
 </tr>
 <tr class="even">
 <td>④ 평가</td>
 <td><a href="../ko/notes/papers/2026-11-03-hyndman-koehler-2006.html">Hyndman &amp; Koehler 2006</a></td>
-<td>척도 없는 오차 지표</td>
+<td>scaled error(MASE)</td>
 </tr>
 <tr class="odd">
 <td>④ 평가</td>
@@ -370,17 +370,17 @@ window.Quarto = {
 <tr class="odd">
 <td>⑤ 공급부족</td>
 <td><a href="../ko/notes/papers/2026-11-19-pall-2023.html">Pall 외 2023</a></td>
-<td>공급부족 크기, 이웃 약의 공급부족</td>
+<td>공급부족 정도, 같은 치료군 다른 성분군의 공급부족</td>
 </tr>
 <tr class="even">
 <td>⑤ 공급부족</td>
 <td><a href="../ko/notes/papers/2026-11-21-roe-2026.html">Roe 외 2026</a></td>
-<td>국내 보고의 모습, 위험 변수</td>
+<td>국내 공급부족 보고의 기간·원인, 위험 변수</td>
 </tr>
 <tr class="odd">
 <td>⑤ 공급부족</td>
 <td><a href="../ko/notes/papers/2026-11-18-liu-2021.html">Liu 외 2021</a></td>
-<td>로지스틱 기준, 업체 수, 투여 경로</td>
+<td>로지스틱 회귀를 비교 기준으로, 업체 수, 투여 경로</td>
 </tr>
 <tr class="even">
 <td>⑤ 공급부족</td>
@@ -394,14 +394,14 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>정리하면, 수요 예측(②~④)은 논문에서 정한 대로 썼고, 공급부족(⑤)은 논문에서 중요했던 정보(공급량, 대체약, 허가권자 규모)를 공개 자료로 구하지 못한 것이 가장 큰 차이다.</p>
-<p><strong>아직 읽지 않은 것.</strong> 처음 계획에는 서지만 확인한 논문이 더 있다. 간헐 수요 예측(Croston 1972, Syntetos 2005a, Teunter 2011, Babai 2014), 트리 모델 설계(Januschowski 2022), 의약품 교차 학습(Zhu 2021), 시계열 파운데이션 모델(Chronos, TimesFM)과 딥러닝(DeepAR, TFT), 공급부족 위험 변수(Zhang 2020, Dave 2018, Song 2025), 제도 맥락(Yu 2023, Nikolopoulos 2016, Frank 2021, Lee 2024)이다. 이 논문들은 본문을 읽지 않았으므로, 연재의 어떤 결론에도 근거로 쓰지 않았다.</p>
+<p>정리하면, 수요 예측(②~④)은 논문의 방법을 그대로 따랐고, 공급부족(⑤)은 논문에서 중요했던 정보(공급량, 대체약, 허가 업체 규모)를 공개 자료로 구하지 못한 것이 가장 큰 차이다.</p>
+<p><strong>아직 읽지 않은 것.</strong> 처음 계획에 넣었지만 서지 정보만 확인한 논문이 더 있다. 간헐 수요 예측(Croston 1972, Syntetos 2005a, Teunter 2011, Babai 2014), 트리 모델 설계(Januschowski 2022), 여러 의약품 계열을 함께 학습하는 cross-learning(Zhu 2021), 시계열 파운데이션 모델(Chronos, TimesFM)과 딥러닝(DeepAR, TFT), 공급부족 위험 변수(Zhang 2020, Dave 2018, Song 2025), 제도 맥락(Yu 2023, Nikolopoulos 2016, Frank 2021, Lee 2024)이다. 이 논문들은 본문을 읽지 않았으므로, 연재의 어떤 결론에도 근거로 쓰지 않았다.</p>
 </section>
 <section id="논문-목록" class="level3">
 <h3 class="anchored" data-anchor-id="논문-목록">논문 목록</h3>
 <div id="listing-listing-papers" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-2">
-<div class="g-col-1" data-index="0" data-categories="JUVDJTk4JTg4JUVDJUI4JUExJTIwJUVEJThGJTg5JUVBJUIwJTgw" data-listing-date-sort="1793664000000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1344">
+<div class="g-col-1" data-index="0" data-categories="JUVDJTk4JTg4JUVDJUI4JUExJTIwJUVEJThGJTg5JUVBJUIwJTgw" data-listing-date-sort="1793664000000" data-listing-file-modified-sort="1796907536860" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1348">
 <a href="../ko/notes/papers/2026-11-03-hyndman-koehler-2006.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -414,17 +414,17 @@ Hyndman &amp; Koehler 2006: 예측 정확도 지표 다시 보기와 MASE
 
 </div>
 <div class="card-text listing-description">
-<p>0이 섞이고 척도가 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다.</p>
+<p>0이 섞이고 scale이 제각각인 계열에서 MAPE 같은 지표가 망가지는 이유와, 그 대안으로 제안된 scaled error와 MASE를 정리했다.</p>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="1" data-categories="JUVDJTk4JTg4JUVDJUI4JUExJTIwJUVEJThGJTg5JUVBJUIwJTgw" data-listing-date-sort="1793836800000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1403">
+<div class="g-col-1" data-index="1" data-categories="JUVDJTk4JTg4JUVDJUI4JUExJTIwJUVEJThGJTg5JUVBJUIwJTgw" data-listing-date-sort="1793836800000" data-listing-file-modified-sort="1796907536860" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1414">
 <a href="../ko/notes/papers/2026-11-05-bergmeir-2018.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
-Bergmeir 외 2018: 시계열 예측에서 K-fold 교차검증은 언제 써도 되나
+Bergmeir 외 2018: 시계열 예측에서 K-fold cross-validation은 언제 써도 되나
 </h5>
 <div class="listing-categories">
 
@@ -432,12 +432,12 @@ Bergmeir 외 2018: 시계열 예측에서 K-fold 교차검증은 언제 써도 �
 
 </div>
 <div class="card-text listing-description">
-<p>시간 순서를 깨는 교차검증이 시계열에서도 타당한 조건(순수 자기회귀형, 오차 무상관)과 깨지는 경우를 정리했다.</p>
+<p>시간 순서를 깨는 cross-validation이 시계열에서도 타당한 조건(순수 자기회귀형, uncorrelated 오차)과 깨지는 경우를 정리했다.</p>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794009600000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1978">
+<div class="g-col-1" data-index="2" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794009600000" data-listing-file-modified-sort="1796907536860" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2576">
 <a href="../ko/notes/papers/2026-11-07-syntetos-2005.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -455,7 +455,7 @@ Syntetos 2005: 수요 패턴 분류(ADI·CV²)
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="3" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794182400000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="14" data-listing-word-count-sort="2726">
+<div class="g-col-1" data-index="3" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794182400000" data-listing-file-modified-sort="1796907536860" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3735">
 <a href="../ko/notes/papers/2026-11-09-montero-manso-hyndman-2021.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -468,12 +468,12 @@ Montero-Manso &amp; Hyndman 2021: global model과 local model
 
 </div>
 <div class="card-text listing-description">
-<p>계열마다 따로 맞추는 local model과 모든 계열을 함께 맞추는 global model을 이론과 실험으로 비교한 논문을 정리했다.</p>
+<p>서로 다른 시계열에 함수 하나를 쓰는 global model이 왜 local model보다 잘 맞는지, 논문의 논리를 한 줄기로 다시 정리했다.</p>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="4" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794355200000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3271">
+<div class="g-col-1" data-index="4" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794355200000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3271">
 <a href="../ko/notes/papers/2026-11-11-m5-accuracy.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -486,12 +486,12 @@ M5 대회 ①: 배경·데이터와 정확도 대회
 
 </div>
 <div class="card-text listing-description">
-<p>월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다.</p>
+<p>월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 집계 수준(aggregation level)에 몰렸는지를 정리했다.</p>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="5" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794441600000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2315">
+<div class="g-col-1" data-index="5" data-categories="JUVDJTg4JTk4JUVDJTlBJTk0JTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794441600000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2315">
 <a href="../ko/notes/papers/2026-11-12-m5-uncertainty.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -509,7 +509,7 @@ M5 대회 ②: 불확실성(분위수 예측) 대회
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="6" data-categories="JUVBJUIzJTg0JUVDJUI4JUI1JTIwJUVDJUEwJTk1JUVEJTk1JUE5" data-listing-date-sort="1794614400000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3334">
+<div class="g-col-1" data-index="6" data-categories="JUVBJUIzJTg0JUVDJUI4JUI1JTIwJUVDJUEwJTk1JUVEJTk1JUE5" data-listing-date-sort="1794614400000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3331">
 <a href="../ko/notes/papers/2026-11-14-forecast-reconciliation-review.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -522,12 +522,12 @@ Athanasopoulos 외 2024: 예측 정합(Forecast Reconciliation) 리뷰
 
 </div>
 <div class="card-text listing-description">
-<p>합계 구조가 있는 시계열의 예측을 서로 맞추는 방법(bottom-up, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다.</p>
+<p>계층(hierarchical)·그룹(grouped) 구조가 있는 시계열의 예측을 합이 맞도록 조정하는 방법(bottom-up, OLS, MinT 등)의 15년 흐름을 정리한 리뷰 논문을 읽었다.</p>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="7" data-categories="JUVBJUIzJTg0JUVDJUI4JUI1JTIwJUVDJUEwJTk1JUVEJTk1JUE5" data-listing-date-sort="1794787200000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2530">
+<div class="g-col-1" data-index="7" data-categories="JUVBJUIzJTg0JUVDJUI4JUI1JTIwJUVDJUEwJTk1JUVEJTk1JUE5" data-listing-date-sort="1794787200000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2539">
 <a href="../ko/notes/papers/2026-11-16-wickramasuriya-2019-mint.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -540,12 +540,12 @@ Wickramasuriya 외 2019: MinT, 공분산을 쓰는 최적 예측 정합
 
 </div>
 <div class="card-text listing-description">
-<p>계열 사이의 예측 오차 상관을 써서 합계를 맞추는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다.</p>
+<p>base forecast 오차의 공분산 행렬을 써서 정합하는 MinT와, 짧은 계열에서 쓰는 shrinkage 추정(MinT(Shrink))을 정리했다.</p>
 </div>
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="8" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794960000000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1050">
+<div class="g-col-1" data-index="8" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1794960000000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1085">
 <a href="../ko/notes/papers/2026-11-18-liu-2021.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -563,7 +563,7 @@ Liu 외 2021: 약의 특성으로 공급부족 위험 가르기
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="9" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1795046400000" data-listing-file-modified-sort="1796865986639" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2277">
+<div class="g-col-1" data-index="9" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1795046400000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2277">
 <a href="../ko/notes/papers/2026-11-19-pall-2023.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -581,7 +581,7 @@ Pall 외 2023: 약국 조제 데이터로 공급부족 예측하기
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="10" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1795219200000" data-listing-file-modified-sort="1796865986640" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2053">
+<div class="g-col-1" data-index="10" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1795219200000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2053">
 <a href="../ko/notes/papers/2026-11-21-roe-2026.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -599,7 +599,7 @@ Roe 외 2026: 한국 의약품 공급부족의 기간과 원인 예측
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="11" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1795305600000" data-listing-file-modified-sort="1796865986640" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1311">
+<div class="g-col-1" data-index="11" data-categories="JUVBJUIzJUI1JUVBJUI4JTg5JUVCJUI2JTgwJUVDJUExJUIxJTIwJUVDJTk4JTg4JUVDJUI4JUEx" data-listing-date-sort="1795305600000" data-listing-file-modified-sort="1796907536861" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1311">
 <a href="../ko/notes/papers/2026-11-22-lee-2026.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -627,7 +627,7 @@ Lee 외 2026: 지금 안정한 약 중에서 다음 달 새로 불안정해질 �
 <p><a href="../ko/subjects/drug_store.html">약국 고충 시장조사</a>의 2위 고충(재고 가치 손실 중 약가인하)을 다룬 <a href="../ko/series/price-list/part-1.html">「약가인하, 약국은 언제 알 수 있나」</a>에 앞서 읽은 보고서와 논문이다. 세 편 모두 약가인하를 약 단위나 제도 단위로 봤고, 약국 재고 단위에서 본 연구는 없었다. 연재는 그 자리에서 시작했다.</p>
 <div id="listing-listing-policy" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-2">
-<div class="g-col-1" data-index="0" data-categories="JUVDJTk1JUJEJUVBJUIwJTgwJUVDJUEwJTlDJUVCJThGJTg0" data-listing-date-sort="1792281600000" data-listing-file-modified-sort="1796865986640" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3311">
+<div class="g-col-1" data-index="0" data-categories="JUVDJTk1JUJEJUVBJUIwJTgwJUVDJUEwJTlDJUVCJThGJTg0" data-listing-date-sort="1792281600000" data-listing-file-modified-sort="1796907536864" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3310">
 <a href="../ko/notes/policy/dpr-system-review1-2024.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -645,7 +645,7 @@ Lee 외 2026: 지금 안정한 약 중에서 다음 달 새로 불안정해질 �
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="1" data-categories="JUVDJTk1JUJEJUVBJUIwJTgwJUVDJUEwJTlDJUVCJThGJTg0" data-listing-date-sort="1792540800000" data-listing-file-modified-sort="1796865986640" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="18" data-listing-word-count-sort="3591">
+<div class="g-col-1" data-index="1" data-categories="JUVDJTk1JUJEJUVBJUIwJTgwJUVDJUEwJTlDJUVCJThGJTg0" data-listing-date-sort="1792540800000" data-listing-file-modified-sort="1796907536864" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="18" data-listing-word-count-sort="3593">
 <a href="../ko/notes/policy/dpr-system-review2-2023.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -663,7 +663,7 @@ Lee 외 2026: 지금 안정한 약 중에서 다음 달 새로 불안정해질 �
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="JUVDJTk1JUJEJUVBJUIwJTgwJUVDJUEwJTlDJUVCJThGJTg0" data-listing-date-sort="1792800000000" data-listing-file-modified-sort="1796865986640" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="793">
+<div class="g-col-1" data-index="2" data-categories="JUVDJTk1JUJEJUVBJUIwJTgwJUVDJUEwJTlDJUVCJThGJTg0" data-listing-date-sort="1792800000000" data-listing-file-modified-sort="1796907536865" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="793">
 <a href="../ko/notes/policy/dpr-system-review3-2023-sub.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -676,7 +676,7 @@ Lee 외 2026: 지금 안정한 약 중에서 다음 달 새로 불안정해질 �
 
 </div>
 <div class="card-text listing-description">
-<p>내복제 위주의 1원 인하…반복 인하는 예측 가능 범위 안에 있다.</p>
+<p>2016~2022년 네 번의 실거래가 인하는 매번 약 4천 품목을 내렸지만 평균 인하율은 줄었다. 인하 품목의 약 18%가 1원 인하였고 대부분 내복제였으며, 같은 품목이 반복해서 인하됐다.</p>
 </div>
 </div>
 </div></a>

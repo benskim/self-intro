@@ -822,7 +822,7 @@ window.Quarto = {
 <li><strong>persistence 기준선이 없다.</strong> 직전 달 점수 하나가 성능의 38%를 설명하는데도, ‘지난달 점수를 그대로 내는’ 모델과의 비교가 없다. XGBoost가 이 기준선보다 얼마나 나은지를 알 수 없다.</li>
 <li><strong>적중한 건은 대부분 이어지는 공급부족으로 보인다.</strong> 메토트렉세이트는 4개월 내내 0.606이고 예측도 같다. 반대로 예측이 0에 가까운 놓친 건(이르베사르탄, 인다파미드, 스피로노락톤 3·4월)은 새로 시작되거나 다시 시작된 공급부족일 가능성이 높다. 실제로 얼마나 ‘일찍’ 탐지했는지는 새 공급부족만 따로 평가해야 알 수 있다.</li>
 <li><strong>홀드아웃이 작다.</strong> 4개월, 영향 큰 공급부족 17건이고, 그중 메토트렉세이트 4건과 0346 텔미사르탄 4건처럼 같은 IG가 여러 번 세어진다. 59%는 신뢰구간이 매우 넓을 것이다.</li>
-<li><strong>IG별 모델과 과적합.</strong> IG마다 약 4년치 월 데이터로 따로 학습하는데 피처는 시차 4개로 4배가 된다. 모든 IG를 한 모델로 학습하는 global model이 더 안정적일 수 있다.</li>
+<li><strong>IG별 모델과 overfitting.</strong> IG마다 약 4년치 월 데이터로 따로 학습하는데 피처는 시차 4개로 4배가 된다. 모든 IG를 한 모델로 학습하는 global model이 더 안정적일 수 있다.</li>
 <li><strong>MAE는 0이 많은 데이터에서 낙관적이다.</strong> 대부분의 IG·월은 공급부족이 없어 ’오차 0.10 미만 80%’는 쉬운 사례가 끌어올린다. 저자들이 등급별 표를 함께 제시한 것은 좋은 선택이다.</li>
 <li><strong>결과변수의 가정.</strong> 포장 단위를 동등하게 보고, 모든 약국이 똑같이 주문을 못 한다고 가정한다. 점수가 실제 약국 재고 소진과 얼마나 일치하는지는 검증되지 않았다.</li>
 <li><strong>이해상충.</strong> 공저자 Mowaswes는 데이터를 제공하고 예측 기능을 제품에 넣을 계획인 PharmaGuide의 CEO다. 논문에 밝혀 두었다.</li>
@@ -834,7 +834,7 @@ window.Quarto = {
 <p>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</p>
 <ul>
 <li><strong>적용한 것:</strong> 공급부족을 크기로 나누고, 이웃 약의 공급부족과 투약일수(days of supply)를 변수로 본다.</li>
-<li><strong>계획과 달라진 점:</strong> 공급부족을 크기로 나누지 못했고, 투약일수(days of supply) 변수도 넣지 못했다. Pall은 서로 바꿔 쓸 수 있는 제품 묶음 안에서 <strong>포장 단위별 공급부족 여부와 공급부족 시작·종료일</strong>, <strong>제품별 약국 조제량(투약일수)</strong>으로 크기를 쟀다. 국내 공개 자료에는 둘 다 없다. 식약처 공급부족 보고는 품목별 보고 건이고 실제 해소일이 없다. 공공 사용량 통계는 성분·약효군의 월 합계뿐이고 성분의 68%는 가려져 있다. 생산·수입·출고량은 공개되지 않는다. .</li>
+<li><strong>계획과 달라진 점:</strong> 공급부족을 크기로 나누지 못했고, 투약일수(days of supply) 변수도 넣지 못했다. Pall은 서로 바꿔 쓸 수 있는 제품 묶음 안에서 <strong>포장 단위별 공급부족 여부와 공급부족 시작·종료일</strong>, <strong>제품별 약국 조제량(투약일수)</strong>으로 크기를 쟀다. 국내 공개 자료에는 둘 다 없다. 식약처 공급부족 보고는 품목별 보고 건이고 실제 해소일이 없다. 공공 사용량 통계는 성분·약효군의 월 합계뿐이고 성분의 68%는 가려져 있다. 생산·수입·출고량은 공개되지 않는다.</li>
 </ul>
 
 
@@ -1586,7 +1586,7 @@ window.Quarto = {
 <span id="cb1-214"><a href="#cb1-214" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**persistence 기준선이 없다.** 직전 달 점수 하나가 성능의 38%를 설명하는데도, '지난달 점수를 그대로 내는' 모델과의 비교가 없다. XGBoost가 이 기준선보다 얼마나 나은지를 알 수 없다.</span>
 <span id="cb1-215"><a href="#cb1-215" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**적중한 건은 대부분 이어지는 공급부족으로 보인다.** 메토트렉세이트는 4개월 내내 0.606이고 예측도 같다. 반대로 예측이 0에 가까운 놓친 건(이르베사르탄, 인다파미드, 스피로노락톤 3·4월)은 새로 시작되거나 다시 시작된 공급부족일 가능성이 높다. 실제로 얼마나 '일찍' 탐지했는지는 새 공급부족만 따로 평가해야 알 수 있다.</span>
 <span id="cb1-216"><a href="#cb1-216" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**홀드아웃이 작다.** 4개월, 영향 큰 공급부족 17건이고, 그중 메토트렉세이트 4건과 0346 텔미사르탄 4건처럼 같은 IG가 여러 번 세어진다. 59%는 신뢰구간이 매우 넓을 것이다.</span>
-<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**IG별 모델과 과적합.** IG마다 약 4년치 월 데이터로 따로 학습하는데 피처는 시차 4개로 4배가 된다. 모든 IG를 한 모델로 학습하는 global model이 더 안정적일 수 있다.</span>
+<span id="cb1-217"><a href="#cb1-217" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**IG별 모델과 overfitting.** IG마다 약 4년치 월 데이터로 따로 학습하는데 피처는 시차 4개로 4배가 된다. 모든 IG를 한 모델로 학습하는 global model이 더 안정적일 수 있다.</span>
 <span id="cb1-218"><a href="#cb1-218" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**MAE는 0이 많은 데이터에서 낙관적이다.** 대부분의 IG·월은 공급부족이 없어 '오차 0.10 미만 80%'는 쉬운 사례가 끌어올린다. 저자들이 등급별 표를 함께 제시한 것은 좋은 선택이다.</span>
 <span id="cb1-219"><a href="#cb1-219" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**결과변수의 가정.** 포장 단위를 동등하게 보고, 모든 약국이 똑같이 주문을 못 한다고 가정한다. 점수가 실제 약국 재고 소진과 얼마나 일치하는지는 검증되지 않았다.</span>
 <span id="cb1-220"><a href="#cb1-220" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>**이해상충.** 공저자 Mowaswes는 데이터를 제공하고 예측 기능을 제품에 넣을 계획인 PharmaGuide의 CEO다. 논문에 밝혀 두었다.</span>
@@ -1597,8 +1597,7 @@ window.Quarto = {
 <span id="cb1-225"><a href="#cb1-225" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
 <span id="cb1-226"><a href="#cb1-226" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-227"><a href="#cb1-227" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 공급부족을 크기로 나누고, 이웃 약의 공급부족과 투약일수(days of supply)를 변수로 본다.</span>
-<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 공급부족을 크기로 나누지 못했고, 투약일수(days of supply) 변수도 넣지 못했다. Pall은 서로 바꿔 쓸 수 있는 제품 묶음 안에서 **포장 단위별 공급부족 여부와 공급부족 시작·종료일**, **제품별 약국 조제량(투약일수)**으로 크기를 쟀다. 국내 공개 자료에는 둘 다 없다. 식약처 공급부족 보고는 품목별 보고 건이고 실제 해소일이 없다. 공공 사용량 통계는 성분·약효군의 월 합계뿐이고 성분의 68%는 가려져 있다. 생산·수입·출고량은 공개되지 않는다.</span>
-<span id="cb1-229"><a href="#cb1-229" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-228"><a href="#cb1-228" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 공급부족을 크기로 나누지 못했고, 투약일수(days of supply) 변수도 넣지 못했다. Pall은 서로 바꿔 쓸 수 있는 제품 묶음 안에서 **포장 단위별 공급부족 여부와 공급부족 시작·종료일**, **제품별 약국 조제량(투약일수)**으로 크기를 쟀다. 국내 공개 자료에는 둘 다 없다. 식약처 공급부족 보고는 품목별 보고 건이고 실제 해소일이 없다. 공공 사용량 통계는 성분·약효군의 월 합계뿐이고 성분의 68%는 가려져 있다. 생산·수입·출고량은 공개되지 않는다.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

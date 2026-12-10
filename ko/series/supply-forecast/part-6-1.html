@@ -637,8 +637,8 @@ document.addEventListener("DOMContentLoaded", function () {
 <ul>
 <li><strong>업체가 보고한 공급부족만 맞힌다.</strong> 1부에서 본 것처럼 현장 품절의 일부만 보고된다. 짧고 사소한 부족과 큰 부족도 똑같이 센다.</li>
 <li><strong>“같은 사건” 기준 6개월은 보고에 해소 시점이 없어 정한 값이다.</strong> 12개월로 바꾼 민감도는 다음 실험(7부)에 넣었다.</li>
-<li><strong>LightGBM은 설정을 조정하지 않았다.</strong> 학습 공급부족이 성분 99개뿐이라 나무 500개는 과하게 맞춰질 수 있다.</li>
-<li><strong>6절의 분모 구분은 사후에 더한 것이다.</strong> 판정 규칙에는 들어 있지 않고, 결과의 읽는 법을 바로잡는 용도로만 쓴다.</li>
+<li><strong>LightGBM은 설정을 조정하지 않았다.</strong> 학습 공급부족이 성분 99개뿐이라 나무 500개는 overfitting될 수 있다.</li>
+<li><strong>6절의 분모 구분은 사후에 더한 것이다.</strong> 판정 규칙에는 들어 있지 않고, 결과를 읽는 법을 바로잡는 데만 쓴다.</li>
 </ul>
 <p>다음 편에서는 이 방법으로 낸 결과를 본다.</p>
 </section>

@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="시간 순서를 깨는 교차검증이 시계열에서도 타당한 조건(순수 자기회귀형, 오차 무상관)과 깨지는 경우를 정리했다.">
+<meta name="description" content="시간 순서를 깨는 cross-validation이 시계열에서도 타당한 조건(순수 자기회귀형, uncorrelated 오차)과 깨지는 경우를 정리했다.">
 
-<title>Bergmeir 외 2018: 시계열 예측에서 K-fold 교차검증은 언제 써도 되나 – Ben’s Notes</title>
+<title>Bergmeir 외 2018: 시계열 예측에서 K-fold cross-validation은 언제 써도 되나 – Ben’s Notes</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -272,7 +272,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#세-방식-비교-그림-1" id="toc-세-방식-비교-그림-1" class="nav-link" data-scroll-target="#세-방식-비교-그림-1">세 방식 비교 (그림 1)</a></li>
   </ul></li>
-  <li><a href="#이론-결과-오차가-무상관이면-cv는-참-예측오차로-수렴한다" id="toc-이론-결과-오차가-무상관이면-cv는-참-예측오차로-수렴한다" class="nav-link" data-scroll-target="#이론-결과-오차가-무상관이면-cv는-참-예측오차로-수렴한다">2. 이론 결과: 오차가 무상관이면 CV는 참 예측오차로 수렴한다</a>
+  <li><a href="#이론-결과-오차가-uncorrelated이면-cv는-참-예측오차로-수렴한다" id="toc-이론-결과-오차가-uncorrelated이면-cv는-참-예측오차로-수렴한다" class="nav-link" data-scroll-target="#이론-결과-오차가-uncorrelated이면-cv는-참-예측오차로-수렴한다">2. 이론 결과: 오차가 uncorrelated이면 CV는 참 예측오차로 수렴한다</a>
   <ul class="collapse">
   <li><a href="#모형" id="toc-모형" class="nav-link" data-scroll-target="#모형">모형</a></li>
   <li><a href="#왜-행을-무작위로-빼도-되나" id="toc-왜-행을-무작위로-빼도-되나" class="nav-link" data-scroll-target="#왜-행을-무작위로-빼도-되나">왜 행을 무작위로 빼도 되나</a></li>
@@ -301,7 +301,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Bergmeir 외 2018: 시계열 예측에서 K-fold 교차검증은 언제 써도 되나</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Bergmeir 외 2018: 시계열 예측에서 K-fold cross-validation은 언제 써도 되나</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> 코드</button></div></div>
   <div class="quarto-categories">
     <div class="quarto-category">예측 평가</div>
   </div>
@@ -309,7 +309,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    시간 순서를 깨는 교차검증이 시계열에서도 타당한 조건(순수 자기회귀형, 오차 무상관)과 깨지는 경우를 정리했다.
+    시간 순서를 깨는 cross-validation이 시계열에서도 타당한 조건(순수 자기회귀형, uncorrelated 오차)과 깨지는 경우를 정리했다.
   </div>
 </div>
 
@@ -336,10 +336,10 @@ window.Quarto = {
 <section id="한눈에-요약" class="level2">
 <h2 class="anchored" data-anchor-id="한눈에-요약">한눈에 요약</h2>
 <ul>
-<li><strong>질문</strong>: 시계열 예측 모형을 평가·선택할 때, 머신러닝에서 흔히 쓰는 <strong>무작위 K-fold 교차검증(CV)</strong>을 그대로 써도 되는가? 관행은 “시간 순서를 깨면 안 된다”며 끝부분만 떼어 보는 <strong>out-of-sample(OOS) 평가</strong>를 쓴다.</li>
-<li><strong>답</strong>: 모형이 <strong>순수 자기회귀형</strong>(입력이 과거 시차값뿐)이고 <strong>오차가 서로 무상관</strong>이면, 시차 행렬의 행을 무작위로 나누는 표준 K-fold CV가 <strong>이론적으로 타당</strong>하다.</li>
-<li><strong>언제 오차가 무상관이 되나</strong>: 모형이 충분히 유연해서 참 모형을 포함(nest)할 때. 과적합 쪽 모형은 오차가 무상관이다. 그래서 CV는 <strong>과적합 통제</strong>에 적합하다.</li>
-<li><strong>언제 깨지나</strong>: 과소적합(필요한 시차를 못 넣음)으로 <strong>잔차에 자기상관이 남을 때</strong>. 이때 CV는 오차를 <strong>체계적으로 과소추정</strong>한다. Ljung-Box 검정으로 잔차를 확인하면 미리 걸러 낼 수 있다.</li>
+<li><strong>질문</strong>: 시계열 예측 모형을 평가·선택할 때, 머신러닝에서 흔히 쓰는 <strong>무작위 K-fold cross-validation(CV)</strong>을 그대로 써도 되는가? 관행은 “시간 순서를 깨면 안 된다”며 끝부분만 떼어 보는 <strong>out-of-sample(OOS) 평가</strong>를 쓴다.</li>
+<li><strong>답</strong>: 모형이 <strong>순수 자기회귀형</strong>(입력이 과거 시차값뿐)이고 <strong>오차가 서로 uncorrelated</strong>이면, 시차 행렬의 행을 무작위로 나누는 표준 K-fold CV가 <strong>이론적으로 타당</strong>하다.</li>
+<li><strong>언제 오차가 uncorrelated가 되나</strong>: 모형이 충분히 유연해서 참 모형을 포함(nest)할 때. overfitting 쪽 모형은 오차가 uncorrelated이다. 그래서 CV는 <strong>overfitting 통제</strong>에 적합하다.</li>
+<li><strong>언제 깨지나</strong>: underfitting(필요한 시차를 못 넣음)으로 <strong>잔차에 자기상관이 남을 때</strong>. 이때 CV는 오차를 <strong>체계적으로 과소추정</strong>한다. Ljung-Box 검정으로 잔차를 확인하면 미리 걸러 낼 수 있다.</li>
 <li><strong>실험</strong>: AR·MA 생성 과정에서 5-fold CV와 LOOCV가 OOS보다 오차 추정이 <strong>더 정확</strong>했다(MAPAE 약 0.09 대 0.16). 시차 의존 행을 빼는 비의존 CV는 학습 데이터가 줄어 가장 나빴다. 계절 AR(12)를 5시차 모형으로 맞추는 반례에서는 CV의 장점이 사라지고 편향이 커졌다.</li>
 </ul>
 </section>
@@ -348,7 +348,7 @@ window.Quarto = {
 <p>분류·회귀에서 K-fold CV는 표준이다. 그러나 시계열에서는 두 가지 걱정 때문에 잘 쓰지 않았다.</p>
 <ul>
 <li>“미래 데이터로 과거를 예측하면 안 된다”는 직관.</li>
-<li>자기상관과 비정상성 때문에 학습·검증 세트가 독립이 아니라는 문제. 실제로 오차 자기상관이 크면 표준 CV가 커널 회귀의 대역폭을 과소추정해 과적합한다는 연구(Opsomer 외 2001)도 있다.</li>
+<li>자기상관과 비정상성 때문에 학습·검증 세트가 독립이 아니라는 문제. 실제로 오차 자기상관이 크면 표준 CV가 커널 회귀의 대역폭을 과소추정해 overfitting을 부른다는 연구(Opsomer 외 2001)도 있다.</li>
 </ul>
 <p>그래서 실무는 <strong>OOS 평가</strong>(끝부분 한 덩어리를 떼어 한 번 평가)를 쓴다. 지수평활·ARIMA처럼 시계열 처음부터 순차 적합하는 모형에서는 자연스러운 방식이다. 하지만 평가가 한 번뿐이라 <strong>작은 데이터에서 CV의 이점(여러 번 평가)을 버린다.</strong></p>
 <p>의존 데이터용 CV 변형도 여럿 있었다. Burman &amp; Nolan(1992)의 편향 보정, Burman 외(1994)의 <strong>h-block CV</strong>(검증 관측치 앞뒤 h개를 학습에서 뺌)다. 이 논문은 h-block 계열을 <strong>비의존 CV(non-dependent CV)</strong>라 부른다. 문제는 데이터를 비효율적으로 쓴다는 것이다.</p>
@@ -389,8 +389,8 @@ window.Quarto = {
 <p>그림 1 예시(5-fold, 시차 4)에서 비의존 CV는 검증 행 앞뒤 4개씩을 버려 학습 데이터가 눈에 띄게 줄어든다.</p>
 </section>
 </section>
-<section id="이론-결과-오차가-무상관이면-cv는-참-예측오차로-수렴한다" class="level2">
-<h2 class="anchored" data-anchor-id="이론-결과-오차가-무상관이면-cv는-참-예측오차로-수렴한다">2. 이론 결과: 오차가 무상관이면 CV는 참 예측오차로 수렴한다</h2>
+<section id="이론-결과-오차가-uncorrelated이면-cv는-참-예측오차로-수렴한다" class="level2">
+<h2 class="anchored" data-anchor-id="이론-결과-오차가-uncorrelated이면-cv는-참-예측오차로-수렴한다">2. 이론 결과: 오차가 uncorrelated이면 CV는 참 예측오차로 수렴한다</h2>
 <section id="모형" class="level3">
 <h3 class="anchored" data-anchor-id="모형">모형</h3>
 <p><span class="math display">\[
@@ -400,14 +400,14 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 </section>
 <section id="왜-행을-무작위로-빼도-되나" class="level3">
 <h3 class="anchored" data-anchor-id="왜-행을-무작위로-빼도-되나">왜 행을 무작위로 빼도 되나</h3>
-<p>식이 맞다면 <span class="math inline">\(y_{t}\)</span> − ĝ(<span class="math inline">\(x_{t}\)</span>) = <span class="math inline">\(\hat\varepsilon _{t}\)</span>는 그냥 회귀 오차다. 오차가 (점근적으로) 독립이면 시차 행렬의 행들은 조건부로 무상관이다. 그러므로 행 일부를 빼도 추정의 편향·일치성에 영향이 없다. 평범한 CV처럼 값 하나만 빼는 것이 아니라 <strong>행 전체를 뺀다</strong>는 점이 포인트다. h-block보다 잃는 정보가 훨씬 적다.</p>
+<p>식이 맞다면 <span class="math inline">\(y_{t}\)</span> − ĝ(<span class="math inline">\(x_{t}\)</span>) = <span class="math inline">\(\hat\varepsilon _{t}\)</span>는 그냥 회귀 오차다. 오차가 (점근적으로) 독립이면 시차 행렬의 행들은 조건부로 uncorrelated이다. 그러므로 행 일부를 빼도 추정의 편향·일치성에 영향이 없다. 평범한 CV처럼 값 하나만 빼는 것이 아니라 <strong>행 전체를 뺀다</strong>는 점이 포인트다. h-block보다 잃는 정보가 훨씬 적다.</p>
 </section>
 <section id="가정" class="level3">
 <h3 class="anchored" data-anchor-id="가정">가정</h3>
 <ul>
-<li><strong>A1</strong> (정상 비선형 AR(p)): 자료가 식 (3)을 따르고 정상·에르고딕하다. 즉 <strong>misspecification(모형 오지정)이 없다</strong>.</li>
+<li><strong>A1</strong> (정상 비선형 AR(p)): 자료가 식 (3)을 따르고 정상·에르고딕하다. 즉 <strong>misspecification이 없다</strong>.</li>
 <li><strong>A2</strong> (일치성): 한 행을 뺀 추정량 <span class="math inline">\(\hat\theta _{-t}\)</span>가 일치추정량이다.</li>
-<li><strong>A3</strong> (오차가 마팅게일 차분 수열, MDS): 오차가 직렬 무상관이다(i.i.d.는 특수한 경우). 조건부 등분산, 4+δ차 적률 유한, 연속분포. 예컨대 <span class="math inline">\(\varepsilon _{t}\)</span> ∈ {−1, 1}처럼 <strong>이산값 오차는 A3를 만족하지 못한다</strong>.</li>
+<li><strong>A3</strong> (오차가 마팅게일 차분 수열, MDS): 오차가 serially uncorrelated이다(i.i.d.는 특수한 경우). 조건부 등분산, 4+δ차 적률 유한, 연속분포. 예컨대 <span class="math inline">\(\varepsilon _{t}\)</span> ∈ {−1, 1}처럼 <strong>이산값 오차는 A3를 만족하지 못한다</strong>.</li>
 </ul>
 </section>
 <section id="theorem-1" class="level3">
@@ -419,7 +419,7 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <ul>
 <li>A1 위반(misspecification) → 잔차에 자기상관이 남아 A3도 깨지고 <strong>CV는 더 이상 타당하지 않다</strong>.</li>
 <li>A2 위반 → 독립 자료에서도 CV가 깨진다.</li>
-<li>실무 해석: 참 p를 몰라도 모형이 <strong>충분히 크고 유연하면</strong>(과적합할 수 있을 만큼) 오차는 무상관이다. 그래서 CV는 과적합을 탐지하는 데는 문제가 없다. <strong>과소적합은 잔차 자기상관 검정으로 미리 잡아야 한다.</strong></li>
+<li>실무 해석: 참 p를 몰라도 모형이 <strong>충분히 크고 유연하면</strong>(overfitting이 가능할 만큼) 오차는 uncorrelated이다. 그래서 CV는 overfitting을 탐지하는 데는 문제가 없다. <strong>underfitting은 잔차 자기상관 검정으로 미리 잡아야 한다.</strong></li>
 </ul>
 </section>
 </section>
@@ -519,10 +519,11 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <h3 class="anchored" data-anchor-id="설계-1">설계</h3>
 <ul>
 <li>데이터: 1700~1988년 연간 태양흑점 289개. Tong(1993)을 따라 y = 2(√(1+x) − 1)로 변환했다. 비선형 모형이 유리하다고 알려져 있다(선형 AIC는 시차 9, 문헌의 SETAR은 시차 11).</li>
+<li>분할: out-set은 마지막 86개, OOS 평가의 test set은 in-set의 마지막 40개(in-set의 20%)다.</li>
 <li>후보: MLP 신경망. 은닉 3~15, weight decay 6가지, 최대 시차 1~20 → <strong>총 1,560개 설정</strong>.</li>
 <li>절차:
 <ol type="1">
-<li>각 설정에서 5-fold CV를 돌려 모든 점에 대한 표본외 예측을 얻고, 그 잔차 열에 <strong>Ljung-Box 검정</strong>(시차 20, 자유도 0)을 적용했다.</li>
+<li>각 설정에서 5-fold CV를 돌려 모든 점에 대한 out-of-sample 예측을 얻고, 그 잔차 열에 <strong>Ljung-Box 검정</strong>(시차 20, 자유도 0)을 적용했다.</li>
 <li>통과한 <strong>763개 설정</strong> 중에서 CV RMSE가 최소인 것과 OOS RMSE가 최소인 것을 고른다.</li>
 <li>둘을 out-set에서 비교한다.</li>
 </ol></li>
@@ -558,7 +559,7 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 </tbody>
 </table>
 <ul>
-<li>CV는 합리적인 시차 구조와 작은 네트워크(은닉 3)를 골랐다. 과적합하지 않았다.</li>
+<li>CV는 합리적인 시차 구조와 작은 네트워크(은닉 3)를 골랐다. overfitting은 없었다.</li>
 <li>OOS는 시차가 짧고 은닉이 많은 덜 그럴듯한 설정을 골랐다. OOS가 고른 설정은 Ljung-Box 통과 여부와 상관없이 전체 1,560개 중 OOS 최적이었다.</li>
 <li>out-set 성능은 비슷하고 CV 선택이 <strong>살짝 낫다</strong>.</li>
 </ul>
@@ -566,9 +567,9 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <section id="결론" class="level3">
 <h3 class="anchored" data-anchor-id="결론">결론</h3>
 <ul>
-<li>순수 자기회귀 모형(ML 예측에서 흔한 상황)에서는 <strong>잔차가 무상관이면 평범한 K-fold CV를 그대로 쓸 수 있다.</strong> 모형이 적절한 모형을 포함할 때 특히 그렇다.</li>
+<li>순수 자기회귀 모형(ML 예측에서 흔한 상황)에서는 <strong>잔차가 uncorrelated이면 평범한 K-fold CV를 그대로 쓸 수 있다.</strong> 모형이 적절한 모형을 포함할 때 특히 그렇다.</li>
 <li>시차 구조가 정확하지 않아도 데이터를 잘 적합하면 CV가 OOS보다 낫다.</li>
-<li><strong>과소적합으로 오차가 강하게 상관된 경우만</strong> CV를 피해야 한다. 오차를 체계적으로 과소추정하기 때문이다. 이 경우는 Ljung-Box 같은 잔차 검정으로 쉽게 탐지할 수 있다.</li>
+<li><strong>underfitting으로 오차가 강하게 상관된 경우만</strong> CV를 피해야 한다. 오차를 체계적으로 과소추정하기 때문이다. 이 경우는 Ljung-Box 같은 잔차 검정으로 쉽게 탐지할 수 있다.</li>
 </ul>
 </section>
 </section>
@@ -589,7 +590,7 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <ul>
 <li><strong>적용한 것:</strong> 시간 순서로 학습·검증·시험을 나눈다.</li>
 <li><strong>계획과 달라진 점:</strong> 없다.</li>
-<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. 예측 시점을 한 달씩 옮기며 매번 2018년 1월부터 그 시점까지의 자료로 다시 학습했다. 검증 12회(2023.01~2024.02)로 모델을 고르고, 시험 20회(2024.03~2025.12)는 마지막에 한 번만 평가했다. .</li>
+<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. 예측 시점을 한 달씩 옮기며 매번 2018년 1월부터 그 시점까지의 자료로 다시 학습했다. 검증 12회(2023.01~2024.02)로 모델을 고르고, 시험 20회(2024.03~2025.12)는 마지막에 한 번만 평가했다.</li>
 </ul>
 
 
@@ -1126,8 +1127,8 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
   window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Bergmeir 외 2018: 시계열 예측에서 K-fold 교차검증은 언제 써도 되나"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "시간 순서를 깨는 교차검증이 시계열에서도 타당한 조건(순수 자기회귀형, 오차 무상관)과 깨지는 경우를 정리했다."</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Bergmeir 외 2018: 시계열 예측에서 K-fold cross-validation은 언제 써도 되나"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "시간 순서를 깨는 cross-validation이 시계열에서도 타당한 조건(순수 자기회귀형, uncorrelated 오차)과 깨지는 경우를 정리했다."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-05"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [예측 평가]</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
@@ -1137,10 +1138,10 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 한눈에 요약</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**질문**: 시계열 예측 모형을 평가·선택할 때, 머신러닝에서 흔히 쓰는 **무작위 K-fold 교차검증(CV)**을 그대로 써도 되는가? 관행은 "시간 순서를 깨면 안 된다"며 끝부분만 떼어 보는 **out-of-sample(OOS) 평가**를 쓴다.</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**답**: 모형이 **순수 자기회귀형**(입력이 과거 시차값뿐)이고 **오차가 서로 무상관**이면, 시차 행렬의 행을 무작위로 나누는 표준 K-fold CV가 **이론적으로 타당**하다.</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**언제 오차가 무상관이 되나**: 모형이 충분히 유연해서 참 모형을 포함(nest)할 때. 과적합 쪽 모형은 오차가 무상관이다. 그래서 CV는 **과적합 통제**에 적합하다.</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**언제 깨지나**: 과소적합(필요한 시차를 못 넣음)으로 **잔차에 자기상관이 남을 때**. 이때 CV는 오차를 **체계적으로 과소추정**한다. Ljung-Box 검정으로 잔차를 확인하면 미리 걸러 낼 수 있다.</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**질문**: 시계열 예측 모형을 평가·선택할 때, 머신러닝에서 흔히 쓰는 **무작위 K-fold cross-validation(CV)**을 그대로 써도 되는가? 관행은 "시간 순서를 깨면 안 된다"며 끝부분만 떼어 보는 **out-of-sample(OOS) 평가**를 쓴다.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**답**: 모형이 **순수 자기회귀형**(입력이 과거 시차값뿐)이고 **오차가 서로 uncorrelated**이면, 시차 행렬의 행을 무작위로 나누는 표준 K-fold CV가 **이론적으로 타당**하다.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**언제 오차가 uncorrelated가 되나**: 모형이 충분히 유연해서 참 모형을 포함(nest)할 때. overfitting 쪽 모형은 오차가 uncorrelated이다. 그래서 CV는 **overfitting 통제**에 적합하다.</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**언제 깨지나**: underfitting(필요한 시차를 못 넣음)으로 **잔차에 자기상관이 남을 때**. 이때 CV는 오차를 **체계적으로 과소추정**한다. Ljung-Box 검정으로 잔차를 확인하면 미리 걸러 낼 수 있다.</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**실험**: AR·MA 생성 과정에서 5-fold CV와 LOOCV가 OOS보다 오차 추정이 **더 정확**했다(MAPAE 약 0.09 대 0.16). 시차 의존 행을 빼는 비의존 CV는 학습 데이터가 줄어 가장 나빴다. 계절 AR(12)를 5시차 모형으로 맞추는 반례에서는 CV의 장점이 사라지고 편향이 커졌다.</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. 배경: 시계열에서 CV가 꺼려진 이유와 세 가지 평가 방식</span></span>
@@ -1148,7 +1149,7 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>분류·회귀에서 K-fold CV는 표준이다. 그러나 시계열에서는 두 가지 걱정 때문에 잘 쓰지 않았다.</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>"미래 데이터로 과거를 예측하면 안 된다"는 직관.</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>자기상관과 비정상성 때문에 학습·검증 세트가 독립이 아니라는 문제. 실제로 오차 자기상관이 크면 표준 CV가 커널 회귀의 대역폭을 과소추정해 과적합한다는 연구(Opsomer 외 2001)도 있다.</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>자기상관과 비정상성 때문에 학습·검증 세트가 독립이 아니라는 문제. 실제로 오차 자기상관이 크면 표준 CV가 커널 회귀의 대역폭을 과소추정해 overfitting을 부른다는 연구(Opsomer 외 2001)도 있다.</span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>그래서 실무는 **OOS 평가**(끝부분 한 덩어리를 떼어 한 번 평가)를 쓴다. 지수평활·ARIMA처럼 시계열 처음부터 순차 적합하는 모형에서는 자연스러운 방식이다. 하지만 평가가 한 번뿐이라 **작은 데이터에서 CV의 이점(여러 번 평가)을 버린다.**</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
@@ -1166,7 +1167,7 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>그림 1 예시(5-fold, 시차 4)에서 비의존 CV는 검증 행 앞뒤 4개씩을 버려 학습 데이터가 눈에 띄게 줄어든다.</span>
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. 이론 결과: 오차가 무상관이면 CV는 참 예측오차로 수렴한다</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. 이론 결과: 오차가 uncorrelated이면 CV는 참 예측오차로 수렴한다</span></span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="fu">### 모형</span></span>
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
@@ -1178,13 +1179,13 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="fu">### 왜 행을 무작위로 빼도 되나</span></span>
 <span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>식이 맞다면 $y_{t}$ − ĝ($x_{t}$) = $\hat\varepsilon _{t}$는 그냥 회귀 오차다. 오차가 (점근적으로) 독립이면 시차 행렬의 행들은 조건부로 무상관이다. 그러므로 행 일부를 빼도 추정의 편향·일치성에 영향이 없다. 평범한 CV처럼 값 하나만 빼는 것이 아니라 **행 전체를 뺀다**는 점이 포인트다. h-block보다 잃는 정보가 훨씬 적다.</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>식이 맞다면 $y_{t}$ − ĝ($x_{t}$) = $\hat\varepsilon _{t}$는 그냥 회귀 오차다. 오차가 (점근적으로) 독립이면 시차 행렬의 행들은 조건부로 uncorrelated이다. 그러므로 행 일부를 빼도 추정의 편향·일치성에 영향이 없다. 평범한 CV처럼 값 하나만 빼는 것이 아니라 **행 전체를 뺀다**는 점이 포인트다. h-block보다 잃는 정보가 훨씬 적다.</span>
 <span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="fu">### 가정</span></span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A1** (정상 비선형 AR(p)): 자료가 식 (3)을 따르고 정상·에르고딕하다. 즉 **misspecification(모형 오지정)이 없다**.</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A1** (정상 비선형 AR(p)): 자료가 식 (3)을 따르고 정상·에르고딕하다. 즉 **misspecification이 없다**.</span>
 <span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A2** (일치성): 한 행을 뺀 추정량 $\hat\theta _{-t}$가 일치추정량이다.</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A3** (오차가 마팅게일 차분 수열, MDS): 오차가 직렬 무상관이다(i.i.d.는 특수한 경우). 조건부 등분산, 4+δ차 적률 유한, 연속분포. 예컨대 $\varepsilon _{t}$ ∈ {−1, 1}처럼 **이산값 오차는 A3를 만족하지 못한다**.</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A3** (오차가 마팅게일 차분 수열, MDS): 오차가 serially uncorrelated이다(i.i.d.는 특수한 경우). 조건부 등분산, 4+δ차 적률 유한, 연속분포. 예컨대 $\varepsilon _{t}$ ∈ {−1, 1}처럼 **이산값 오차는 A3를 만족하지 못한다**.</span>
 <span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="fu">### Theorem 1</span></span>
 <span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
@@ -1194,7 +1195,7 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A1 위반(misspecification) → 잔차에 자기상관이 남아 A3도 깨지고 **CV는 더 이상 타당하지 않다**.</span>
 <span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A2 위반 → 독립 자료에서도 CV가 깨진다.</span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>실무 해석: 참 p를 몰라도 모형이 **충분히 크고 유연하면**(과적합할 수 있을 만큼) 오차는 무상관이다. 그래서 CV는 과적합을 탐지하는 데는 문제가 없다. **과소적합은 잔차 자기상관 검정으로 미리 잡아야 한다.**</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>실무 해석: 참 p를 몰라도 모형이 **충분히 크고 유연하면**(overfitting이 가능할 만큼) 오차는 uncorrelated이다. 그래서 CV는 overfitting을 탐지하는 데는 문제가 없다. **underfitting은 잔차 자기상관 검정으로 미리 잡아야 한다.**</span>
 <span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. 몬테카를로 실험</span></span>
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a></span>
@@ -1235,47 +1236,47 @@ y_t = g(x_t, \theta) + \varepsilon_t, \qquad x_t = (y_{t-1}, \dots, y_{t-p})
 <span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="fu">### 설계</span></span>
 <span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>데이터: 1700\~1988년 연간 태양흑점 289개. Tong(1993)을 따라 y = 2(√(1+x) − 1)로 변환했다. 비선형 모형이 유리하다고 알려져 있다(선형 AIC는 시차 9, 문헌의 SETAR은 시차 11).</span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>후보: MLP 신경망. 은닉 3\~15, weight decay 6가지, 최대 시차 1\~20 → **총 1,560개 설정**.</span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>절차:</span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="ss">  1. </span>각 설정에서 5-fold CV를 돌려 모든 점에 대한 표본외 예측을 얻고, 그 잔차 열에 **Ljung-Box 검정**(시차 20, 자유도 0)을 적용했다.</span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="ss">  2. </span>통과한 **763개 설정** 중에서 CV RMSE가 최소인 것과 OOS RMSE가 최소인 것을 고른다.</span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="ss">  3. </span>둘을 out-set에서 비교한다.</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### 결과 (표 3)</span></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 선택 방식 <span class="pp">|</span> 시차 p <span class="pp">|</span> 은닉 수 <span class="pp">|</span> decay <span class="pp">|</span> out-set RMSE <span class="pp">|</span></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5-fold CV <span class="pp">|</span> 7 <span class="pp">|</span> 3 <span class="pp">|</span> 0.1 <span class="pp">|</span> **2.247** <span class="pp">|</span></span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OOS <span class="pp">|</span> 3 <span class="pp">|</span> 9 <span class="pp">|</span> 0 <span class="pp">|</span> 2.281 <span class="pp">|</span></span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>CV는 합리적인 시차 구조와 작은 네트워크(은닉 3)를 골랐다. 과적합하지 않았다.</span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>OOS는 시차가 짧고 은닉이 많은 덜 그럴듯한 설정을 골랐다. OOS가 고른 설정은 Ljung-Box 통과 여부와 상관없이 전체 1,560개 중 OOS 최적이었다.</span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>out-set 성능은 비슷하고 CV 선택이 **살짝 낫다**.</span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="fu">### 결론</span></span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>순수 자기회귀 모형(ML 예측에서 흔한 상황)에서는 **잔차가 무상관이면 평범한 K-fold CV를 그대로 쓸 수 있다.** 모형이 적절한 모형을 포함할 때 특히 그렇다.</span>
-<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>시차 구조가 정확하지 않아도 데이터를 잘 적합하면 CV가 OOS보다 낫다.</span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**과소적합으로 오차가 강하게 상관된 경우만** CV를 피해야 한다. 오차를 체계적으로 과소추정하기 때문이다. 이 경우는 Ljung-Box 같은 잔차 검정으로 쉽게 탐지할 수 있다.</span>
-<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. 비판적으로 읽기</span></span>
-<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
-<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용 범위가 좁다.** 이론은 정상 과정의 순수 AR(입력이 자기 시차뿐)에 대한 것이다. 추세·구조 변화 같은 비정상성, 외생 변수(가격·정책·달력), 여러 계열을 함께 학습하는 global model은 이 증명의 대상이 아니다.</span>
-<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**1단계 예측만 다룬다.** 다단계 직접 예측에서는 오차가 MA(h−1) 구조를 가져 A3가 자연스럽게 깨진다. 월 단위 3\~6개월 앞 예측에 그대로 옮기면 안 된다.</span>
-<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**생성 과정이 작고 깔끔하다.** 길이 200, 연속 값, 가우시안 오차다. 저자 스스로 이산값 오차는 A3를 깬다고 밝혔다. 판매량 같은 작은 정수 계수 데이터와 간헐 수요가 어느 정도 벗어나는지는 다루지 않는다.</span>
-<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**태양흑점 예제의 차이가 작다**(2.247 대 2.281). 단일 계열, 단일 분할이라 우연일 수 있다. 이 예제는 "CV를 실무에서 어떻게 쓰는가"를 보여 주는 시연에 가깝다.</span>
-<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**누수(leakage)는 다루지 않는다.** 시차 행렬을 만들기 전에 전체 기간으로 정규화하거나 이동평균을 만들면 미래 정보가 섞인다. 이론의 가정 밖이다.</span>
-<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
-<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
-<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 시간 순서로 학습·검증·시험을 나눈다.</span>
-<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
-<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. 예측 시점을 한 달씩 옮기며 매번 2018년 1월부터 그 시점까지의 자료로 다시 학습했다. 검증 12회(2023.01\~2024.02)로 모델을 고르고, 시험 20회(2024.03\~2025.12)는 마지막에 한 번만 평가했다.</span>
-<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>분할: out-set은 마지막 86개, OOS 평가의 test set은 in-set의 마지막 40개(in-set의 20%)다.</span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>후보: MLP 신경망. 은닉 3\~15, weight decay 6가지, 최대 시차 1\~20 → **총 1,560개 설정**.</span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>절차:</span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="ss">  1. </span>각 설정에서 5-fold CV를 돌려 모든 점에 대한 out-of-sample 예측을 얻고, 그 잔차 열에 **Ljung-Box 검정**(시차 20, 자유도 0)을 적용했다.</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="ss">  2. </span>통과한 **763개 설정** 중에서 CV RMSE가 최소인 것과 OOS RMSE가 최소인 것을 고른다.</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="ss">  3. </span>둘을 out-set에서 비교한다.</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="fu">### 결과 (표 3)</span></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 선택 방식 <span class="pp">|</span> 시차 p <span class="pp">|</span> 은닉 수 <span class="pp">|</span> decay <span class="pp">|</span> out-set RMSE <span class="pp">|</span></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5-fold CV <span class="pp">|</span> 7 <span class="pp">|</span> 3 <span class="pp">|</span> 0.1 <span class="pp">|</span> **2.247** <span class="pp">|</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> OOS <span class="pp">|</span> 3 <span class="pp">|</span> 9 <span class="pp">|</span> 0 <span class="pp">|</span> 2.281 <span class="pp">|</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>CV는 합리적인 시차 구조와 작은 네트워크(은닉 3)를 골랐다. overfitting은 없었다.</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>OOS는 시차가 짧고 은닉이 많은 덜 그럴듯한 설정을 골랐다. OOS가 고른 설정은 Ljung-Box 통과 여부와 상관없이 전체 1,560개 중 OOS 최적이었다.</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>out-set 성능은 비슷하고 CV 선택이 **살짝 낫다**.</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a><span class="fu">### 결론</span></span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>순수 자기회귀 모형(ML 예측에서 흔한 상황)에서는 **잔차가 uncorrelated이면 평범한 K-fold CV를 그대로 쓸 수 있다.** 모형이 적절한 모형을 포함할 때 특히 그렇다.</span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>시차 구조가 정확하지 않아도 데이터를 잘 적합하면 CV가 OOS보다 낫다.</span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**underfitting으로 오차가 강하게 상관된 경우만** CV를 피해야 한다. 오차를 체계적으로 과소추정하기 때문이다. 이 경우는 Ljung-Box 같은 잔차 검정으로 쉽게 탐지할 수 있다.</span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. 비판적으로 읽기</span></span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a>아래는 논문 내용을 바탕으로 한 검토 의견이다. 논문의 주장이 아니다.</span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용 범위가 좁다.** 이론은 정상 과정의 순수 AR(입력이 자기 시차뿐)에 대한 것이다. 추세·구조 변화 같은 비정상성, 외생 변수(가격·정책·달력), 여러 계열을 함께 학습하는 global model은 이 증명의 대상이 아니다.</span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**1단계 예측만 다룬다.** 다단계 직접 예측에서는 오차가 MA(h−1) 구조를 가져 A3가 자연스럽게 깨진다. 월 단위 3\~6개월 앞 예측에 그대로 옮기면 안 된다.</span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**생성 과정이 작고 깔끔하다.** 길이 200, 연속 값, 가우시안 오차다. 저자 스스로 이산값 오차는 A3를 깬다고 밝혔다. 판매량 같은 작은 정수 계수 데이터와 간헐 수요가 어느 정도 벗어나는지는 다루지 않는다.</span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**태양흑점 예제의 차이가 작다**(2.247 대 2.281). 단일 계열, 단일 분할이라 우연일 수 있다. 이 예제는 "CV를 실무에서 어떻게 쓰는가"를 보여 주는 시연에 가깝다.</span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**누수(leakage)는 다루지 않는다.** 시차 행렬을 만들기 전에 전체 기간으로 정규화하거나 이동평균을 만들면 미래 정보가 섞인다. 이론의 가정 밖이다.</span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a><span class="fu">## 이 연재에 적용한 것</span></span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a>「공개 데이터로 의약품 수급 예측하기」를 설계하며 이 논문으로 정한 것과, 실제로 해 보니 달라진 점이다.</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 시간 순서로 학습·검증·시험을 나눈다.</span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. 예측 시점을 한 달씩 옮기며 매번 2018년 1월부터 그 시점까지의 자료로 다시 학습했다. 검증 12회(2023.01\~2024.02)로 모델을 고르고, 시험 20회(2024.03\~2025.12)는 마지막에 한 번만 평가했다.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

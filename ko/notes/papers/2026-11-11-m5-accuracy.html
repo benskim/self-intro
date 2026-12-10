@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다.">
+<meta name="description" content="월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 집계 수준(aggregation level)에 몰렸는지를 정리했다.">
 
 <title>M5 대회 ①: 배경·데이터와 정확도 대회 – Ben’s Notes</title>
 <style>
@@ -319,7 +319,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다.
+    월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 집계 수준(aggregation level)에 몰렸는지를 정리했다.
   </div>
 </div>
 
@@ -568,7 +568,7 @@ window.Quarto = {
 <ul>
 <li><strong>검증 단계(2020-03-03 ~ 05-31)</strong>: 숨겨진 28일(1,914~1,941일)에 대한 점수를 실시간 리더보드로 보여 주었다. 하루 최대 5번 제출.</li>
 <li><strong>테스트 단계(06-01 ~ 06-30)</strong>: 검증 구간 정답을 공개하고 다음 28일을 예측하게 했다. <strong>피드백이 없다</strong>(현실처럼). 최종 평가용으로 한 개만 고른다. 고르지 않으면 검증 단계 최고 점수 제출물이 자동 선택된다.</li>
-<li>저자들은 <strong>리더보드를 어떻게 쓸지</strong>를 강조한다. “트리 모형이 통계 모형보다 나은가” 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 multiplier로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</li>
+<li>저자들은 <strong>리더보드를 어떻게 쓸지</strong>를 강조한다. “트리 모형이 통계 모형보다 나은가” 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 multiplier로 예측치를 올리는 데 쓰면 28일에 overfitting되어 사후 성능이 나빠진다.</li>
 <li>우승팀은 코드와 문서를 제출해야 했고, 주최 측이 재현성(원래와 재현한 WRMSSE 차이 2% 미만)을 확인했다. 우승 코드는 GitHub(Mcompetitions/M5-methods)에 공개되었다. 다만 상위 50팀 중 방법을 공유한 팀은 정확도 17팀, 불확실성 15팀뿐이었다.</li>
 </ul>
 </section>
@@ -1069,7 +1069,7 @@ window.Quarto = {
 <ul>
 <li><strong>적용한 것:</strong> 단순 benchmark와 RMSSE로 비교 틀을 짠다.</li>
 <li><strong>계획과 달라진 점:</strong> 없다.</li>
-<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. “지난달 값 그대로”와 “작년 같은 달 값”을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다. .</li>
+<li><strong>어떻게 썼나:</strong> 정한 대로 썼다. “지난달 값 그대로”와 “작년 같은 달 값”을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다.</li>
 </ul>
 
 
@@ -1607,7 +1607,7 @@ window.Quarto = {
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "M5 대회 ①: 배경·데이터와 정확도 대회"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 수준에 몰렸는지를 정리했다."</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "월마트 4만여 계열의 판매량을 예측한 M5 정확도 대회에서 LightGBM이 이긴 조건과, 그 개선이 어느 집계 수준(aggregation level)에 몰렸는지를 정리했다."</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-11-11"</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> [수요 예측]</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="an">toc:</span><span class="co"> true</span></span>
@@ -1712,7 +1712,7 @@ window.Quarto = {
 <span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**검증 단계(2020-03-03 \~ 05-31)**: 숨겨진 28일(1,914\~1,941일)에 대한 점수를 실시간 리더보드로 보여 주었다. 하루 최대 5번 제출.</span>
 <span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**테스트 단계(06-01 \~ 06-30)**: 검증 구간 정답을 공개하고 다음 28일을 예측하게 했다. **피드백이 없다**(현실처럼). 최종 평가용으로 한 개만 고른다. 고르지 않으면 검증 단계 최고 점수 제출물이 자동 선택된다.</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>저자들은 **리더보드를 어떻게 쓸지**를 강조한다. "트리 모형이 통계 모형보다 나은가" 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 multiplier로 예측치를 올리는 데 쓰면 28일에 과적합되어 사후 성능이 나빠진다.</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>저자들은 **리더보드를 어떻게 쓸지**를 강조한다. "트리 모형이 통계 모형보다 나은가" 같은 방법 선택에는 쓸 수 있지만, 학습률 같은 하이퍼파라미터를 직접 맞추거나 임의의 multiplier로 예측치를 올리는 데 쓰면 28일에 overfitting되어 사후 성능이 나빠진다.</span>
 <span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>우승팀은 코드와 문서를 제출해야 했고, 주최 측이 재현성(원래와 재현한 WRMSSE 차이 2% 미만)을 확인했다. 우승 코드는 GitHub(Mcompetitions/M5-methods)에 공개되었다. 다만 상위 50팀 중 방법을 공유한 팀은 정확도 17팀, 불확실성 15팀뿐이었다.</span>
 <span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. 평가 지표: WRMSSE</span></span>
@@ -1896,8 +1896,7 @@ window.Quarto = {
 <span id="cb1-289"><a href="#cb1-289" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-290"><a href="#cb1-290" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**적용한 것:** 단순 benchmark와 RMSSE로 비교 틀을 짠다.</span>
 <span id="cb1-291"><a href="#cb1-291" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**계획과 달라진 점:** 없다.</span>
-<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. "지난달 값 그대로"와 "작년 같은 달 값"을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018\~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다.</span>
-<span id="cb1-293"><a href="#cb1-293" aria-hidden="true" tabindex="-1"></a>.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-292"><a href="#cb1-292" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**어떻게 썼나:** 정한 대로 썼다. "지난달 값 그대로"와 "작년 같은 달 값"을 기준 모델로 두고, 약효군 107개마다 RMSSE(분모는 2018\~2021년에 지난달 값으로 예측한 오차)를 구해 평균과 중앙값을 냈다. M5처럼 매출로 가중하지는 않고 약효군마다 같은 무게로 평균했다.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
