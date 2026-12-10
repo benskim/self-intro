@@ -10,23 +10,23 @@ toc: true
 
 ## 한 줄 요약
 
-**global model은 local model보다 표현력이 모자라지 않고, 계열이 많을수록 overfitting에 강하다. 그러니 global model은 남는 complexity를 더 써도 된다.** 논문의 나머지는 이 문장의 근거와, complexity를 "어떻게 더 쓸지"의 실험이다.
+**global model은 local model보다 표현력이 모자라지 않고, 계열이 많을수록 overfitting에 강하다. 그래서 global model은 local보다 complexity를 높여도 된다.** 논문의 나머지는 이 문장의 근거와, complexity를 높이는 방법별 실험이다.
 
-## 논문의 논리 한눈에
+## 논리 정리
 
-논문은 정리 두 개와 그 따름 결과를 '원칙'으로 늘어놓아 산만해 보인다. 하나의 질문에서 시작하는 사슬로 다시 세우면 다음과 같다.
+논문은 명제 두 개를 따로 증명하고, 두 번째 명제의 경계 식에서 나온 결과를 '원칙'으로 나열해 산만해 보인다. 하나의 질문에서 시작해 정리하면 다음과 같다.
 
 | 단계 | 주장 | 근거 | 확인한 실험 |
 | --- | --- | --- | --- |
 | 질문 | 서로 다른 계열에 함수 하나를 쓰는 global model이 왜 잘 맞나 | M4 등에서 heterogeneous 계열 묶음에서도 global이 잘 됐다는 기존 결과 | — |
 | ① 표현력 | global은 local이 낼 수 있는 예측을 모두 낼 수 있다. 계열끼리 비슷할 필요가 없다 | 명제 1 | — |
-| ② 일반화 | 계열 묶음 전체로 보면 local의 complexity는 계열 수만큼 곱해지고, global은 하나뿐이다 | 명제 2 (generalization bound) | 그림 5: local은 in-sample error가 작지만 overfitting한다 |
-| ③ 따름 결과 | 그러니 global은 complexity를 더 써도 된다. 쓰는 방법은 세 가지다 | 명제 2의 complexity 항 | 아래 세 줄 |
-| ③-1 model class | 선형 → 다항식·deep network | $\lvert J\rvert$를 키움 | 그림 3 |
+| ② 일반화 | 계열 묶음 전체로 보면 local의 complexity는 계열 수만큼 곱해지고, global은 하나뿐이다 | 명제 2 (generalization bound) | 그림 4: local은 in-sample error가 작지만 overfitting한다 |
+| ③ 설계 원칙 | 그래서 global은 complexity를 높여도 된다. 높이는 방법은 세 가지다 | 명제 2의 complexity 항 | 아래 세 줄 |
+| ③-1 model class | 선형 → 다항식·deep network | $\lvert J\rvert$를 키움 | 그림 2 |
 | ③-2 memory | AR order를 늘림 | 같은 성능이면 local과 global의 총 memory가 같다 | 그림 1 |
-| ③-3 partitioning | 계열을 몇 묶음으로 나눠 묶음마다 global | 나누는 수만큼 complexity가 곱해짐 | 그림 4 |
+| ③-3 partitioning | 계열을 몇 묶음으로 나눠 묶음마다 global | 나누는 수만큼 complexity가 곱해짐 | 그림 3 |
 
-'세 가지 원칙'은 새 주장이 아니라 ②의 경계 식에서 **조절할 수 있는 손잡이**를 하나씩 돌려 본 것이다. 이렇게 읽으면 실험 절도 "손잡이마다 결과 하나"로 정리된다.
+논문의 '세 가지 원칙'은 새 주장이 아니라, ②의 경계 식에서 **조절할 수 있는 항목**(complexity를 높이는 방법)을 하나씩 바꿔 본 것이다. 이렇게 읽으면 실험도 방법마다 결과 하나로 정리된다.
 
 ## 질문: local과 global
 
@@ -37,7 +37,7 @@ toc: true
 
 M4 대회 상위권이 global 요소를 썼고, 서로 관련 없는 계열 묶음에서도 global이 잘 됐다는 결과가 이어졌다. 그러나 설명은 모델마다 엇갈렸다. 저자들은 특정 모델에 묶이지 않는 일반 원리를 찾는다.
 
-## ① 표현력: global은 local보다 덜 표현적이지 않다
+## ① 표현력: global의 표현력은 local에 뒤지지 않는다
 
 ### 명제 1
 
@@ -52,11 +52,11 @@ M4 대회 상위권이 global 요소를 썼고, 서로 관련 없는 계열 묶�
 
 ### finite memory에서는 global에 더 긴 memory가 필요하다
 
-실제로는 최근 M개 관측치만 쓰는 AR(finite memory) 모델을 주로 쓴다. 두 계열의 최근 M개 값이 같고 더 예전 값만 다르면, local은 다른 예측을 낼 수 있지만 global은 같은 예측을 낼 수밖에 없다. 그래서 **같은 표현력을 얻으려면 global은 local보다 긴 memory를 써야 한다.** 이것이 뒤의 memory 손잡이(③-2)로 이어진다.
+실제로는 최근 M개 관측치만 쓰는 AR(finite memory) 모델을 주로 쓴다. 두 계열의 최근 M개 값이 같고 더 예전 값만 다르면, local은 다른 예측을 낼 수 있지만 global은 같은 예측을 낼 수밖에 없다. 그래서 **같은 표현력을 얻으려면 global은 local보다 긴 memory를 써야 한다.** 이것이 뒤의 memory 원칙(③-2)으로 이어진다.
 
 ## ② 일반화: 계열이 많을수록 global이 유리하다
 
-①은 "비교할 자격이 있다"는 것까지만 말한다. 실제로 어느 쪽이 처음 보는 데이터에서 더 잘 맞는지는 generalization error(out-of-sample error − in-sample error)로 본다.
+①은 두 방식이 같은 예측을 낼 수 있다는 것까지만 말한다. 실제로 어느 쪽이 처음 보는 데이터에서 더 잘 맞는지는 generalization error(out-of-sample error − in-sample error)로 본다.
 
 ### 기본 경계
 
@@ -72,7 +72,7 @@ $$
 
 같은 hypothesis class라면 local은 그 계열만 맞추므로 in-sample error가 global보다 크지 않다. 나머지 항이 같으니 local의 경계가 더 좋다. local을 선호하는 직관이 여기서 나온다.
 
-### 계열 묶음의 평균 오차를 보면 뒤집힌다 (명제 2)
+### 계열 묶음의 평균 오차를 보면 global이 유리하다 (명제 2)
 
 계열들이 독립이고 전체 평균 오차를 본다고 하자. local은 계열마다 $H_i$를, global은 전체에 하나의 $J$를 쓴다. 표본은 NK개다.
 
@@ -92,21 +92,21 @@ $$
 
 이다. local의 complexity는 계열 수에 따라 곱해지고 global은 일정하다. 계열마다 ARIMA를 맞추는 것과 같은 보장을 얻는 global model은 모든 ARIMA를 합친 만큼 복잡해도 된다. 중간 규모 집합에서도 계열마다 exponential smoothing을 맞추는 것이 parameter 수천 개짜리 global deep network 하나보다 더 복잡할 수 있다.
 
-## ③ 따름 결과: 남는 complexity를 쓰는 세 가지 손잡이
+## ③ 설계 원칙: complexity를 높이는 세 가지 방법
 
-②에서 global은 같은 in-sample error를 더 작은 complexity로 낸다. 그러면 남는 "complexity 예산"으로 in-sample error를 더 낮출 수 있다. 경계 식에서 키울 수 있는 손잡이는 세 가지다.
+②에서 global은 같은 in-sample error를 더 작은 complexity로 낸다. 그러면 남는 "complexity 예산"으로 in-sample error를 더 낮출 수 있다. 경계 식에서 complexity를 높이는 방법은 세 가지다.
 
-| 손잡이 | 경계 식에서 하는 일 | 논문의 계산 | 실험 |
+| 방법 | 경계 식에서 하는 일 | 논문의 계산 | 실험 |
 | --- | --- | --- | --- |
 | model class | $\lvert J\rvert$를 키운다(비선형 feature, deep network, tree) | — | 그림 3 |
 | memory | AR order마다 parameter 하나라면 $\lvert J\rvert$는 order로 정해진다 | parameter가 64비트 실수면 $\prod 2^{64L_i} = 2^{64G}$, 곧 $\sum_i L_i = G$. 같은 성능이면 **총 memory가 같다** | 그림 1 |
 | partitioning | S를 P개로 나눠 묶음마다 global을 맞추면 complexity 항이 묶음별 $\lvert H\rvert$의 곱이 된다. P = 1이 global, P = K가 local | — | 그림 4 |
 
-memory는 ①과 ②가 만나는 손잡이다. ①은 global에 긴 memory가 **필요하다**고 했고, ②는 global이 긴 memory를 **감당할 수 있다**고 말한다.
+memory는 ①과 ②가 함께 가리키는 방법이다. ①은 global에 긴 memory가 **필요하다**고 했고, ②는 global이 긴 memory를 **써도 된다**고 말한다.
 
 partitioning에서 데이터를 보고 나누는 clustering은 나누는 방법의 선택 자체가 complexity를 폭발적으로 늘려 worst-case 경계가 무의미해진다. 그래서 저자들은 가장 단순한 random partitioning만 시험한다.
 
-## ④ 실험: 손잡이를 하나씩 돌려 본다
+## ④ 실험: 세 가지 방법을 하나씩 시험한다
 
 ### 비교한 방법
 
@@ -121,7 +121,7 @@ partitioning에서 데이터를 보고 나누는 clustering은 나누는 방법�
 | global | regression tree AR | XGBoost(subsampling·col_sampling 0.5), early stopping |
 | global | partitioned linear | random partition마다 linear AR |
 
-local 방법은 M4 기준 state-of-the-art이고 seasonal period를 미리 알려 줘야 한다. ensembling은 global에도 쓸 수 있으므로 비교에서 뺐다. global model은 모두 AR이다. 계열마다 lag matrix를 만들어 위아래로 쌓고 큰 회귀 하나로 푼다. one-step-ahead를 학습하고 더 먼 horizon은 recursive forecasting으로 구한다. seasonality 정보, stationarity test, dropout, LSTM·attention, ensembling, hyperparameter tuning은 쓰지 않았다. 손잡이의 효과만 보기 위해서다.
+local 방법은 M4 기준 state-of-the-art이고 seasonal period를 미리 알려 줘야 한다. ensembling은 global에도 쓸 수 있으므로 비교에서 뺐다. global model은 모두 AR이다. 계열마다 lag matrix를 만들어 위아래로 쌓고 큰 회귀 하나로 푼다. one-step-ahead를 학습하고 더 먼 horizon은 recursive forecasting으로 구한다. seasonality 정보, stationarity test, dropout, LSTM·attention, ensembling, hyperparameter tuning은 쓰지 않았다. 세 가지 방법의 효과만 보기 위해서다.
 
 ### 오차 지표와 전처리
 
@@ -143,7 +143,7 @@ MASE를 쓴다. scale-free이고 0으로 나눌 일이 드물어 sMAPE보다 안
 
 ![그림 1(원문 Figure 1). M1 월별 617개 계열에서 global linear AR의 MASE(검은 실선)를 AR order별로 그렸다. 가로선은 local 방법(ARIMA, ETS, theta). order 12→13과 24→25 부근에서 크게 좋아진다.](images/montero-2021-fig1-memory.png){fig-alt="M1 월별 데이터에서 global linear AR의 MASE가 AR order 1에서 약 1.55로 시작해 order 10까지 1.35 부근에 머물다가 order 12에서 13 사이에 급히 떨어지고, order 14~15에서 ARIMA(약 1.12)와 ETS(약 1.10) 선 아래로, order 25 이후 theta(약 1.09) 선 아래로 내려가는 그림. order 24에서 잠깐 튀어 오른다."}
 
-- **M1 월별**: order가 커질수록 out-of-sample error가 줄고, 그림에서 ARIMA·ETS는 order 14~15에, theta는 25 부근에 확실히 넘어선다. AR(25)는 parameter 25개로 auto.arima(약 1,600개)보다 정확하다. parameter 수가 두 자릿수 가까이 줄었다.
+- **M1 월별**: order가 커질수록 out-of-sample error가 줄고, 그림에서 ARIMA·ETS는 order 14~15에, theta는 25 부근에 확실히 넘어선다. AR(25)는 parameter 25개로 auto.arima(약 1,600개)보다 정확하다. parameter 수가 100분의 1 가까이로 줄었다.
 - **다른 데이터**: M1·M3·tourism·M4 전 주기, NN5, electricity, traffic, hospital, parts, dominick, Wikipedia, weather, pendulum, pedestrian, COVID19에서 global linear가 local을 앞섰다. CIF2016과 FRED-MD는 예외지만 그래도 local 3개 중 2개는 이겼다.
 - **seasonal period 배수 부근의 정체**: 월·분기 데이터에서 memory가 seasonal period의 배수에 가까워지면 개선이 멈추거나 나빠졌다가 넘으면 크게 좋아진다. 원문 본문은 M1 월별에서 lag 12→13에 "거의 30%" 좋아졌다고 쓰지만, 그림 1에서는 MASE가 약 1.28→1.16으로 9% 남짓이다. electricity는 24(하루)와 168(일주일)에서 비슷했다. 저자들은 seasonality 강도가 섞인 데이터에서 global model이 그 지점에서 seasonal 계열 쪽으로 overfitting하는 것으로 해석한다.
 - **계수**: M1·M3·tourism·M4의 global linear 계수는 데이터가 달라도 매우 비슷했고, 월·분기 데이터에서는 seasonal lag에 큰 계수가 붙었다. seasonality를 지정하지 않았는데도 스스로 찾았다. local로 AR(40)을 least squares로 맞추려면 현실적으로 parameter의 10~100배 관측치가 필요하다.
@@ -163,7 +163,7 @@ MASE를 쓴다. scale-free이고 0으로 나눌 일이 드물어 sMAPE보다 안
 
 ![그림 3(원문 Figure 4). M4 월별을 무작위로 10묶음으로 나눠 묶음마다 global linear AR을 맞춘 결과(점선)와, 나누지 않은 global linear(실선). 가로선은 local 방법.](images/montero-2021-fig4-partition.png){fig-alt="M4 월별 데이터에서 AR order별 MASE. 점선(partitioned linear)이 거의 모든 order에서 실선(full global linear)보다 낮다. partitioned linear는 order 14부터 theta(약 0.97)보다 낮고, order 25 부근부터 ETS(약 0.948)보다 낮으며, ARIMA(약 0.93)와는 order 38 이후에야 비슷해진다."}
 
-- 표본을 줄이는데도 좋아졌다. clustering이 아니라 random partitioning이므로 "비슷한 계열끼리 묶어서"가 아니라 **complexity가 늘어서** 좋아진 것이다. linear가 complexity 부족인 대부분의 데이터에서 비슷한 효과가 있었다.
+- 표본을 줄이는데도 좋아졌다. clustering이 아니라 random partitioning이므로 "비슷한 계열끼리 묶어서"가 아니라 **complexity가 늘어서** 좋아진 것이다. linear의 complexity가 부족한 대부분의 데이터에서 비슷한 효과가 있었다.
 - 원문 캡션은 partitioned linear가 local을 앞서고 "AR(20)이면 이미 충분하다"고 쓴다. 그림으로 보면 나누지 않은 global보다는 거의 모든 order에서 낫지만, local과 비교하면 theta는 order 14부터, ETS는 25 부근부터 앞서고, ARIMA와는 38 이후에야 비슷해진다.
 
 ### 메커니즘 확인: local은 데이터를 못 맞추는 게 아니라 overfitting한다
@@ -176,7 +176,7 @@ MASE를 쓴다. scale-free이고 0으로 나눌 일이 드물어 sMAPE보다 안
 - 대신 local의 generalization error가 크다. ETS는 in-sample이 0.1~0.35인데 out-of-sample은 0.8~1.0이다. global linear의 차이가 가장 작고, parameter 수천 개의 deep network도 local보다 차이가 작다.
 - 저자들의 해석: "local model은 complex pattern을 못 잡는다"는 흔한 설명보다, **단순한 local model의 complexity를 제어할 방법이 없다**는 것이 문제다.
 
-### 손잡이를 넘어: heterogeneous 데이터와 scale normalization
+### 그 밖의 실험: heterogeneous 데이터와 scale normalization
 
 **M4 전체(10만 개, 주기 혼합)를 하나의 집합으로**, AR(12)의 one-step-ahead MASE를 비교했다.
 
@@ -222,7 +222,7 @@ global과 local은 똑같이 일반적이고, global은 더 복잡해도 general
 
 1. **명제 1은 존재 결과다.** global 함수가 '존재한다'는 것이지, 주어진 model class와 데이터로 찾을 수 있다는 뜻은 아니다. 실무 판단은 실험과 cross-validation에 기대야 한다.
 2. **경계는 매우 느슨하다.** "경계가 좋으면 성능도 좋다"는 heuristic이고, 계열 간 독립과 effective sample size라는 가정이 있다. 같은 약효군의 의약품처럼 서로 영향을 주는 계열에서는 이 가정이 약해진다.
-3. **잘 튜닝한 모델과의 비교가 아니다.** 손잡이를 분리하려고 global model을 일부러 단순하게 썼고, local 쪽 ensembling도 뺐다. 튜닝 없는 regression tree가 나빴던 것도 이 때문일 수 있다.
+3. **잘 튜닝한 모델과의 비교가 아니다.** 각 방법의 효과만 보려고 global model을 일부러 단순하게 썼고, local 쪽 ensembling도 뺐다. 튜닝 없는 regression tree가 나빴던 것도 이 때문일 수 있다.
 4. **memory 실험은 memory level마다 분석한 계열이 다르다.** 긴 memory일수록 긴 계열만 남으므로, memory 효과와 계열 구성 변화가 섞일 수 있다.
 5. **원문 본문과 그림이 어긋나는 곳이 있다.** M1 월별 lag 12→13의 "거의 30%"는 그림으로 9% 남짓이고, partitioning 그림에서 ARIMA를 앞서는 것은 order 38 이후다. 숫자를 인용할 때는 그림과 함께 확인해야 한다.
 6. **one-step-ahead만 본 실험이 많다.** in-sample·out-of-sample 비교(그림 4), M4 전체 실험, scale normalization 실험이 모두 one-step-ahead다. 여러 달 앞을 보는 수급 예측에서는 recursive forecasting의 오차 누적을 따로 확인해야 한다.
