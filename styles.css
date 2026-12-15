@@ -780,3 +780,7 @@ main table { display: block; max-width: 100%; overflow-x: auto; }
 .flow-nav a:hover { border-color: var(--pine); color: var(--pine); }
 .flow-nav strong { background: var(--pine); border-color: var(--pine); color: #fff; }
 .flow-nav .arrow { color: var(--ink-faint); }
+
+/* Pandoc이 대시 수로 박는 열 너비를 무시하고, 내용 길이에 맞춘다 */
+table colgroup col { width: auto !important; }
+table { table-layout: auto; }

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="공개 문서를 모두 보면 인하의 71%가 시행 7일 전에 공개돼 있었고, 30일 전에는 17%였다. 급여목록 상한금액만 보면 7일 전에 40%였다" font-family="Pretendard, 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="20.0" y="28.0" font-size="17" fill="#14231E" text-anchor="start" font-weight="700">시행 며칠 전에 제품·금액·시행일이 이미 공개돼 있었나</text>
+<text x="20.0" y="50.0" font-size="13" fill="#5A6B64" text-anchor="start" font-weight="400">2018~2026년 약가인하 32,389건. 세로축은 그 날수 이상 앞서 공개된 인하의 비율</text>
+<line x1="70" y1="330.0" x2="700" y2="330.0" stroke="#E3E8E5" stroke-width="1"/>
+<text x="62.0" y="334.0" font-size="11" fill="#5A6B64" text-anchor="end" font-weight="400">0%</text>
+<line x1="70" y1="270.0" x2="700" y2="270.0" stroke="#E3E8E5" stroke-width="1"/>
+<text x="62.0" y="274.0" font-size="11" fill="#5A6B64" text-anchor="end" font-weight="400">25%</text>
+<line x1="70" y1="210.0" x2="700" y2="210.0" stroke="#E3E8E5" stroke-width="1"/>
+<text x="62.0" y="214.0" font-size="11" fill="#5A6B64" text-anchor="end" font-weight="400">50%</text>
+<line x1="70" y1="150.0" x2="700" y2="150.0" stroke="#E3E8E5" stroke-width="1"/>
+<text x="62.0" y="154.0" font-size="11" fill="#5A6B64" text-anchor="end" font-weight="400">75%</text>
+<line x1="70" y1="90.0" x2="700" y2="90.0" stroke="#E3E8E5" stroke-width="1"/>
+<text x="62.0" y="94.0" font-size="11" fill="#5A6B64" text-anchor="end" font-weight="400">100%</text>
+<text x="70.0" y="348.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">0일</text>
+<text x="196.0" y="348.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">7일</text>
+<text x="322.0" y="348.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">14일</text>
+<text x="448.0" y="348.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">21일</text>
+<text x="574.0" y="348.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">28일</text>
+<text x="700.0" y="348.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">35일</text>
+<text x="385.0" y="366.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">시행일보다 며칠 이상 앞서 공개됐나</text>
+<line x1="196.0" y1="84" x2="196.0" y2="330" stroke="#5A6B64" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="610.0" y1="84" x2="610.0" y2="330" stroke="#5A6B64" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M70.0 97.2 L88.0 97.2 L88.0 97.9 L106.0 97.9 L106.0 125.2 L124.0 125.2 L124.0 128.3 L142.0 128.3 L142.0 137.1 L160.0 137.1 L160.0 200.0 L178.0 200.0 L178.0 229.0 L196.0 229.0 L196.0 235.1 L214.0 235.1 L214.0 238.2 L232.0 238.2 L232.0 326.8 L250.0 326.8 L250.0 329.7 L268.0 329.7 L268.0 329.9 L286.0 329.9 L286.0 330.0 L304.0 330.0 L304.0 330.0 L322.0 330.0 L322.0 330.0 L340.0 330.0 L340.0 330.0 L358.0 330.0 L358.0 330.0 L376.0 330.0 L376.0 330.0 L394.0 330.0 L394.0 330.0 L412.0 330.0 L412.0 330.0 L430.0 330.0 L430.0 330.0 L448.0 330.0 L448.0 330.0 L466.0 330.0 L466.0 330.0 L484.0 330.0 L484.0 330.0 L502.0 330.0 L502.0 330.0 L520.0 330.0 L520.0 330.0 L538.0 330.0 L538.0 330.0 L556.0 330.0 L556.0 330.0 L574.0 330.0 L574.0 330.0 L592.0 330.0 L592.0 330.0 L610.0 330.0 L610.0 330.0 L628.0 330.0 L628.0 330.0 L646.0 330.0 L646.0 330.0 L664.0 330.0 L664.0 330.0 L682.0 330.0 L682.0 330.0 L700.0 330.0 L700.0 330.0" fill="none" stroke="#A9B9B1" stroke-width="2"/>
+<path d="M70.0 90.0 L88.0 90.0 L88.0 90.1 L106.0 90.1 L106.0 90.2 L124.0 90.2 L124.0 90.3 L142.0 90.3 L142.0 90.4 L160.0 90.4 L160.0 149.0 L178.0 149.0 L178.0 151.7 L196.0 151.7 L196.0 159.1 L214.0 159.1 L214.0 162.6 L232.0 162.6 L232.0 195.0 L250.0 195.0 L250.0 226.2 L268.0 226.2 L268.0 256.2 L286.0 256.2 L286.0 257.0 L304.0 257.0 L304.0 286.9 L322.0 286.9 L322.0 287.0 L340.0 287.0 L340.0 287.1 L358.0 287.1 L358.0 287.1 L376.0 287.1 L376.0 288.1 L394.0 288.1 L394.0 288.4 L412.0 288.4 L412.0 288.4 L430.0 288.4 L430.0 288.4 L448.0 288.4 L448.0 288.5 L466.0 288.5 L466.0 288.5 L484.0 288.5 L484.0 288.5 L502.0 288.5 L502.0 288.5 L520.0 288.5 L520.0 288.5 L538.0 288.5 L538.0 288.5 L556.0 288.5 L556.0 288.6 L574.0 288.6 L574.0 288.9 L592.0 288.9 L592.0 288.9 L610.0 288.9 L610.0 289.4 L628.0 289.4 L628.0 290.2 L646.0 290.2 L646.0 290.2 L664.0 290.2 L664.0 290.3 L682.0 290.3 L682.0 290.4 L700.0 290.4 L700.0 290.4" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
+<circle cx="196.0" cy="159.1" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="196.0" cy="235.1" r="4.5" fill="#A9B9B1" stroke="#ffffff" stroke-width="2"/>
+<circle cx="610.0" cy="289.4" r="4.5" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<text x="204.0" y="151.1" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">7일 전: 71%</text>
+<text x="204.0" y="253.1" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">7일 전: 40%</text>
+<text x="618.0" y="281.4" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">30일 전: 17%</text>
+<text x="340.0" y="277.1" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">공개 문서 전체(고시·목록·보도자료)</text>
+<text x="238.0" y="320.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="600">급여목록 상한금액만</text>
+<text x="20.0" y="390.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">30일 넘게 앞선 인하는 대부분 2024년 두 일괄 회차와 1년 앞서 고시되는 가산 종료다.</text>
+</svg>
