@@ -1,6 +1,6 @@
 ---
 title: "About"
-subtitle: "경력 · 학력 · 기술 · 연락처"
+subtitle: "경력 · 학력 · 자격증 · 기술 · 연락처"
 toc: true
 ---
 
@@ -22,7 +22,7 @@ toc: true
 
 **생성형 AI 기반 B2C 서비스의 데이터 의사결정 지원**
 
-* Firebase, Appsflyer, Amplitude, Tableau, 통계 모델링을 활용한 유저 분석
+* Firebase, AppsFlyer, Amplitude, Tableau, 통계 모델링을 활용한 유저 분석
 * 앱스토어·구글 플레이 베타 서비스 런칭 리딩
 * 디지털 마케팅(Meta, Google Ads) 리딩
 
@@ -30,7 +30,7 @@ toc: true
 
 ### Freewheelin — 데이터 분석가 {#freewheelin}
 
-`2019.04 ~ 2020.07` (1년 4개월) · 서울 관악구
+`2019.04 ~ 2020.07` (1년 4개월)
 
 **프로모션 성과 분석 대시보드 제작**
 
@@ -48,7 +48,7 @@ toc: true
 
 `2017.12 ~ 2019.03` (1년 4개월)
 
-**상품 재고량 변화 시점을 예측하는 확률적 스케줄링 모델 개발** (포아송 과정)
+**상품별 정보 변경 빈도를 추정해 크롤링 주기를 정하는 적응형 스케줄러 개발** (포아송 과정 + 머신러닝 분류)
 
 * 재고량 결측치 보정 및 이상치 처리 (클러스터링, 이상 탐지)
 
@@ -82,7 +82,7 @@ toc: true
 | 기계학습 | LightGBM, TensorFlow, 데이터 중심 AI(데이터 큐레이션) |
 | 데이터 처리 | Python, SQL, DuckDB, BigQuery |
 | 운영·MLOps | MLflow, Kubeflow, DVC |
-| 제품 분석 | Firebase, Appsflyer, Amplitude, Tableau |
+| 제품 분석 | Firebase, AppsFlyer, Amplitude, Tableau |
 | 강점 | 수학 · 문제 관리 · 분석 능력 |
 
 ## 연락처 {#contact}

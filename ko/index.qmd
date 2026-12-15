@@ -101,7 +101,7 @@ code-tools: false
     <span class="when">2021.03 – 2023.11</span>
     <div><strong>Klleon R&amp;D</strong> · 데이터 파트 리드
       <p>MLOps 팀과 데이터 파트를 만들고 이끌었습니다. 생성형 AI 앱의 그로스 분석과 A/B 테스트, 학습 데이터 큐레이션을 맡았습니다.
-      <a href="projects/project-a.html">그로스 분석</a> · <a href="projects/project-b.html">데이터 큐레이션</a></p></div>
+      <a href="projects/project-a.html">Gen-AI B2C Growth Analytics</a> · <a href="projects/project-b.html">Video Data Curation &amp; MLOps</a></p></div>
   </li>
   <li>
     <span class="when">2019.04 – 2020.07</span>
@@ -111,8 +111,8 @@ code-tools: false
   <li>
     <span class="when">2017.12 – 2019.03</span>
     <div><strong>Epopcon</strong> · 데이터 사이언티스트
-      <p>포아송 과정으로 쇼핑몰 상품 재고가 바뀌는 시점을 예측해 수집 주기를 최적화했습니다.
-      <a href="projects/project-c.html">스케줄링 모델</a></p></div>
+      <p>포아송 모델과 머신러닝 분류로 상품별 정보 변경 빈도를 추정해 크롤링 주기를 정하는 스케줄러를 만들고, 운영 크롤러에 적용했습니다.
+      <a href="projects/project-c.html">Poisson-based Adaptive Crawling Scheduler</a></p></div>
   </li>
 </ol>
 ```
