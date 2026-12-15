@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 424" role="img" aria-label="일괄 인하 7회차 가운데 고시가 시행 30일 넘게 앞선 회차는 2024년 두 번이다" font-family="Pretendard, 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif">
+<rect width="760" height="424" fill="#ffffff"/>
+<text x="20.0" y="28.0" font-size="17" fill="#14231E" text-anchor="start" font-weight="700">일괄 인하 회차별, 제품·금액·시행일이 처음 공개된 날부터 시행일까지</text>
+<text x="20.0" y="50.0" font-size="13" fill="#5A6B64" text-anchor="start" font-weight="400">같은 날 500건 이상 인하된 7회차. 막대는 그 회차 인하의 선행일 중앙값</text>
+<text x="20.0" y="76.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">시행일 · 사유 · 인하 건수</text>
+<text x="330.0" y="76.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">공개에서 시행까지 (일, 중앙값)</text>
+<line x1="330.0" y1="86" x2="330.0" y2="364" stroke="#E3E8E5" stroke-width="1"/>
+<text x="330.0" y="378.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">0일</text>
+<line x1="422.5" y1="86" x2="422.5" y2="364" stroke="#E3E8E5" stroke-width="1"/>
+<text x="422.5" y="378.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">10일</text>
+<line x1="515.0" y1="86" x2="515.0" y2="364" stroke="#E3E8E5" stroke-width="1"/>
+<text x="515.0" y="378.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">20일</text>
+<line x1="607.5" y1="86" x2="607.5" y2="364" stroke="#E3E8E5" stroke-width="1"/>
+<text x="607.5" y="378.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">30일</text>
+<line x1="700.0" y1="86" x2="700.0" y2="364" stroke="#E3E8E5" stroke-width="1"/>
+<text x="700.0" y="378.0" font-size="11" fill="#5A6B64" text-anchor="middle" font-weight="400">40일</text>
+<text x="20.0" y="105.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2018-02-01</text>
+<text x="110.0" y="105.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">실거래가 · 3,631건</text>
+<text x="20.0" y="120.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 1.1%</text>
+<path d="M330.0 95.0h88.5q4 0 4 4v10.0q0 4 -4 4h-88.5z" fill="#A9B9B1"/>
+<text x="430.5" y="109.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">10일</text>
+<text x="20.0" y="145.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2020-01-01</text>
+<text x="110.0" y="145.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">실거래가 · 3,906건</text>
+<text x="20.0" y="160.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 0.9%</text>
+<path d="M330.0 135.0h107.0q4 0 4 4v10.0q0 4 -4 4h-107.0z" fill="#A9B9B1"/>
+<text x="449.0" y="149.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">12일</text>
+<text x="20.0" y="185.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2022-01-01</text>
+<text x="110.0" y="185.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">실거래가 · 3,806건</text>
+<text x="20.0" y="200.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 0.9%</text>
+<path d="M330.0 175.0h79.2q4 0 4 4v10.0q0 4 -4 4h-79.2z" fill="#A9B9B1"/>
+<text x="421.2" y="189.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">9일</text>
+<text x="20.0" y="225.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2023-09-05</text>
+<text x="110.0" y="225.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">재평가 · 7,448건</text>
+<text x="20.0" y="240.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 15.0%</text>
+<path d="M330.0 215.0h33.0q4 0 4 4v10.0q0 4 -4 4h-33.0z" fill="#A9B9B1"/>
+<text x="375.0" y="229.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">4일</text>
+<text x="20.0" y="265.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2024-03-01</text>
+<text x="110.0" y="265.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">재평가 · 951건</text>
+<text x="20.0" y="280.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 14.8%</text>
+<path d="M330.0 255.0h319.8q4 0 4 4v10.0q0 4 -4 4h-319.8z" fill="#2a78d6"/>
+<text x="661.8" y="269.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">35일</text>
+<text x="20.0" y="305.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2024-07-01</text>
+<text x="110.0" y="305.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">실거래가 · 3,403건</text>
+<text x="20.0" y="320.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 0.8%</text>
+<path d="M330.0 295.0h319.8q4 0 4 4v10.0q0 4 -4 4h-319.8z" fill="#2a78d6"/>
+<text x="661.8" y="309.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">35일</text>
+<text x="20.0" y="345.0" font-size="13" fill="#14231E" text-anchor="start" font-weight="600">2026-01-01</text>
+<text x="110.0" y="345.0" font-size="12" fill="#5A6B64" text-anchor="start" font-weight="400">고시 하나에 여러 사유 · 3,865건</text>
+<text x="20.0" y="360.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">인하율 중앙값 0.6%</text>
+<path d="M330.0 335.0h70.0q4 0 4 4v10.0q0 4 -4 4h-70.0z" fill="#A9B9B1"/>
+<text x="412.0" y="349.0" font-size="12" fill="#14231E" text-anchor="start" font-weight="600">8일</text>
+<text x="20.0" y="414.0" font-size="11" fill="#5A6B64" text-anchor="start" font-weight="400">색 막대는 30일 이상 앞서 공개된 회차. 회차마다 인하의 99.7% 이상이 복지부 고시로 처음 공개됐다.</text>
+</svg>
