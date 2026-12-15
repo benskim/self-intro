@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", function () {
   <li><a href="#약효군-107개를-한-모델로" id="toc-약효군-107개를-한-모델로" class="nav-link" data-scroll-target="#약효군-107개를-한-모델로">약효군 107개를 한 모델로</a></li>
   <li><a href="#입력-정보" id="toc-입력-정보" class="nav-link" data-scroll-target="#입력-정보">입력 정보</a></li>
   <li><a href="#개월-뒤-예측과-예측구간" id="toc-개월-뒤-예측과-예측구간" class="nav-link" data-scroll-target="#개월-뒤-예측과-예측구간">2·3개월 뒤 예측과 예측구간</a></li>
-  <li><a href="#앙상블-반씩-섞기" id="toc-앙상블-반씩-섞기" class="nav-link" data-scroll-target="#앙상블-반씩-섞기">앙상블 : 반씩 섞기</a></li>
+  <li><a href="#앙상블-반씩-섞기" id="toc-앙상블-반씩-섞기" class="nav-link" data-scroll-target="#앙상블-반씩-섞기">앙상블: 반씩 섞기</a></li>
   <li><a href="#처음-계획에-없던-모델" id="toc-처음-계획에-없던-모델" class="nav-link" data-scroll-target="#처음-계획에-없던-모델">처음 계획에 없던 모델</a></li>
   </ul></li>
   <li><a href="#평가-방법" id="toc-평가-방법" class="nav-link" data-scroll-target="#평가-방법">5. 평가 방법</a>
@@ -320,8 +320,8 @@ document.addEventListener("DOMContentLoaded", function () {
 <li><p>특정 약효가 없는 기타 항목(999)은 뺐다.</p></li>
 <li><p>의료용 산소(223)는 다른 약효군과 성격이 달라 따로 예측했다.</p>
 <ul>
-<li><p>의료용 산소는 성분 전부 비공개다. 223을 넣으면 전체 잔차 비율이 26~30%이고, 빼면 19.7%입니다. 제외했을 때, 모델이 얻는 이득이 더 크다.</p></li>
-<li><p>다른 약효군의 수량은 정·mL 단위, 의료용 산소는 L다. 합계 기준의 일관성을 지킨다.</p></li>
+<li>의료용 산소는 성분 사용량이 모두 비공개다. 223을 넣으면 전체 잔차 비율이 26~30%이고, 빼면 19.7%다. 빼는 쪽이 모델에 더 이롭다.</li>
+<li>다른 약효군의 수량은 정·mL 단위이고, 의료용 산소는 리터(L)다. 빼야 합계의 단위가 맞는다.</li>
 </ul></li>
 </ul>
 <p><strong>예측.</strong> 매달 말, 그때까지의 자료로 다음 1·2·3개월 뒤 사용량을 예측한다. 유통사나 약국 지원 서비스가 다음 분기 발주를 준비하는 상황을 떠올리면 된다.</p>
@@ -345,18 +345,18 @@ document.addEventListener("DOMContentLoaded", function () {
 </thead>
 <tbody>
 <tr class="odd">
-<td>지난달 값 그대로 Naive</td>
+<td>지난달 값 그대로 (naive)</td>
 <td>다음 달도, 그다음 달도 이번 달과 같다</td>
 <td>오차 지표 RMSSE의 분모</td>
 </tr>
 <tr class="even">
-<td>작년 같은 달 값 Seasonal Naive</td>
+<td>작년 같은 달 값 (seasonal naive)</td>
 <td>내년 3월은 올해 3월과 같다</td>
 <td>모델 비교표의 맨 윗줄</td>
 </tr>
 </tbody>
 </table>
-<p>계절성이 있는 약(감기약, 알레르기약)은 작년 같은 달(Seasonal naive)이 꽤 맞는다. 하지만 사용량이 꾸준히 느는 약효군(만성질환)에서는 1년 전 값이 늘 낮게 나온다. 그래서 전체적으로 보면 Seasonal naive이 지난달 값 그대로(Naive)보다도 오차가 컸다.</p>
+<p>계절성이 있는 약(감기약, 알레르기약)은 작년 같은 달(seasonal naive)이 꽤 맞는다. 하지만 사용량이 꾸준히 느는 약효군(만성질환)에서는 1년 전 값이 늘 낮게 나온다. 그래서 전체적으로 보면 seasonal naive가 지난달 값 그대로(naive)보다도 오차가 컸다.</p>
 </section>
 <section id="약효군마다-따로-맞추는-통계-모델" class="level2">
 <h2 class="anchored" data-anchor-id="약효군마다-따로-맞추는-통계-모델">3. 약효군마다 따로 맞추는 통계 모델</h2>
@@ -439,7 +439,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <p>LightGBM은 1개월 뒤를 예측한 다음, 그 예측값을 “직전 1개월 값” 자리에 넣어 2개월 뒤를 예측한다(재귀 예측). 3개월 뒤도 같다. 예측구간은 식에서 나오지 않으므로, 최근 12번의 예측에서 실제로 얼마나 빗나갔는지를 모아 그 분포로 만든다.</p>
 </section>
 <section id="앙상블-반씩-섞기" class="level3">
-<h3 class="anchored" data-anchor-id="앙상블-반씩-섞기">앙상블 : 반씩 섞기</h3>
+<h3 class="anchored" data-anchor-id="앙상블-반씩-섞기">앙상블: 반씩 섞기</h3>
 <p>근무일수 보정 ETS와 LightGBM의 예측을 반씩 평균한 것이다. 두 모델이 틀리는 방향이 다르면 섞을 때 오차가 서로 상쇄된다.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -464,7 +464,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <h2 class="anchored" data-anchor-id="평가-방법">5. 평가 방법</h2>
 <section id="시간-순서대로-나눈다" class="level3">
 <h3 class="anchored" data-anchor-id="시간-순서대로-나눈다">시간 순서대로 나눈다</h3>
-<p>예측 시점을 한 달씩 옮기며, 매번 2018년 1월부터 그 시점까지의 자료로 처음부터 다시 학습했다. 그리고 1~3개월뒤를 예측했다.</p>
+<p>예측 시점을 한 달씩 옮기며, 매번 2018년 1월부터 그 시점까지의 자료로 처음부터 다시 학습했다. 그리고 1~3개월 뒤를 예측했다.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -544,7 +544,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </table>
 <ul>
 <li><strong>같은 약효군끼리 짝지어 비교한다.</strong> 어려운 약효군은 어느 모델이든 오차가 크다. 짝지으면 약효군의 난이도가 상쇄된다.</li>
-<li><strong>신뢰구간은 약효군을 다시 뽑아(부트스트랩) 구했다.</strong> 각 약효군에 이미 계산되어 있는 ‘두 모델 간 오차 차이’ 값들을 묶음(107개) 단위로 복원추출해서 그 차이들의 중앙값을 수천 번 구하는 일을 수천 번 되풀이해, 그 값들의 가운데 95% 범위를 신뢰구간으로 썼다. 예측 회차는 학습 기간이 겹쳐 서로 독립이 아니므로, 회차가 아니라 약효군을 단위로 뽑았다.</li>
+<li><strong>신뢰구간은 약효군을 다시 뽑아(부트스트랩) 구했다.</strong> 약효군 107개마다 계산해 둔 두 모델의 오차 차이를 약효군 단위로 복원추출해 중앙값을 구하는 일을 수천 번 되풀이하고, 그 값들의 가운데 95% 범위를 신뢰구간으로 썼다. 예측 회차는 학습 기간이 겹쳐 서로 독립이 아니므로, 회차가 아니라 약효군을 단위로 뽑았다.</li>
 <li><strong>95% 신뢰구간이 0을 포함하면 “통계적으로 유의한 차이가 없다”고 쓰고, 더 단순한 모델을 쓴다.</strong> “차이가 없다”고 쓰지 않는다. 차이가 없다는 것을 보인 것이 아니라, 있다고 말할 근거가 부족한 것이다.</li>
 </ul>
 </section>
